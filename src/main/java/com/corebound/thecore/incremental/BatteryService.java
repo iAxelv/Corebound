@@ -135,6 +135,7 @@ public final class BatteryService {
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/battery.yml defaults.", exception);
         }
+        messages.localize(loaded);
         return loaded;
     }
 

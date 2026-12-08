@@ -161,6 +161,7 @@ public final class CondenserService implements Listener {
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/condenser.yml defaults.", exception);
         }
+        messages.localize(loaded);
         return loaded;
     }
 

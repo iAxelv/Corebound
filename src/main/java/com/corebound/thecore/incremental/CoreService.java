@@ -59,6 +59,7 @@ public final class CoreService {
     private int textLineWidth;
     private int rotationSpeedTicks;
     private long comboWindowMillis;
+    private long minimumHitIntervalMillis;
     private Sound hitSound;
     private float hitSoundVolume;
     private final Set<UUID> itemDeliveries = ConcurrentHashMap.newKeySet();
@@ -152,6 +153,7 @@ public final class CoreService {
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/core.yml defaults.", exception);
         }
+        messages.localize(loaded);
         return loaded;
     }
 
@@ -165,9 +167,11 @@ public final class CoreService {
         int loadedTextLineWidth = loaded.getInt("text-display.line-width", 200);
         int loadedRotationSpeedTicks = loaded.getInt("display.rotation-speed-ticks", 20);
         long loadedComboWindowMillis = loaded.getLong("combo.window-ms", 3000L);
-        if (loadedTextLineWidth <= 0 || loadedRotationSpeedTicks <= 0 || loadedComboWindowMillis <= 0) {
+        long loadedMinimumHitIntervalMillis = loaded.getLong("combo.minimum-hit-interval-ms", 250L);
+        if (loadedTextLineWidth <= 0 || loadedRotationSpeedTicks <= 0 || loadedComboWindowMillis <= 0
+                || loadedMinimumHitIntervalMillis <= 0) {
             throw new IllegalArgumentException(
-                    "core.yml display rotation speed, combo window, and text line width must be positive.");
+                    "core.yml display rotation speed, combo timing, and text line width must be positive.");
         }
         String soundKey = loaded.getString("sound.key", "minecraft:block.note_block.pling");
         NamespacedKey parsedSoundKey = soundKey == null ? null : NamespacedKey.fromString(soundKey);
@@ -189,6 +193,7 @@ public final class CoreService {
         textLineWidth = loadedTextLineWidth;
         rotationSpeedTicks = loadedRotationSpeedTicks;
         comboWindowMillis = loadedComboWindowMillis;
+        minimumHitIntervalMillis = loadedMinimumHitIntervalMillis;
         hitSound = loadedHitSound;
         hitSoundVolume = (float) configuredVolume;
     }
@@ -691,6 +696,9 @@ public final class CoreService {
         }
         long now = System.currentTimeMillis();
         CoreRecord previous = repository.core(islandIndex);
+        if (previous != null && previous.isHitRateLimited(now, minimumHitIntervalMillis)) {
+            return;
+        }
         long activeComboWindow = previous == null ? comboWindowMillis : previous.comboWindowMillis(comboWindowMillis);
         double eventMultiplier = energyMultiplier(islandIndex, now);
         CoreRecord.HitResult hitResult = repository.registerHitResult(

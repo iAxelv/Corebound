@@ -108,12 +108,15 @@ public final class IslandMenuManager implements Listener {
         settingsConfig = ConfigFiles.load(
                 plugin.getDataFolder().toPath().resolve("is/is_settings.yml").toFile(),
                 plugin.getResource("is/is_settings.yml"));
+        messages.localize(settingsConfig);
         membersConfig = ConfigFiles.load(
                 plugin.getDataFolder().toPath().resolve("is/is_members.yml").toFile(),
                 plugin.getResource("is/is_members.yml"));
+        messages.localize(membersConfig);
         permissionsConfig = ConfigFiles.load(
                 plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile(),
                 plugin.getResource("is/is_perms.yml"));
+        messages.localize(permissionsConfig);
     }
 
     public void openSettings(Player player, IslandData island) {

@@ -76,13 +76,14 @@ public final class CoreUpgradesMenu implements Listener {
         }
         try (InputStreamReader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
             loaded.setDefaults(YamlConfiguration.loadConfiguration(reader));
-            if (saveDefaults || loaded.getConfigurationSection("items.pylon-yield") == null) {
+            if (saveDefaults) {
                 loaded.options().copyDefaults(true);
                 loaded.save(configFile);
             }
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/core_upgrades.yml defaults.", exception);
         }
+        messages.localize(loaded);
         if (Material.matchMaterial(loaded.getString("panels.material", "")) == null) {
             throw new IllegalArgumentException("core_upgrades.yml panels.material must be valid.");
         }
@@ -230,7 +231,8 @@ public final class CoreUpgradesMenu implements Listener {
     private void fill(Inventory inventory) {
         ItemStack pane = panelItem();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
-            if (slot < 9 || slot >= 36 || slot % 9 == 0 || slot % 9 == 8) {
+            if ((slot < 9 || slot >= 36 || slot % 9 == 0 || slot % 9 == 8)
+                    && !SLOTS.containsValue(slot)) {
                 inventory.setItem(slot, pane);
             }
         }

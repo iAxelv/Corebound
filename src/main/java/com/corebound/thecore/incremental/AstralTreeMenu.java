@@ -76,6 +76,7 @@ public final class AstralTreeMenu implements Listener {
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/astral_tree.yml defaults.", exception);
         }
+        messages.localize(loaded);
         if (loaded.getInt("rows", 6) != 6) {
             throw new IllegalArgumentException("astral_tree.yml rows must be 6.");
         }

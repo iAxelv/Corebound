@@ -85,6 +85,7 @@ public final class CoreMenu implements Listener {
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/core_menu.yml defaults.", exception);
         }
+        messages.localize(loaded);
         int rows = loaded.getInt("rows", 6);
         if (rows == 5) {
             loaded.set("rows", 6);

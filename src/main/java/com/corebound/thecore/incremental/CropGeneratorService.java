@@ -259,6 +259,7 @@ public final class CropGeneratorService implements Listener {
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/crop_generator.yml defaults.", exception);
         }
+        messages.localize(loaded);
         return loaded;
     }
 

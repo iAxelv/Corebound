@@ -1,6 +1,7 @@
 package com.corebound.thecore.incremental;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -16,18 +17,18 @@ class CoreRecordTest {
         CoreRecord core = createCore(1);
 
         CoreRecord firstHit = core.withHit(1000, COMBO_WINDOW_MILLIS);
-        assertEquals(1.04, firstHit.combo(1000, COMBO_WINDOW_MILLIS), 0.0001);
-        assertEquals(1.04, firstHit.energy(), 0.0001);
+        assertEquals(1.025, firstHit.combo(1000, COMBO_WINDOW_MILLIS), 0.0001);
+        assertEquals(1.025, firstHit.energy(), 0.0001);
 
-        CoreRecord fiftiethHit = firstHit;
-        for (int hit = 2; hit <= 50; hit++) {
-            fiftiethHit = fiftiethHit.withHit(1000 + hit * 50L, COMBO_WINDOW_MILLIS);
+        CoreRecord eightiethHit = firstHit;
+        for (int hit = 2; hit <= 80; hit++) {
+            eightiethHit = eightiethHit.withHit(1000 + hit * 50L, COMBO_WINDOW_MILLIS);
         }
 
-        assertEquals(3.0, fiftiethHit.combo(fiftiethHit.lastHitAt(), COMBO_WINDOW_MILLIS), 0.0001);
-        assertEquals(50, fiftiethHit.hits());
-        CoreRecord cappedHit = fiftiethHit.withHit(fiftiethHit.lastHitAt() + 50, COMBO_WINDOW_MILLIS);
-        assertEquals(50, cappedHit.hits());
+        assertEquals(3.0, eightiethHit.combo(eightiethHit.lastHitAt(), COMBO_WINDOW_MILLIS), 0.0001);
+        assertEquals(80, eightiethHit.hits());
+        CoreRecord cappedHit = eightiethHit.withHit(eightiethHit.lastHitAt() + 50, COMBO_WINDOW_MILLIS);
+        assertEquals(80, cappedHit.hits());
         assertEquals(3.0, cappedHit.combo(cappedHit.lastHitAt(), COMBO_WINDOW_MILLIS), 0.0001);
     }
 
@@ -38,8 +39,17 @@ class CoreRecordTest {
         CoreRecord hitAfterWindow = firstHit.withHit(4001, COMBO_WINDOW_MILLIS);
 
         assertEquals(1.25, hitAfterWindow.baseEnergy(), 0.0001);
-        assertEquals(1.04, hitAfterWindow.combo(4001, COMBO_WINDOW_MILLIS), 0.0001);
-        assertEquals(2.6, hitAfterWindow.energy(), 0.0001);
+        assertEquals(1.025, hitAfterWindow.combo(4001, COMBO_WINDOW_MILLIS), 0.0001);
+        assertEquals(2.5625, hitAfterWindow.energy(), 0.0001);
+    }
+
+    @Test
+    void rateLimitsHitsUntilMinimumIntervalHasElapsed() {
+        CoreRecord hit = createCore(1).withHit(1000, COMBO_WINDOW_MILLIS);
+
+        assertTrue(hit.isHitRateLimited(1249, 250));
+        assertFalse(hit.isHitRateLimited(1250, 250));
+        assertFalse(createCore(1).isHitRateLimited(1000, 250));
     }
 
     @Test
@@ -48,8 +58,8 @@ class CoreRecordTest {
         CoreRecord manualHit = core.withHit(1000, COMBO_WINDOW_MILLIS);
         CoreRecord passiveEnergy = manualHit.withPassiveEnergy(0.4);
 
-        assertEquals(1.04, passiveEnergy.combo(2000, COMBO_WINDOW_MILLIS), 0.0001);
-        assertEquals(1.04 + 0.4, passiveEnergy.energy(), 0.0001);
+        assertEquals(1.025, passiveEnergy.combo(2000, COMBO_WINDOW_MILLIS), 0.0001);
+        assertEquals(1.025 + 0.4, passiveEnergy.energy(), 0.0001);
         assertEquals(manualHit.hits(), passiveEnergy.hits());
         assertEquals(manualHit.lastHitAt(), passiveEnergy.lastHitAt());
     }
@@ -142,7 +152,7 @@ class CoreRecordTest {
                 1);
 
         assertEquals(3.7, enhanced.maxCombo(), 0.0001);
-        assertEquals(68, enhanced.maxComboHits());
+        assertEquals(108, enhanced.maxComboHits());
         assertEquals(3000, enhanced.comboWindowMillis(3000));
         assertEquals(500, enhanced.maxEnergy(), 0.0001);
         assertEquals(0.03, enhanced.criticalChance(), 0.0001);
@@ -184,7 +194,7 @@ class CoreRecordTest {
 
         assertEquals(1, enhanced.upgradeHitYield());
         assertEquals(1.08, enhanced.hitYieldMultiplier(), 0.0001);
-        assertEquals(151.1232, enhanced.withHit(1000, COMBO_WINDOW_MILLIS).energy(), 0.0001);
+        assertEquals(151.107, enhanced.withHit(1000, COMBO_WINDOW_MILLIS).energy(), 0.0001);
     }
 
     @Test
@@ -226,7 +236,7 @@ class CoreRecordTest {
         assertNull(upgraded.upgradeAstralSkill(AstralSkill.RESONANCE));
 
         CoreRecord producing = upgraded.withHit(1000, COMBO_WINDOW_MILLIS);
-        assertEquals(1.716, producing.energy(), 0.0001);
+        assertEquals(1.69125, producing.energy(), 0.0001);
         assertEquals(1.10, producing.astralResonanceMultiplier(), 0.0001);
     }
 

@@ -83,7 +83,7 @@ public final class IslandService {
         gridDistance = plugin.getConfig().getLong("world.distance-between-islands", 3000);
         islandRadius = plugin.getConfig().getDouble("world.island-radius", 35);
         this.permissions = IslandPermissions.load(
-                plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile());
+                plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile(), messages);
     }
 
     public void reloadConfiguration() {
@@ -98,7 +98,7 @@ public final class IslandService {
                     "world.distance-between-islands cannot change while island data exists.");
         }
         IslandPermissions newPermissions = IslandPermissions.load(
-                plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile());
+                plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile(), messages);
         gridDistance = newGridDistance;
         islandRadius = newIslandRadius;
         permissions = newPermissions;

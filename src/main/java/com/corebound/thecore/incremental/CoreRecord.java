@@ -29,6 +29,7 @@ public record CoreRecord(
         int upgradeOfflineHours) {
     public static final int MAX_LEVEL = 25;
     public static final int MAX_PYLON_CAPACITY = 8;
+    private static final double COMBO_PER_HIT = 0.025;
 
     public CoreRecord {
         level = Math.max(1, level);
@@ -251,7 +252,7 @@ public record CoreRecord(
     public HitResult withHitResult(long now, long comboWindowMillis, double yieldRatio) {
         int currentHits = lastHitAt == 0 || now - lastHitAt > comboWindowMillis ? 0 : hits;
         int updatedHits = Math.min(maxComboHits(), currentHits + 1);
-        double updatedCombo = Math.min(maxCombo(), 1.0 + updatedHits * 0.04);
+        double updatedCombo = Math.min(maxCombo(), 1.0 + updatedHits * COMBO_PER_HIT);
         boolean critical = ThreadLocalRandom.current().nextDouble() < criticalChance();
         double criticalMultiplier = critical ? 3.0 : 1.0;
         double requestedEnergy = baseEnergy() * updatedCombo * yieldRatio * criticalMultiplier * prestigeMultiplier()
@@ -379,7 +380,7 @@ public record CoreRecord(
         if (lastHitAt == 0 || now - lastHitAt > comboWindowMillis) {
             return 1.0;
         }
-        return Math.min(maxCombo(), 1.0 + hits * 0.04);
+        return Math.min(maxCombo(), 1.0 + hits * COMBO_PER_HIT);
     }
 
     public double maxCombo() {
@@ -387,11 +388,15 @@ public record CoreRecord(
     }
 
     public int maxComboHits() {
-        return (int) Math.ceil((maxCombo() - 1.0) / 0.04);
+        return (int) Math.ceil((maxCombo() - 1.0) / COMBO_PER_HIT);
     }
 
     public long comboWindowMillis(long baseWindowMillis) {
         return baseWindowMillis;
+    }
+
+    public boolean isHitRateLimited(long now, long minimumHitIntervalMillis) {
+        return lastHitAt != 0 && now - lastHitAt < minimumHitIntervalMillis;
     }
 
     public double criticalChance() {

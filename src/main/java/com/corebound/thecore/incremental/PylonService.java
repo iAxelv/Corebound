@@ -163,7 +163,7 @@ public final class PylonService {
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/pylons.yml defaults.", exception);
         }
-
+        messages.localize(loaded);
         return loaded;
     }
 

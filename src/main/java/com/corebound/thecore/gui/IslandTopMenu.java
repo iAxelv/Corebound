@@ -109,6 +109,7 @@ public final class IslandTopMenu implements Listener {
 
     public void reload() {
         YamlConfiguration loaded = ConfigFiles.load(configFile, plugin.getResource("is/is_top.yml"));
+        messages.localize(loaded);
         validate(loaded);
         URL loadedSkinUrl = skinUrl(loaded.getString("default-head-texture"));
         config = loaded;

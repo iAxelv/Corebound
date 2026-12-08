@@ -2,6 +2,7 @@ package com.corebound.thecore.island;
 
 import com.corebound.thecore.TheCorePlugin;
 import com.corebound.thecore.config.ConfigFiles;
+import com.corebound.thecore.message.Messages;
 import java.io.File;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -12,17 +13,20 @@ import org.bukkit.entity.Player;
 
 public final class IslandSounds {
     private final TheCorePlugin plugin;
+    private final Messages messages;
     private final File file;
     private YamlConfiguration settings;
 
-    public IslandSounds(TheCorePlugin plugin) {
+    public IslandSounds(TheCorePlugin plugin, Messages messages) {
         this.plugin = plugin;
+        this.messages = messages;
         file = plugin.getDataFolder().toPath().resolve("is/is_settings.yml").toFile();
         reload();
     }
 
     public void reload() {
         settings = ConfigFiles.load(file);
+        messages.localize(settings);
     }
 
     public void play(Player player, String soundPath) {

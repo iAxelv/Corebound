@@ -1,6 +1,7 @@
 package com.corebound.thecore.island;
 
 import com.corebound.thecore.config.ConfigFiles;
+import com.corebound.thecore.message.Messages;
 import java.io.File;
 import java.util.EnumMap;
 import java.util.Map;
@@ -13,8 +14,9 @@ public final class IslandPermissions {
         this.defaults = Map.copyOf(defaults);
     }
 
-    public static IslandPermissions load(File file) {
+    public static IslandPermissions load(File file, Messages messages) {
         YamlConfiguration config = ConfigFiles.load(file);
+        messages.localize(config);
         Map<IslandPermission, IslandRank> defaults = defaults();
         for (IslandPermission permission : IslandPermission.values()) {
             IslandRank configured = IslandRank.fromConfig(

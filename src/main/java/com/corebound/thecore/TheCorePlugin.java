@@ -98,7 +98,7 @@ public final class TheCorePlugin extends JavaPlugin {
             return;
         }
 
-        sounds = new IslandSounds(this);
+        sounds = new IslandSounds(this, messages);
         islandService = new IslandService(this, islandWorld, islandRepository, messages, sounds);
         try {
             essenceService = new EssenceService(

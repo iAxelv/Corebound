@@ -28,6 +28,7 @@ text-display:
     - "&8[Hit to extract energy]"
 combo:
   window-ms: 3000
+  minimum-hit-interval-ms: 250
 sound:
   key: "minecraft:block.note_block.pling"
   volume: 1.0
