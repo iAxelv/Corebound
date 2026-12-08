@@ -52,6 +52,25 @@ public final class EssenceRepository {
         }
     }
 
+    public synchronized boolean withdraw(UUID playerId, BigDecimal mineral, BigDecimal vegetal) throws IOException {
+        if (mineral.signum() < 0 || vegetal.signum() < 0) {
+            throw new IllegalArgumentException("Essence withdrawals must not be negative.");
+        }
+        Balance previous = balance(playerId);
+        if (previous.mineral().compareTo(mineral) < 0 || previous.vegetal().compareTo(vegetal) < 0) {
+            return false;
+        }
+        Balance updated = new Balance(previous.mineral().subtract(mineral), previous.vegetal().subtract(vegetal));
+        balances.put(playerId, updated);
+        try {
+            save();
+        } catch (IOException exception) {
+            balances.put(playerId, previous);
+            throw exception;
+        }
+        return true;
+    }
+
     public synchronized void flush() throws IOException {
         save();
     }

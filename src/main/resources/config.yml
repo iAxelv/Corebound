@@ -8,6 +8,28 @@ world:
   island-radius: 35
   default-schematic: "default.schem"
 
+island-upgrades:
+  radius:
+    max-level: 5
+    increase-per-level: 5
+    mineral-base-cost: 150
+    vegetal-base-cost: 500
+    cost-multiplier: 1.8
+  members:
+    base-capacity: 2
+    max-level: 5
+    increase-per-level: 1
+    mineral-base-cost: 100
+    vegetal-base-cost: 300
+    cost-multiplier: 1.8
+  hoppers:
+    base-capacity: 32
+    max-level: 5
+    increase-per-level: 16
+    mineral-base-cost: 75
+    vegetal-base-cost: 200
+    cost-multiplier: 1.7
+
 protection:
   prevent-fall-damage-on-join: true
   allow-trusted-break: true

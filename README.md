@@ -57,8 +57,9 @@ weather and time are refreshed only on island entry or settings changes.
 - Void island world and square-spiral island allocation
 - Schematic and `.nbt` structure placement
 - Per-player world borders and island protection
-- `/is create`, `/is home`, `/is visit`, `/is coop`, `/is open`, `/is close`,
-  `/is leave`, `/is chat`, and staff-only `/is bypass`
+- `/is create`, `/is home`, `/is visit`, `/is open`, `/is close`,
+  `/is leave`, `/is chat`, `/is upgrades`, `/is perms`, and staff-only
+  `/is bypass`
 - Staff-only `/core reload` to apply edited Corebound configuration and
   language YAML files without restarting the server. Persistent `data/*.yml`
   files are intentionally not reloaded; changing the island world name still
@@ -68,16 +69,28 @@ weather and time are refreshed only on island entry or settings changes.
   `/core reload` to apply the language change in-game.
 - Optional PlaceholderAPI integration. For the player passed to PlaceholderAPI,
   `%thecore_island_name%` returns their island name (empty if they have no
-  island), `%thecore_core_energy%` returns stored Core energy,
+  island), `%thecore_mineral_essence%` and `%thecore_vegetal_essence%` return
+  their essence balances, `%thecore_core_energy%` returns stored Core energy,
   `%thecore_island_energy_collected%` returns the island's accumulated energy,
   and `%thecore_core_hits%` returns Core hits by its owner and members. Energy
   values use compact formatting (for example, `1,2K`). Install PlaceholderAPI
   on production servers to use them; nametag/tab plugins should resolve the
   placeholders for the displayed player.
-- Island invitations/membership (`invite`, `accept`, `members`), coop access,
+- Island invitations/membership (`invite`, `accept`, `members`),
   kick/ban/unban, and owner-confirmed island deletion using a native dialog
 - Owner transfer, member ranks, rename, custom home spawn, and rank-based
   permission menus with per-member overrides
+- Island upgrades are purchased with the buyer's Mineral and Vegetal Essence.
+  `/is upgrades` opens radius, member-capacity, and hopper-capacity upgrades;
+  access is controlled by the `manage-upgrades` permission in `/is perms` or
+  `/is perms <member>`. Level 0 starts with a 35-block radius (70x70 border),
+  two members besides the owner, and 32 hoppers. Five levels add 5 blocks of
+  radius, one member, or 16 hoppers per level. Existing hoppers on older islands
+  are counted the first time their upgrade menu is opened.
+- Upgrade costs and caps are configurable in `plugins/Corebound/config.yml`
+  under `island-upgrades`. Each next level multiplies the base Mineral and
+  Vegetal costs by that upgrade's `cost-multiplier`; defaults are 150/500 (1.8x)
+  for radius, 100/300 (1.8x) for members, and 75/200 (1.7x) for hoppers.
 - Configurable settings, member, and permission menus in `plugins/Corebound/is/`, with
   ampersand-colored translations in `plugins/Corebound/lang/EN_en.yml` and
   `plugins/Corebound/lang/ES_es.yml`

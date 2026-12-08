@@ -89,8 +89,12 @@ public final class IslandService {
     public void reloadConfiguration() {
         long newGridDistance = plugin.getConfig().getLong("world.distance-between-islands", 3000);
         double newIslandRadius = plugin.getConfig().getDouble("world.island-radius", 35);
+        int maxRadiusLevel = plugin.getConfig().getInt("island-upgrades.radius.max-level", 5);
+        int radiusIncrease = plugin.getConfig().getInt("island-upgrades.radius.increase-per-level", 5);
+        double maximumIslandRadius = newIslandRadius + (double) maxRadiusLevel * radiusIncrease;
         if (newGridDistance <= 0 || !Double.isFinite(newIslandRadius) || newIslandRadius <= 0
-                || newGridDistance <= newIslandRadius * 2) {
+                || maxRadiusLevel < 0 || radiusIncrease < 1
+                || newGridDistance <= maximumIslandRadius * 2) {
             throw new IllegalArgumentException("Invalid world island spacing or radius in config.yml.");
         }
         if (newGridDistance != gridDistance && !repository.all().isEmpty()) {
@@ -317,12 +321,34 @@ public final class IslandService {
             return Optional.empty();
         }
         return repository.byIndex(index)
-                .filter(island -> Math.abs(location.getBlockX() - island.centerX()) <= islandRadius
-                        && Math.abs(location.getBlockZ() - island.centerZ()) <= islandRadius);
+                .filter(island -> {
+                    double radius = islandRadius(island);
+                    return Math.abs(location.getBlockX() - island.centerX()) <= radius
+                            && Math.abs(location.getBlockZ() - island.centerZ()) <= radius;
+                });
     }
 
     public double islandRadius() {
         return islandRadius;
+    }
+
+    public double islandRadius(IslandData island) {
+        return islandRadius + (double) island.upgrades().radiusLevel()
+                * plugin.getConfig().getInt("island-upgrades.radius.increase-per-level", 5);
+    }
+
+    public int memberCapacity(IslandData island) {
+        return plugin.getConfig().getInt("island-upgrades.members.base-capacity", 2)
+                + island.upgrades().memberCapacityLevel()
+                        * plugin.getConfig().getInt("island-upgrades.members.increase-per-level", 1);
+    }
+
+    public void refreshIslandBorder(IslandData island) {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            player.getScheduler().run(plugin, task -> islandAt(player.getLocation())
+                    .filter(current -> current.owner().equals(island.owner()))
+                    .ifPresent(current -> applyBorder(player, current)), null);
+        }
     }
 
     public boolean toggleBypass(UUID playerId) {
@@ -349,10 +375,11 @@ public final class IslandService {
     }
 
     private void removeHostileMobs(IslandData island) {
-        int minChunkX = Math.floorDiv((int) Math.floor(island.centerX() - islandRadius), 16);
-        int maxChunkX = Math.floorDiv((int) Math.ceil(island.centerX() + islandRadius), 16);
-        int minChunkZ = Math.floorDiv((int) Math.floor(island.centerZ() - islandRadius), 16);
-        int maxChunkZ = Math.floorDiv((int) Math.ceil(island.centerZ() + islandRadius), 16);
+        double radius = islandRadius(island);
+        int minChunkX = Math.floorDiv((int) Math.floor(island.centerX() - radius), 16);
+        int maxChunkX = Math.floorDiv((int) Math.ceil(island.centerX() + radius), 16);
+        int minChunkZ = Math.floorDiv((int) Math.floor(island.centerZ() - radius), 16);
+        int maxChunkZ = Math.floorDiv((int) Math.ceil(island.centerZ() + radius), 16);
         for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
             for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
                 int targetChunkX = chunkX;
@@ -684,6 +711,7 @@ public final class IslandService {
     }
 
     public void invite(Player inviter, Player target, IslandData island) {
+        island = repository.byOwner(island.owner()).orElse(island);
         if (isDeleting(island.owner())) {
             messages.send(inviter, "island-being-deleted");
             return;
@@ -699,6 +727,10 @@ public final class IslandService {
         }
         if (repository.forPlayer(targetId).isPresent()) {
             messages.send(inviter, "invite-has-island");
+            return;
+        }
+        if (island.members().size() >= memberCapacity(island)) {
+            messages.send(inviter, "island-member-capacity-reached");
             return;
         }
         IslandInvite previous = invites.remove(targetId);
@@ -751,7 +783,23 @@ public final class IslandService {
         }
         IslandData island = found.get();
         try {
-            repository.replace(island.withMember(player.getUniqueId(), true, System.currentTimeMillis()));
+            synchronized (repository.mutationLock(island.owner())) {
+                IslandData current = repository.byOwner(island.owner()).orElse(null);
+                if (current == null || isDeleting(island.owner())
+                        || current.bannedPlayers().contains(player.getUniqueId())) {
+                    invites.remove(player.getUniqueId());
+                    invite.expiry().cancel();
+                    messages.send(player, "invite-no-longer-valid");
+                    return false;
+                }
+                if (current.members().size() >= memberCapacity(current)) {
+                    messages.send(player, "island-member-capacity-reached");
+                    return false;
+                }
+                island = current.withMember(
+                        player.getUniqueId(), true, System.currentTimeMillis());
+                repository.replace(island);
+            }
         } catch (IOException exception) {
             plugin.getLogger().severe("Could not add " + player.getName() + " to island '" + island.name()
                     + "': " + exception.getMessage());
@@ -1013,7 +1061,7 @@ public final class IslandService {
         IslandData currentIsland = island.get();
         double centerX = currentIsland.centerX() + 0.5;
         double centerZ = currentIsland.centerZ() + 0.5;
-        double size = islandRadius * 2;
+        double size = islandRadius(currentIsland) * 2;
         if (!force && currentBorder != null
                 && Math.abs(currentBorder.getCenter().getX() - centerX) < 0.01
                 && Math.abs(currentBorder.getCenter().getZ() - centerZ) < 0.01
@@ -1034,7 +1082,7 @@ public final class IslandService {
     private void applyBorder(Player player, IslandData island) {
         WorldBorder border = Bukkit.createWorldBorder();
         border.setCenter(island.centerX() + 0.5, island.centerZ() + 0.5);
-        border.setSize(plugin.getConfig().getDouble("world.island-radius", 35) * 2);
+        border.setSize(islandRadius(island) * 2);
         player.setWorldBorder(border);
     }
 }

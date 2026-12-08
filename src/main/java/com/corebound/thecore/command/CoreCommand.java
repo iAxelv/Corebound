@@ -3,6 +3,7 @@ package com.corebound.thecore.command;
 import com.corebound.thecore.TheCorePlugin;
 import com.corebound.thecore.gui.IslandTopMenu;
 import com.corebound.thecore.gui.IslandMenuManager;
+import com.corebound.thecore.gui.IslandUpgradeMenu;
 import com.corebound.thecore.island.IslandData;
 import com.corebound.thecore.island.IslandPermission;
 import com.corebound.thecore.island.IslandRepository;
@@ -26,8 +27,8 @@ import org.bukkit.entity.Player;
 
 public final class CoreCommand implements CommandExecutor, TabCompleter {
     private static final List<String> SUBCOMMANDS = List.of(
-            "create", "home", "visit", "invite", "accept", "coop", "open", "close",
-            "settings", "members", "top", "delete", "leave", "kick", "ban", "unban", "bypass",
+            "create", "home", "visit", "invite", "accept", "open", "close",
+            "settings", "members", "upgrades", "top", "delete", "leave", "kick", "ban", "unban", "bypass",
             "chat", "perms", "transfer", "promote", "demote", "setspawn", "rename");
     private final TheCorePlugin plugin;
     private final IslandService islandService;
@@ -35,6 +36,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
     private final Messages messages;
     private final IslandMenuManager menus;
     private final IslandTopMenu topMenu;
+    private final IslandUpgradeMenu upgradeMenu;
 
     public CoreCommand(
             TheCorePlugin plugin,
@@ -42,13 +44,15 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             IslandRepository repository,
             Messages messages,
             IslandMenuManager menus,
-            IslandTopMenu topMenu) {
+            IslandTopMenu topMenu,
+            IslandUpgradeMenu upgradeMenu) {
         this.plugin = plugin;
         this.islandService = islandService;
         this.repository = repository;
         this.messages = messages;
         this.menus = menus;
         this.topMenu = topMenu;
+        this.upgradeMenu = upgradeMenu;
     }
 
     @Override
@@ -91,12 +95,12 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             case "visit" -> visit(player, args);
             case "invite" -> invite(player, args);
             case "accept" -> accept(player, args);
-            case "coop" -> coop(player, args);
             case "open" -> setOpen(player, args, true);
             case "close" -> setOpen(player, args, false);
             case "bypass" -> bypass(player, args);
             case "settings" -> openSettings(player, args);
             case "members" -> openMembers(player, args);
+            case "upgrades" -> openUpgrades(player, args);
             case "top" -> openTop(player, args);
             case "delete" -> delete(player, args);
             case "leave" -> leave(player, args);
@@ -130,7 +134,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
                     .filter(option -> option.startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .toList();
         }
-        if (args.length == 2 && List.of("invite", "coop", "kick", "ban", "unban").contains(
+        if (args.length == 2 && List.of("invite", "kick", "ban", "unban").contains(
                 args[0].toLowerCase(Locale.ROOT))) {
             return Bukkit.getOnlinePlayers().stream()
                     .map(player -> player.getName())
@@ -241,39 +245,6 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
         islandService.acceptInvite(player, args[1]);
     }
 
-    private void coop(Player player, String[] args) {
-        if (args.length != 2) {
-            messages.send(player, "coop-usage");
-            return;
-        }
-        IslandData island = ownedIsland(player);
-        if (island == null) {
-            return;
-        }
-        Player target = Bukkit.getPlayerExact(args[1]);
-        if (target == null) {
-            messages.send(player, "coop-player-not-found");
-            return;
-        }
-        UUID targetId = target.getUniqueId();
-        if (targetId.equals(player.getUniqueId())) {
-            messages.send(player, "trust-self");
-            return;
-        }
-        if (island.bannedPlayers().contains(targetId)) {
-            messages.send(player, "invite-banned");
-            return;
-        }
-        boolean add = !island.coops().contains(targetId);
-        try {
-            repository.replace(island.withCoop(targetId, add));
-        } catch (IOException exception) {
-            saveFailure(player, island, exception);
-            return;
-        }
-        messages.send(player, add ? "coop-added" : "coop-removed", Map.of("name", target.getName()));
-    }
-
     private void setOpen(Player player, String[] args, boolean open) {
         if (args.length != 1) {
             messages.send(player, "usage");
@@ -349,6 +320,17 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             return;
         }
         topMenu.open(player);
+    }
+
+    private void openUpgrades(Player player, String[] args) {
+        if (args.length != 1) {
+            messages.send(player, "usage");
+            return;
+        }
+        IslandData island = islandWithPermission(player, IslandPermission.MANAGE_UPGRADES);
+        if (island != null) {
+            upgradeMenu.open(player, island);
+        }
     }
 
     private void delete(Player player, String[] args) {

@@ -38,6 +38,7 @@ public final class IslandPermissions {
         defaults.put(IslandPermission.SET_SPAWN, IslandRank.MODERATOR);
         defaults.put(IslandPermission.MANAGE_PERMS, IslandRank.ADMINISTRATOR);
         defaults.put(IslandPermission.SETTINGS, IslandRank.ADMINISTRATOR);
+        defaults.put(IslandPermission.MANAGE_UPGRADES, IslandRank.ADMINISTRATOR);
         return defaults;
     }
 

@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -28,6 +29,7 @@ public final class IslandRepository {
     private final JavaPlugin plugin;
     private final boolean synchronousWrites;
     private final Object writeLock = new Object();
+    private final Map<UUID, Object> mutationLocks = new ConcurrentHashMap<>();
     private final AtomicLong writeVersion = new AtomicLong();
     private long lastIndex = -1;
 
@@ -94,6 +96,10 @@ public final class IslandRepository {
 
     public synchronized List<IslandData> all() {
         return List.copyOf(islands.values());
+    }
+
+    public Object mutationLock(UUID owner) {
+        return mutationLocks.computeIfAbsent(owner, ignored -> new Object());
     }
 
     public synchronized long nextIndex() {
@@ -229,6 +235,11 @@ public final class IslandRepository {
             yaml.set(path + ".all-permission-overrides", null);
             island.allPermissionOverrides().forEach((player, enabled) ->
                     yaml.set(path + ".all-permission-overrides." + player, enabled));
+            yaml.set(path + ".upgrades.radius-level", island.upgrades().radiusLevel());
+            yaml.set(path + ".upgrades.member-capacity-level", island.upgrades().memberCapacityLevel());
+            yaml.set(path + ".upgrades.hopper-capacity-level", island.upgrades().hopperCapacityLevel());
+            yaml.set(path + ".upgrades.placed-hoppers", island.upgrades().placedHoppers());
+            yaml.set(path + ".upgrades.hopper-count-initialized", island.upgrades().hopperCountInitialized());
             if (island.spawn() != null) {
                 yaml.set(path + ".spawn.x", island.spawn().x());
                 yaml.set(path + ".spawn.y", island.spawn().y());
@@ -342,6 +353,13 @@ public final class IslandRepository {
                         spawnSection.getDouble("z"),
                         (float) spawnSection.getDouble("yaw"),
                         (float) spawnSection.getDouble("pitch"));
+                ConfigurationSection upgradesSection = islandSection.getConfigurationSection("upgrades");
+                IslandUpgrades upgrades = new IslandUpgrades(
+                        upgradesSection == null ? 0 : upgradesSection.getInt("radius-level"),
+                        upgradesSection == null ? 0 : upgradesSection.getInt("member-capacity-level"),
+                        upgradesSection == null ? 0 : upgradesSection.getInt("hopper-capacity-level"),
+                        upgradesSection == null ? 0 : upgradesSection.getInt("placed-hoppers"),
+                        upgradesSection != null && upgradesSection.getBoolean("hopper-count-initialized", false));
                 IslandData island = new IslandData(
                         owner,
                         islandSection.getString("name", ""),
@@ -358,7 +376,8 @@ public final class IslandRepository {
                         permissionMinimums,
                         permissionOverrides,
                         allPermissionOverrides,
-                        spawn);
+                        spawn,
+                        upgrades);
                 islands.put(owner, island);
                 islandsByIndex.put(island.index(), island);
             } catch (IllegalArgumentException exception) {

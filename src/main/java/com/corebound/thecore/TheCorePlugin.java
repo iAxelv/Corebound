@@ -3,6 +3,7 @@ package com.corebound.thecore;
 import com.corebound.thecore.command.CoreCommand;
 import com.corebound.thecore.gui.IslandMenuManager;
 import com.corebound.thecore.gui.IslandTopMenu;
+import com.corebound.thecore.gui.IslandUpgradeMenu;
 import com.corebound.thecore.incremental.CorePlaceListener;
 import com.corebound.thecore.incremental.CoreRepository;
 import com.corebound.thecore.incremental.CoreService;
@@ -19,7 +20,9 @@ import com.corebound.thecore.incremental.PylonService;
 import com.corebound.thecore.island.IslandRepository;
 import com.corebound.thecore.island.IslandSounds;
 import com.corebound.thecore.island.IslandService;
+import com.corebound.thecore.island.IslandUpgradeService;
 import com.corebound.thecore.listener.IslandListener;
+import com.corebound.thecore.listener.IslandUpgradeListener;
 import com.corebound.thecore.message.Messages;
 import com.corebound.thecore.placeholder.CoreboundPlaceholderExpansion;
 import com.corebound.thecore.world.VoidChunkGenerator;
@@ -36,6 +39,7 @@ public final class TheCorePlugin extends JavaPlugin {
     private IslandRepository islandRepository;
     private CoreRepository coreRepository;
     private IslandService islandService;
+    private IslandUpgradeService islandUpgradeService;
     private CoreService coreService;
     private PylonService pylonService;
     private CondenserService condenserService;
@@ -46,6 +50,7 @@ public final class TheCorePlugin extends JavaPlugin {
     private IslandSounds sounds;
     private IslandMenuManager menus;
     private IslandTopMenu topMenu;
+    private IslandUpgradeMenu upgradeMenu;
     private CoreboundPlaceholderExpansion placeholderExpansion;
 
     @Override
@@ -106,6 +111,8 @@ public final class TheCorePlugin extends JavaPlugin {
                     messages,
                     new EssenceRepository(new File(getDataFolder(), "data/essences.yml")),
                     new File(getDataFolder(), "values.yml"));
+            islandUpgradeService = new IslandUpgradeService(
+                    this, islandRepository, islandService, essenceService, messages);
             coreRepository = new CoreRepository(new File(getDataFolder(), "data/cores.yml"), this);
             coreService = new CoreService(
                     this,
@@ -162,7 +169,9 @@ public final class TheCorePlugin extends JavaPlugin {
         }
         menus = new IslandMenuManager(this, islandRepository, islandService, messages, sounds);
         topMenu = new IslandTopMenu(this, islandRepository, coreRepository, messages);
-        CoreCommand coreCommand = new CoreCommand(this, islandService, islandRepository, messages, menus, topMenu);
+        upgradeMenu = new IslandUpgradeMenu(this, islandRepository, islandUpgradeService, messages);
+        CoreCommand coreCommand = new CoreCommand(
+                this, islandService, islandRepository, messages, menus, topMenu, upgradeMenu);
         if (getCommand("is") == null) {
             getLogger().severe("The /is command is missing from plugin.yml.");
             getServer().getPluginManager().disablePlugin(this);
@@ -195,6 +204,9 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(coreService.astralTreeMenuListener(), this);
         getServer().getPluginManager().registerEvents(menus, this);
         getServer().getPluginManager().registerEvents(topMenu, this);
+        getServer().getPluginManager().registerEvents(upgradeMenu, this);
+        getServer().getPluginManager().registerEvents(
+                new IslandUpgradeListener(islandService, islandUpgradeService), this);
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             placeholderExpansion = new CoreboundPlaceholderExpansion(
                     this, islandRepository, coreRepository, batteryService, essenceService);
@@ -294,6 +306,7 @@ public final class TheCorePlugin extends JavaPlugin {
         reloadConfig();
         validateIslandSpacing();
         islandService.reloadConfiguration();
+        islandUpgradeService.reloadConfiguration();
         messages.reload(getConfig().getString("lang", "EN_en"));
         sounds.reload();
         menus.reload();
@@ -309,9 +322,13 @@ public final class TheCorePlugin extends JavaPlugin {
     private void validateIslandSpacing(org.bukkit.configuration.ConfigurationSection config) throws IOException {
         long spacing = config.getLong("world.distance-between-islands");
         double radius = config.getDouble("world.island-radius");
-        if (spacing <= 0 || !Double.isFinite(radius) || radius <= 0 || spacing <= radius * 2) {
+        int maxRadiusLevel = config.getInt("island-upgrades.radius.max-level", 5);
+        int radiusIncrease = config.getInt("island-upgrades.radius.increase-per-level", 5);
+        double maximumRadius = radius + (double) maxRadiusLevel * radiusIncrease;
+        if (spacing <= 0 || !Double.isFinite(radius) || radius <= 0
+                || maxRadiusLevel < 0 || radiusIncrease < 1 || spacing <= maximumRadius * 2) {
             throw new IOException(
-                    "world.distance-between-islands must be greater than twice world.island-radius.");
+                    "world.distance-between-islands must be greater than twice the maximum island radius.");
         }
     }
 

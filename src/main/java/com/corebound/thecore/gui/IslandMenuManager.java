@@ -116,6 +116,16 @@ public final class IslandMenuManager implements Listener {
         permissionsConfig = ConfigFiles.load(
                 plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile(),
                 plugin.getResource("is/is_perms.yml"));
+        if (!permissionsConfig.isSet("defaults.manage-upgrades")
+                || !permissionsConfig.isSet("items.manage-upgrades")
+                || !permissionsConfig.isSet("user-items.manage-upgrades")) {
+            permissionsConfig.options().copyDefaults(true);
+            try {
+                permissionsConfig.save(plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile());
+            } catch (java.io.IOException exception) {
+                throw new IllegalArgumentException("Could not update defaults in is_perms.yml.", exception);
+            }
+        }
         messages.localize(permissionsConfig);
     }
 

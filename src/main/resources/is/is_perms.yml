@@ -28,6 +28,7 @@ defaults:
   set-spawn: moderator
   manage-perms: administrator
   settings: administrator
+  manage-upgrades: administrator
 items:
   invite:
     material: WRITABLE_BOOK
@@ -73,6 +74,11 @@ items:
     material: REDSTONE
     slot: 21
     display-name: "&bChange island settings"
+    lore: ["&7Allowed ranks:", "", "%available-ranks%", "", "&eLeft click: raise rank", "&eRight click: lower rank"]
+  manage-upgrades:
+    material: EMERALD
+    slot: 24
+    display-name: "&aManage island upgrades"
     lore: ["&7Allowed ranks:", "", "%available-ranks%", "", "&eLeft click: raise rank", "&eRight click: lower rank"]
 user-items:
   invite:
@@ -127,6 +133,12 @@ user-items:
     material: REDSTONE
     slot: 21
     display-name: "&bChange island settings"
+    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
+    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+  manage-upgrades:
+    material: EMERALD
+    slot: 24
+    display-name: "&aManage island upgrades"
     lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
     lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
   all-permissions:

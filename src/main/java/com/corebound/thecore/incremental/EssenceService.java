@@ -181,6 +181,14 @@ public final class EssenceService {
         return repository.balance(playerId);
     }
 
+    public boolean spend(UUID playerId, BigDecimal mineral, BigDecimal vegetal) throws IOException {
+        return repository.withdraw(playerId, mineral, vegetal);
+    }
+
+    public void deposit(UUID playerId, BigDecimal mineral, BigDecimal vegetal) throws IOException {
+        repository.deposit(playerId, mineral, vegetal);
+    }
+
     public String format(BigDecimal value) {
         return value.stripTrailingZeros().toPlainString();
     }

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.nio.file.Files;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -30,7 +31,8 @@ class IslandRepositoryTest {
                 .withPermissionMinimum(IslandPermission.INVITE, IslandRank.MEMBER)
                 .withPermissionOverride(member, IslandPermission.DELETE, true)
                 .withAllPermissions(member, false)
-                .withSpawn(new IslandSpawn(101.25, 73, -99.5, 65.0f, -12.0f));
+                .withSpawn(new IslandSpawn(101.25, 73, -99.5, 65.0f, -12.0f))
+                .withUpgrades(new IslandUpgrades(2, 1, 3, 14, true));
         repository.add(island);
 
         assertEquals(island, repository.byIndex(index).orElseThrow());
@@ -40,6 +42,7 @@ class IslandRepositoryTest {
         assertTrue(loaded.hasPermission(member, IslandPermission.DELETE));
         assertFalse(loaded.hasPermission(member, IslandPermission.INVITE));
         assertEquals(new IslandSpawn(101.25, 73, -99.5, 65.0f, -12.0f), loaded.spawn());
+        assertEquals(new IslandUpgrades(2, 1, 3, 14, true), loaded.upgrades());
     }
 
     @Test
@@ -60,5 +63,21 @@ class IslandRepositoryTest {
         assertTrue(repository.byOwner(owner).isEmpty());
         assertEquals(IslandRank.OWNER, repository.byOwner(member).orElseThrow().rank(member));
         assertEquals(IslandRank.ADMINISTRATOR, repository.byOwner(member).orElseThrow().rank(owner));
+    }
+
+    @Test
+    void oldIslandRecordsRequestOneTimeHopperCountMigration() throws Exception {
+        UUID owner = UUID.randomUUID();
+        Path file = temporaryDirectory.resolve("legacy-island.yml");
+        Files.writeString(file, "last-index: 0\nislands:\n  " + owner + ":\n"
+                + "    name: legacy\n    index: 0\n    center-x: 0\n    center-z: 0\n"
+                + "    open: true\n    created-at: 1\n");
+
+        IslandData loaded = new IslandRepository(file.toFile()).byOwner(owner).orElseThrow();
+
+        assertEquals(0, loaded.upgrades().radiusLevel());
+        assertEquals(0, loaded.upgrades().memberCapacityLevel());
+        assertEquals(0, loaded.upgrades().hopperCapacityLevel());
+        assertFalse(loaded.upgrades().hopperCountInitialized());
     }
 }

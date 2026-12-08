@@ -23,9 +23,11 @@ public record IslandData(
         Map<IslandPermission, IslandRank> permissionMinimums,
         Map<UUID, Map<IslandPermission, Boolean>> permissionOverrides,
         Map<UUID, Boolean> allPermissionOverrides,
-        IslandSpawn spawn) {
+        IslandSpawn spawn,
+        IslandUpgrades upgrades) {
 
     public IslandData {
+        upgrades = upgrades == null ? IslandUpgrades.initial() : upgrades;
         members = Map.copyOf(members);
         Map<UUID, IslandRank> normalizedRanks = new HashMap<>();
         for (UUID member : members.keySet()) {
@@ -56,6 +58,28 @@ public record IslandData(
             }
         }
         allPermissionOverrides = Map.copyOf(immutableAllOverrides);
+    }
+
+    public IslandData(
+            UUID owner,
+            String name,
+            long index,
+            long centerX,
+            long centerZ,
+            boolean open,
+            long createdAt,
+            Map<UUID, Long> members,
+            Map<UUID, IslandRank> memberRanks,
+            Set<UUID> coops,
+            Set<UUID> bannedPlayers,
+            IslandSettings settings,
+            Map<IslandPermission, IslandRank> permissionMinimums,
+            Map<UUID, Map<IslandPermission, Boolean>> permissionOverrides,
+            Map<UUID, Boolean> allPermissionOverrides,
+            IslandSpawn spawn) {
+        this(owner, name, index, centerX, centerZ, open, createdAt, members, memberRanks, coops, bannedPlayers,
+                settings, permissionMinimums, permissionOverrides, allPermissionOverrides, spawn,
+                IslandUpgrades.initial());
     }
 
     public IslandData(
@@ -214,6 +238,12 @@ public record IslandData(
                 permissionMinimums, permissionOverrides, allPermissionOverrides, spawn);
     }
 
+    public IslandData withUpgrades(IslandUpgrades upgrades) {
+        return new IslandData(owner, name, index, centerX, centerZ, open, createdAt,
+                members, memberRanks, coops, bannedPlayers, settings, permissionMinimums,
+                permissionOverrides, allPermissionOverrides, spawn, upgrades);
+    }
+
     public IslandData withOwner(UUID newOwner, long joinedAt) {
         if (!members.containsKey(newOwner)) {
             throw new IllegalArgumentException("The new island owner must be an existing member.");
@@ -253,7 +283,7 @@ public record IslandData(
             IslandSpawn spawn) {
         return new IslandData(owner, name, index, centerX, centerZ, open, createdAt,
                 members, memberRanks, coops, bannedPlayers, settings,
-                permissionMinimums, permissionOverrides, allPermissionOverrides, spawn);
+                permissionMinimums, permissionOverrides, allPermissionOverrides, spawn, upgrades);
     }
 
     private static Map<UUID, IslandRank> defaultMemberRanks(Map<UUID, Long> members) {

@@ -9,7 +9,8 @@ public enum IslandPermission {
     PROMOTE("promote"),
     SET_SPAWN("set-spawn"),
     MANAGE_PERMS("manage-perms"),
-    SETTINGS("settings");
+    SETTINGS("settings"),
+    MANAGE_UPGRADES("manage-upgrades");
 
     private final String configKey;
 
