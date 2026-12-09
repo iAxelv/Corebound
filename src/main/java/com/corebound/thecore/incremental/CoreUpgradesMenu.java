@@ -186,6 +186,7 @@ public final class CoreUpgradesMenu implements Listener {
                 "%level%", Integer.toString(level),
                 "%max%", Integer.toString(maxLevel)));
         List<Component> lore = item.getStringList("lore").stream()
+                .filter(line -> !maxed || !line.contains("%cost%"))
                 .map(line -> replace(line, Map.ofEntries(
                         Map.entry("%level%", Integer.toString(level)),
                         Map.entry("%max%", Integer.toString(maxLevel)),

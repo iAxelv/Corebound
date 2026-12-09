@@ -17,6 +17,7 @@ import com.corebound.thecore.incremental.CropGeneratorRepository;
 import com.corebound.thecore.incremental.CropGeneratorService;
 import com.corebound.thecore.incremental.PylonRepository;
 import com.corebound.thecore.incremental.PylonService;
+import com.corebound.thecore.incremental.PickaxeService;
 import com.corebound.thecore.island.IslandRepository;
 import com.corebound.thecore.island.IslandSounds;
 import com.corebound.thecore.island.IslandService;
@@ -46,6 +47,7 @@ public final class TheCorePlugin extends JavaPlugin {
     private CropGeneratorService cropGeneratorService;
     private BatteryService batteryService;
     private EssenceService essenceService;
+    private PickaxeService pickaxeService;
     private Messages messages;
     private IslandSounds sounds;
     private IslandMenuManager menus;
@@ -71,6 +73,7 @@ public final class TheCorePlugin extends JavaPlugin {
         saveResourceIfMissing("core/condenser.yml");
         saveResourceIfMissing("core/crop_generator.yml");
         saveResourceIfMissing("core/battery.yml");
+        saveResourceIfMissing("core/pickaxes.yml");
         saveResourceIfMissing("values.yml");
         saveResourceIfMissing("schematics/default.schem");
 
@@ -111,6 +114,8 @@ public final class TheCorePlugin extends JavaPlugin {
                     messages,
                     new EssenceRepository(new File(getDataFolder(), "data/essences.yml")),
                     new File(getDataFolder(), "values.yml"));
+            pickaxeService = new PickaxeService(
+                    this, messages, essenceService, new File(getDataFolder(), "core/pickaxes.yml"));
             islandUpgradeService = new IslandUpgradeService(
                     this, islandRepository, islandService, essenceService, messages);
             coreRepository = new CoreRepository(new File(getDataFolder(), "data/cores.yml"), this);
@@ -199,6 +204,7 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(cropGeneratorService.menuListener(), this);
         getServer().getPluginManager().registerEvents(cropGeneratorService.runeMenuListener(), this);
         getServer().getPluginManager().registerEvents(batteryService.menuListener(), this);
+        getServer().getPluginManager().registerEvents(pickaxeService, this);
         getServer().getPluginManager().registerEvents(coreService.menuListener(), this);
         getServer().getPluginManager().registerEvents(coreService.upgradesMenuListener(), this);
         getServer().getPluginManager().registerEvents(coreService.astralTreeMenuListener(), this);
@@ -317,6 +323,7 @@ public final class TheCorePlugin extends JavaPlugin {
         cropGeneratorService.reloadConfiguration();
         batteryService.reloadConfiguration();
         essenceService.reload();
+        pickaxeService.reload();
     }
 
     private void validateIslandSpacing(org.bukkit.configuration.ConfigurationSection config) throws IOException {
