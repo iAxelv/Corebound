@@ -31,24 +31,24 @@ condenser:
     energy-cost-per-level: 0.5
   runes:
     empty-slot:
-      display-name: "&bRune Slot"
+      display-name: "<aqua>Rune Slot"
       lore:
-        - "&7Shift-click a Rune in your inventory"
-        - "&7to install it."
+        - "<gray>Shift-click a Rune in your inventory"
+        - "<gray>to install it."
         - ""
-        - "&7Click an installed Rune"
-        - "&7to return it to your inventory."
+        - "<gray>Click an installed Rune"
+        - "<gray>to return it to your inventory."
     menu:
-      locked-name: "&cUpgrade Locked"
+      locked-name: "<red>Upgrade Locked"
       locked-lore:
-        - "&cRequires Condenser level &e%required_level%&c."
-        - "&7Slots after upgrade: &e%slots_current% &7→ &e%slots_next%"
-      unlocked-name: "&aSlot Unlocked"
+        - "<red>Requires Condenser level <yellow>%required_level%<red>."
+        - "<gray>Slots after upgrade: <yellow>%slots_current% <gray>→ <yellow>%slots_next%"
+      unlocked-name: "<green>Slot Unlocked"
       unlocked-lore:
-        - "&7Slots unlocked: &e%slots_current%"
-      max-name: "&aRune Slots Maxed"
+        - "<gray>Slots unlocked: <yellow>%slots_current%"
+      max-name: "<green>Rune Slots Maxed"
       max-lore:
-        - "&7The Condenser already has all three slots."
+        - "<gray>The Condenser already has all three slots."
     slot-required-level:
       '2': 3
       '3': 6

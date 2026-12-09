@@ -23,5 +23,5 @@
 
 ## Implementation conventions
 - Repositories persist YAML snapshots (`ConfigFiles.load` / Bukkit YAML). `IslandRepository` writes async when constructed with a plugin and synchronously in tests (`new IslandRepository(file)`); use/keep `flush()` semantics for shutdown paths.
-- Messages use legacy `&` color codes and `%name%`/`<name>` placeholders (`message.Messages`); supported languages are `EN_en` and `ES_es`. If you add/change user-facing text keys, update both lang files and any config-translation entries they rely on.
+- Messages use Paper's MiniMessage tags (for example `<green>`) and `%name%`/`<name>` placeholders (`message.Messages`); legacy `&` color codes are still accepted for compatibility with existing files. Supported languages are `EN_en` and `ES_es`. If you add/change user-facing text keys, update both lang files and any config-translation entries they rely on.
 - Preserve existing behavior around island safety: protection/border/visit checks, async schematic paste, and main-thread/entity scheduling via Paper schedulers.

@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -27,7 +26,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class IslandUpgradeMenu implements Listener {
-    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacyAmpersand();
     private static final int SIZE = 27;
 
     private static final class Holder implements InventoryHolder {
@@ -83,7 +81,7 @@ public final class IslandUpgradeMenu implements Listener {
         }
 
         Holder holder = new Holder(current.owner());
-        holder.inventory = Bukkit.createInventory(holder, SIZE, LEGACY.deserialize(messages.legacy("island-upgrades-title")));
+        holder.inventory = Bukkit.createInventory(holder, SIZE, messages.component("island-upgrades-title"));
         ItemStack filler = new ItemStack(Material.GRAY_STAINED_GLASS_PANE);
         ItemMeta fillerMeta = filler.getItemMeta();
         fillerMeta.displayName(Component.text(" "));
@@ -137,7 +135,7 @@ public final class IslandUpgradeMenu implements Listener {
         String key = type.name().toLowerCase(Locale.ROOT);
         ItemStack item = new ItemStack(material);
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(LEGACY.deserialize(messages.legacy("island-upgrade-name-" + key)
+        meta.displayName(messages.parseComponent(messages.legacy("island-upgrade-name-" + key)
                 .replace("%level%", Integer.toString(info.level()))
                 .replace("%max%", Integer.toString(info.maxLevel()))));
 
@@ -154,7 +152,7 @@ public final class IslandUpgradeMenu implements Listener {
                     .replace("%vegetal%", info.vegetalCost().stripTrailingZeros().toPlainString()));
             lore.add(messages.legacy("island-upgrade-click"));
         }
-        meta.lore(lore.stream().map(LEGACY::deserialize).toList());
+        meta.lore(lore.stream().map(messages::parseComponent).toList());
         item.setItemMeta(meta);
         inventory.setItem(slot, item);
     }

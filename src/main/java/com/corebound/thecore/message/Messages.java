@@ -19,6 +19,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
@@ -26,6 +28,37 @@ public final class Messages {
     private static final Set<String> SUPPORTED_LANGUAGES = Set.of("EN_en", "ES_es");
     private static final Pattern LEGACY_TRANSLATION_ENTRY =
             Pattern.compile("^  (\"[^\"]*\"): (\"[^\"]*\")$");
+    private static final Pattern LEGACY_BUKKIT_HEX = Pattern.compile(
+            "&[xX]&([0-9a-fA-F])&([0-9a-fA-F])&([0-9a-fA-F])&([0-9a-fA-F])&([0-9a-fA-F])&([0-9a-fA-F])");
+    private static final Pattern LEGACY_HEX = Pattern.compile("&#([0-9a-fA-F]{6})");
+    private static final Pattern LEGACY_CODE = Pattern.compile("&([0-9a-fk-orA-FK-OR])");
+    private static final Map<Character, String> LEGACY_TAGS = Map.ofEntries(
+            Map.entry('0', "<black>"),
+            Map.entry('1', "<dark_blue>"),
+            Map.entry('2', "<dark_green>"),
+            Map.entry('3', "<dark_aqua>"),
+            Map.entry('4', "<dark_red>"),
+            Map.entry('5', "<dark_purple>"),
+            Map.entry('6', "<gold>"),
+            Map.entry('7', "<gray>"),
+            Map.entry('8', "<dark_gray>"),
+            Map.entry('9', "<blue>"),
+            Map.entry('a', "<green>"),
+            Map.entry('b', "<aqua>"),
+            Map.entry('c', "<red>"),
+            Map.entry('d', "<light_purple>"),
+            Map.entry('e', "<yellow>"),
+            Map.entry('f', "<white>"),
+            Map.entry('k', "<obfuscated>"),
+            Map.entry('l', "<bold>"),
+            Map.entry('m', "<strikethrough>"),
+            Map.entry('n', "<underlined>"),
+            Map.entry('o', "<italic>"),
+            Map.entry('r', "<reset>"));
+    private static final String LEGACY_COLOR_CODES = "0123456789abcdef";
+    private static final MiniMessage MINI_MESSAGE = MiniMessage.builder()
+            .strict(false)
+            .build();
     private final File directory;
     private final JavaPlugin plugin;
     private YamlConfiguration messages;
@@ -173,17 +206,15 @@ public final class Messages {
             message = message.replace("<" + replacement.getKey() + ">", replacement.getValue());
             message = message.replace("%" + replacement.getKey() + "%", replacement.getValue());
         }
-        recipient.sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(prefix + message));
+        recipient.sendMessage(parse(prefix + message));
     }
 
     public String text(String key) {
-        return PlainTextComponentSerializer.plainText().serialize(
-                LegacyComponentSerializer.legacyAmpersand().deserialize(value(key)));
+        return PlainTextComponentSerializer.plainText().serialize(component(key));
     }
 
     public String parseText(String message) {
-        return PlainTextComponentSerializer.plainText().serialize(
-                LegacyComponentSerializer.legacyAmpersand().deserialize(message));
+        return PlainTextComponentSerializer.plainText().serialize(parse(message));
     }
 
     public String legacy(String key) {
@@ -203,20 +234,46 @@ public final class Messages {
     }
 
     public String colored(String key) {
-        String message = messages.getString(key);
-        if (message == null) {
-            throw new IllegalArgumentException("Missing localized message: " + key);
-        }
-        return LegacyComponentSerializer.legacySection().serialize(
-                LegacyComponentSerializer.legacyAmpersand().deserialize(message));
+        return LegacyComponentSerializer.legacySection().serialize(component(key));
     }
 
     public Component component(String key) {
-        return LegacyComponentSerializer.legacyAmpersand().deserialize(value(key));
+        return parse(value(key));
     }
 
     public Component parseComponent(String message) {
-        return LegacyComponentSerializer.legacyAmpersand().deserialize(message);
+        return parse(message);
+    }
+
+    public static Component parse(String message) {
+        return MINI_MESSAGE.deserialize(legacyToMiniMessage(message))
+                .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
+    }
+
+    static String legacyToMiniMessage(String message) {
+        if (message == null || message.indexOf('&') < 0) {
+            return message;
+        }
+        String translated = LEGACY_BUKKIT_HEX.matcher(message).replaceAll(match -> {
+            StringBuilder hex = new StringBuilder(7).append('#');
+            for (int group = 1; group <= 6; group++) {
+                hex.append(match.group(group));
+            }
+            return "<reset><" + hex + ">";
+        });
+        translated = LEGACY_HEX.matcher(translated).replaceAll("<reset><#$1>");
+        Matcher legacy = LEGACY_CODE.matcher(translated);
+        StringBuilder result = new StringBuilder(translated.length());
+        while (legacy.find()) {
+            char code = Character.toLowerCase(legacy.group(1).charAt(0));
+            String tag = LEGACY_TAGS.get(code);
+            if (tag != null && LEGACY_COLOR_CODES.indexOf(code) >= 0) {
+                tag = "<reset>" + tag;
+            }
+            legacy.appendReplacement(result, Matcher.quoteReplacement(tag == null ? legacy.group() : tag));
+        }
+        legacy.appendTail(result);
+        return result.toString();
     }
 
     public Component format(String key, Map<String, Component> replacements) {

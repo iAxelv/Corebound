@@ -1,7 +1,7 @@
-title: "&8Island Settings"
+title: "<dark_gray>Island Settings"
 rows: 5
-enabled-text: "&aEnabled"
-disabled-text: "&cDisabled"
+enabled-text: "<green>Enabled"
+disabled-text: "<red>Disabled"
 sounds:
   settings-toggle:
     sound: "minecraft:block.note_block.pling"
@@ -23,108 +23,108 @@ items:
   pvp:
     material: DIAMOND_SWORD
     slot: 10
-    display-name: "&cPvP"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<red>PvP"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   alwaysDay:
     material: SUNFLOWER
     slot: 11
-    display-name: "&eAlways Day"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<yellow>Always Day"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   alwaysNight:
     material: COAL
     slot: 12
-    display-name: "&8Always Night"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<dark_gray>Always Night"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   alwaysMidnight:
     material: CLOCK
     slot: 13
-    display-name: "&9Always Midnight"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<blue>Always Midnight"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   alwaysNoon:
     material: CLOCK
     slot: 14
-    display-name: "&6Always Noon"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<gold>Always Noon"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   rainCycle:
     material: WATER_BUCKET
     slot: 15
-    display-name: "&bToggle Rain"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<aqua>Toggle Rain"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   alwaysSunny:
     material: SUNFLOWER
     slot: 16
-    display-name: "&eAlways Sunny"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<yellow>Always Sunny"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   alwaysRainy:
     material: WATER_BUCKET
     slot: 19
-    display-name: "&bAlways Rainy"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<aqua>Always Rainy"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   thunderCycle:
     material: LIGHTNING_ROD
     slot: 20
-    display-name: "&dToggle Thunderstorm"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<light_purple>Toggle Thunderstorm"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   alwaysThunderstorm:
     material: TRIDENT
     slot: 21
-    display-name: "&5Always Thunderstorm"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<dark_purple>Always Thunderstorm"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   explosions:
     material: TNT
     slot: 22
-    display-name: "&cExplosions"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<red>Explosions"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   lavaFlow:
     material: LAVA_BUCKET
     slot: 23
-    display-name: "&6Lava Flow"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<gold>Lava Flow"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   waterFlow:
     material: WATER_BUCKET
     slot: 24
-    display-name: "&bWater Flow"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<aqua>Water Flow"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   redstone:
     material: REDSTONE
     slot: 25
-    display-name: "&cRedstone"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<red>Redstone"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   passiveMobs:
     material: PIG_SPAWN_EGG
     slot: 29
-    display-name: "&aPassive Mobs"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<green>Passive Mobs"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   hostileMobs:
     material: ZOMBIE_SPAWN_EGG
     slot: 30
-    display-name: "&cHostile Mobs"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<red>Hostile Mobs"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   spawners:
     material: SPAWNER
     slot: 31
-    display-name: "&dSpawners"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<light_purple>Spawners"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   damage:
     material: IRON_CHESTPLATE
     slot: 32
-    display-name: "&cPlayer Damage"
-    lore-enabled: ["&7Status: %status%", "&eClick to toggle"]
-    lore-disabled: ["&7Status: %status%", "&eClick to toggle"]
+    display-name: "<red>Player Damage"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]

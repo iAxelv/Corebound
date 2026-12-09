@@ -27,7 +27,6 @@ import java.util.regex.Pattern;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -437,7 +436,7 @@ public final class IslandTopMenu implements Listener {
     }
 
     private Component text(String value) {
-        return LegacyComponentSerializer.legacyAmpersand().deserialize(value)
+        return messages.parseComponent(value)
                 .decoration(TextDecoration.ITALIC, false);
     }
 }

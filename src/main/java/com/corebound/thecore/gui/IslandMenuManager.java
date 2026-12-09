@@ -28,7 +28,6 @@ import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
@@ -133,8 +132,7 @@ public final class IslandMenuManager implements Listener {
         int rows = menuRows(settingsConfig, "is_settings.yml");
         MenuHolder holder = new MenuHolder(MenuType.SETTINGS, island.owner(), 0);
         holder.inventory = Bukkit.createInventory(
-                holder, rows * 9, LegacyComponentSerializer.legacyAmpersand()
-                        .deserialize(settingsConfig.getString("title")));
+                holder, rows * 9, messages.parseComponent(settingsConfig.getString("title")));
         ConfigurationSection items = settingsConfig.getConfigurationSection("items");
         if (items != null) {
             for (String key : items.getKeys(false)) {
@@ -174,7 +172,7 @@ public final class IslandMenuManager implements Listener {
                         .replace("%user%", playerName(target));
         int rows = menuRows(permissionsConfig, "is_perms.yml");
         holder.inventory = Bukkit.createInventory(
-                holder, rows * 9, LegacyComponentSerializer.legacyAmpersand().deserialize(title));
+                holder, rows * 9, messages.parseComponent(title));
         if (target == null) {
             ConfigurationSection items = permissionsConfig.getConfigurationSection("items");
             if (items == null) {
@@ -276,8 +274,7 @@ public final class IslandMenuManager implements Listener {
         int lastPage = Math.max(0, (entries.size() - 1) / Math.max(pageSize, 1));
         MenuHolder holder = new MenuHolder(MenuType.MEMBERS, island.owner(), Math.min(Math.max(page, 0), lastPage));
         holder.inventory = Bukkit.createInventory(
-                holder, rows * 9, LegacyComponentSerializer.legacyAmpersand()
-                        .deserialize(membersConfig.getString("title")));
+                holder, rows * 9, messages.parseComponent(membersConfig.getString("title")));
         int start = holder.page * pageSize;
         for (int i = 0; i < pageSize && start + i < entries.size(); i++) {
             int slot = slots.get(i);
@@ -560,12 +557,12 @@ public final class IslandMenuManager implements Listener {
     }
 
     private Component text(String value) {
-        return LegacyComponentSerializer.legacyAmpersand().deserialize(value)
+        return messages.parseComponent(value)
                 .decoration(TextDecoration.ITALIC, false);
     }
 
     private Component messageComponent(String key) {
-        return LegacyComponentSerializer.legacySection().deserialize(messages.colored(key))
+        return messages.component(key)
                 .decoration(TextDecoration.ITALIC, false);
     }
 

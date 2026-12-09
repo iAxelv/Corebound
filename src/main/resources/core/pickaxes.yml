@@ -1,25 +1,25 @@
 menu:
-  title: "&8Pickaxe Mastery"
+  title: "<dark_gray>Pickaxe Mastery"
   rows: 6
   panel: PURPLE_STAINED_GLASS_PANE
   back-slot: 49
   back-material: ARROW
-  back-name: "&cClose"
-  active-header: "&8&m--------------------"
-  active-line: "&7%name%: &a%level%&7/&a%max%"
-  active-chance-line: "&7Double drop chance: &e%chance%%"
+  back-name: "<red>Close"
+  active-header: "<dark_gray><strikethrough>--------------------"
+  active-line: "<gray>%name%: <green>%level%<gray>/<green>%max%"
+  active-chance-line: "<gray>Double drop chance: <yellow>%chance%%"
   status:
-    available: "&eClick to upgrade."
-    max-level: "&aMaximum level reached."
-    cost: "&7Cost: &b%mineral% Mineral Essence &7+ &a%vegetal% Vegetal Essence"
+    available: "<yellow>Click to upgrade."
+    max-level: "<green>Maximum level reached."
+    cost: "<gray>Cost: <aqua>%mineral% Mineral Essence <gray>+ <green>%vegetal% Vegetal Essence"
 items:
   efficiency:
     material: IRON_PICKAXE
     slot: 21
-    display-name: "&bEfficiency &7[Lv. %level%/%max%]"
+    display-name: "<aqua>Efficiency <gray>[Lv. %level%/%max%]"
     lore:
-      - "&7Mine blocks faster."
-      - "&7Applies the Efficiency enchantment."
+      - "<gray>Mine blocks faster."
+      - "<gray>Applies the Efficiency enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -30,10 +30,10 @@ items:
   fortune:
     material: EMERALD
     slot: 22
-    display-name: "&aFortune &7[Lv. %level%/%max%]"
+    display-name: "<green>Fortune <gray>[Lv. %level%/%max%]"
     lore:
-      - "&7Increases drops from applicable blocks."
-      - "&7Applies the Fortune enchantment."
+      - "<gray>Increases drops from applicable blocks."
+      - "<gray>Applies the Fortune enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -44,10 +44,10 @@ items:
   durability:
     material: ANVIL
     slot: 23
-    display-name: "&6Durability &7[Lv. %level%/%max%]"
+    display-name: "<gold>Durability <gray>[Lv. %level%/%max%]"
     lore:
-      - "&7Reduces the chance of losing durability."
-      - "&7Applies the Unbreaking enchantment."
+      - "<gray>Reduces the chance of losing durability."
+      - "<gray>Applies the Unbreaking enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -58,10 +58,10 @@ items:
   repair:
     material: EXPERIENCE_BOTTLE
     slot: 30
-    display-name: "&dMending &7[Lv. %level%/%max%]"
+    display-name: "<light_purple>Mending <gray>[Lv. %level%/%max%]"
     lore:
-      - "&7Mends this pickaxe with collected XP."
-      - "&7Uses the Mending enchantment."
+      - "<gray>Mends this pickaxe with collected XP."
+      - "<gray>Uses the Mending enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -72,10 +72,10 @@ items:
   telekinesis:
     material: HOPPER
     slot: 31
-    display-name: "&eTelekinesis &7[Lv. %level%/%max%]"
+    display-name: "<yellow>Telekinesis <gray>[Lv. %level%/%max%]"
     lore:
-      - "&7Broken block drops go straight"
-      - "&7into your inventory."
+      - "<gray>Broken block drops go straight"
+      - "<gray>into your inventory."
       - ""
       - "%cost%"
       - "%status%"
@@ -86,10 +86,10 @@ items:
   extra-drop:
     material: CHEST
     slot: 32
-    display-name: "&6Extra Drop &7[Lv. %level%/%max%]"
+    display-name: "<gold>Extra Drop <gray>[Lv. %level%/%max%]"
     lore:
-      - "&7Chance to duplicate block drops:"
-      - "&e%chance%%"
+      - "<gray>Chance to duplicate block drops:"
+      - "<yellow>%chance%%"
       - ""
       - "%cost%"
       - "%status%"

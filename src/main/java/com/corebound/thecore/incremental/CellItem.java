@@ -3,7 +3,6 @@ package com.corebound.thecore.incremental;
 import com.corebound.thecore.message.Messages;
 import java.util.List;
 import java.util.Map;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.NamespacedKey;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -19,13 +18,14 @@ public final class CellItem {
     public static ItemStack create(CellRecord cell, int baseIntervalTicks, Messages messages) {
         ItemStack item = new ItemStack(cell.type().itemMaterial());
         ItemMeta meta = item.getItemMeta();
-        LegacyComponentSerializer legacy = LegacyComponentSerializer.legacyAmpersand();
         String itemName = messages.legacy(cell.type().isRune()
                 ? "cell-item.name-rune"
                 : "cell-item.name-cell");
-        meta.displayName(legacy.deserialize(
+        meta.displayName(messages.parseComponent(
                 cell.type().color() + itemName + cell.type().displayName(messages) + " T" + cell.tier()));
-        meta.lore(cellLore(cell, baseIntervalTicks, messages).stream().map(legacy::deserialize).toList());
+        meta.lore(cellLore(cell, baseIntervalTicks, messages).stream()
+                .map(messages::parseComponent)
+                .toList());
         meta.setMaxStackSize(1);
         meta.getPersistentDataContainer().set(CELL_TYPE_KEY, PersistentDataType.STRING, cell.type().name());
         meta.getPersistentDataContainer().set(CELL_TIER_KEY, PersistentDataType.INTEGER, cell.tier());

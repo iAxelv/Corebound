@@ -30,7 +30,7 @@ crop-generator:
       '3': 6
   menus:
     main:
-      title: "&5Crop Catalyst"
+      title: "<dark_purple>Crop Catalyst"
       slots:
         info: 4
         state: 20
@@ -39,44 +39,44 @@ crop-generator:
         close: 40
       info:
         material: BOOK
-        name: "&aCatalyst &7[Level %level%/%max_level%]"
+        name: "<green>Catalyst <gray>[Level %level%/%max_level%]"
         lore:
-          - "&7Cooldown: &e%shot_delay%s"
-          - "&7Cost per shot: &6%energy_cost%⚡"
-          - "&7Harvest bonus: &e+%harvest%%"
+          - "<gray>Cooldown: <yellow>%shot_delay%s"
+          - "<gray>Cost per shot: <gold>%energy_cost%⚡"
+          - "<gray>Harvest bonus: <yellow>+%harvest%%"
       state:
         material: LEVER
-        name: "&aGenerator Status"
-        active: "&aACTIVE"
-        idle: "&eIDLE"
-        disabled: "&cDISABLED"
-        enable-lore: "&eClick to enable."
-        disable-lore: "&eClick to disable."
+        name: "<green>Generator Status"
+        active: "<green>ACTIVE"
+        idle: "<yellow>IDLE"
+        disabled: "<red>DISABLED"
+        enable-lore: "<yellow>Click to enable."
+        disable-lore: "<yellow>Click to disable."
       runes:
         material: GREEN_STAINED_GLASS_PANE
-        name: "&aCrop Runes"
+        name: "<green>Crop Runes"
         lore:
-          - "&7Slots: &e%runes%/%slots%"
-          - "&7Improve harvest yield and reduce energy use."
+          - "<gray>Slots: <yellow>%runes%/%slots%"
+          - "<gray>Improve harvest yield and reduce energy use."
           - ""
-          - "&eClick to manage Runes."
+          - "<yellow>Click to manage Runes."
       upgrade:
         material: ANVIL
         max-material: NETHER_STAR
-        name: "&eUpgrade to level %next_level%"
-        max-name: "&aMaximum Level Reached"
+        name: "<yellow>Upgrade to level %next_level%"
+        max-name: "<green>Maximum Level Reached"
         lore:
-          - "&7Cost: &6%cost%⚡"
-          - "&7Cooldown after upgrade: &e%shot_delay%s"
+          - "<gray>Cost: <gold>%cost%⚡"
+          - "<gray>Cooldown after upgrade: <yellow>%shot_delay%s"
           - ""
-          - "&eClick to upgrade."
+          - "<yellow>Click to upgrade."
         max-lore:
-          - "&7The Catalyst has reached its maximum level."
+          - "<gray>The Catalyst has reached its maximum level."
       close:
         material: ARROW
-        name: "&cClose"
+        name: "<red>Close"
     runes:
-      title: "&5Catalyst Runes"
+      title: "<dark_purple>Catalyst Runes"
       progression-slot: 22
       back-slot: 26
       slot-layout:
@@ -85,27 +85,27 @@ crop-generator:
         '3': [11, 13, 15]
       empty-slot:
         material: GRAY_STAINED_GLASS_PANE
-        name: "&bRune Slot"
+        name: "<aqua>Rune Slot"
         lore:
-          - "&7Shift-click a Rune in your inventory"
-          - "&7to install it."
+          - "<gray>Shift-click a Rune in your inventory"
+          - "<gray>to install it."
           - ""
-          - "&7Click an installed Rune"
-          - "&7to return it to your inventory."
+          - "<gray>Click an installed Rune"
+          - "<gray>to return it to your inventory."
       progression:
         locked-material: BARRIER
         unlocked-material: ANVIL
         max-material: NETHER_STAR
-        locked-name: "&cUpgrade Locked"
-        unlocked-name: "&aSlot Unlocked"
-        max-name: "&aRune Slots Maxed"
+        locked-name: "<red>Upgrade Locked"
+        unlocked-name: "<green>Slot Unlocked"
+        max-name: "<green>Rune Slots Maxed"
         locked-lore:
-          - "&cRequires Catalyst level &e%required_level%&c."
-          - "&7Slots after upgrade: &e%slots_current% &7→ &e%slots_next%"
+          - "<red>Requires Catalyst level <yellow>%required_level%<red>."
+          - "<gray>Slots after upgrade: <yellow>%slots_current% <gray>→ <yellow>%slots_next%"
         unlocked-lore:
-          - "&7Slots unlocked: &e%slots_current%"
+          - "<gray>Slots unlocked: <yellow>%slots_current%"
         max-lore:
-          - "&7The Catalyst already has all three slots."
+          - "<gray>The Catalyst already has all three slots."
       back:
         material: ARROW
-        name: "&cBack to Catalyst"
+        name: "<red>Back to Catalyst"
