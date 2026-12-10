@@ -228,7 +228,6 @@ essence:
   hostile-name: "<dark_red>Hostile Essence"
 essence-no-items: "<yellow>You have no eligible materials to sacrifice."
 essence-hostile-balance: "<gray>Balance: <dark_red>%hostile_balance% %hostile_name%"
-essence-hostile-total: "<gray>You will receive: <dark_red>%value% %hostile_name%"
 essence-sale-failed: "<red>The sacrifice could not be completed. Your materials were not consumed."
 essence-sale-success-dynamic: "<green>Sacrifice complete: %rewards%."
 essence-sale-mineral-reward: "<aqua>+%value% %name%"

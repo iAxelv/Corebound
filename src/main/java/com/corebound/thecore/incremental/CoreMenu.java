@@ -470,23 +470,6 @@ public final class CoreMenu implements Listener {
                         "%value%", essenceService.format(item.essence()),
                         "%essence_name%", essenceName))));
             });
-            if (quote.mineral().signum() > 0) {
-                lore.add(color(replace(itemConfig.getString("total-mineral"), Map.of(
-                        "%value%", essenceService.format(quote.mineral()),
-                        "%mineral_name%", mineralName))));
-            }
-            if (quote.vegetal().signum() > 0) {
-                lore.add(color(replace(itemConfig.getString("total-vegetal"), Map.of(
-                        "%value%", essenceService.format(quote.vegetal()),
-                        "%vegetal_name%", vegetalName))));
-            }
-            if (quote.hostile().signum() > 0) {
-                String totalHostile = itemConfig.getString(
-                        "total-hostile", messages.legacy("essence-hostile-total"));
-                lore.add(color(replace(totalHostile, Map.of(
-                        "%value%", essenceService.format(quote.hostile()),
-                        "%hostile_name%", hostileName))));
-            }
         }
         lore.addAll(itemConfig.getStringList("click-lore").stream().map(this::color).toList());
 
