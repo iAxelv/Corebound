@@ -1,9 +1,15 @@
 section:
   size: 54
   title: "<dark_green>Shop: <section>"
+  previous-slot: 45
+  previous-material: ARROW
+  page-indicator-slot: 48
+  page-indicator-material: PAPER
   back-slot: 49
   back-material: ARROW
   back-name: "<yellow>Back to sections"
+  next-slot: 53
+  next-material: ARROW
 quantity:
   size: 54
   title: "<dark_green>Choose quantity"

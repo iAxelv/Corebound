@@ -32,13 +32,15 @@ public final class ShopMenu implements Listener {
         private final String itemId;
         private final int amount;
         private final boolean selling;
+        private final int page;
 
-        private Holder(View view, String section, String itemId, int amount, boolean selling) {
+        private Holder(View view, String section, String itemId, int amount, boolean selling, int page) {
             this.view = view;
             this.section = section;
             this.itemId = itemId;
             this.amount = amount;
             this.selling = selling;
+            this.page = page;
         }
 
         @Override public Inventory getInventory() { return inventory; }
@@ -54,7 +56,7 @@ public final class ShopMenu implements Listener {
 
     public void open(Player player) {
         YamlConfiguration config = economy.sectionConfig();
-        Holder holder = new Holder(View.SECTIONS, null, null, 1, false);
+        Holder holder = new Holder(View.SECTIONS, null, null, 1, false, 0);
         holder.inventory = Bukkit.createInventory(holder, config.getInt("size", 54), component(config.getString("title", "Shop")));
         setPanels(holder.inventory, config.getConfigurationSection("panels"));
         for (EconomyService.ShopSection section : economy.sections()) {
@@ -90,14 +92,30 @@ public final class ShopMenu implements Listener {
     }
 
     private void openItems(Player player, String section) {
+        openItems(player, section, 0);
+    }
+
+    private void openItems(Player player, String section, int page) {
         YamlConfiguration layout = economy.layoutConfig();
         YamlConfiguration sections = economy.sectionConfig();
         String sectionName = sections.getString("sections." + section + ".display-name", section);
         String title = layout.getString("section.title", "Shop: <section>").replace("<section>", sectionName);
-        Holder holder = new Holder(View.ITEMS, section, null, 1, false);
-        holder.inventory = Bukkit.createInventory(holder, layout.getInt("section.size", 54), component(title));
-        for (EconomyService.ShopItem item : economy.items().values()) {
-            if (!item.section().equals(section)) continue;
+        int size = layout.getInt("section.size", 54);
+        if (size < 18 || size > 54 || size % 9 != 0) size = 54;
+        int contentSlots = size - 9;
+        List<EconomyService.ShopItem> sectionItems = economy.items().values().stream()
+                .filter(item -> item.section().equals(section))
+                .sorted(java.util.Comparator.comparingInt(EconomyService.ShopItem::slot)
+                        .thenComparing(EconomyService.ShopItem::id))
+                .toList();
+        int pages = pageCount(sectionItems.size(), contentSlots);
+        int currentPage = Math.max(0, Math.min(page, pages - 1));
+        Holder holder = new Holder(View.ITEMS, section, null, 1, false, currentPage);
+        holder.inventory = Bukkit.createInventory(holder, size, component(title));
+        int start = currentPage * contentSlots;
+        int end = Math.min(start + contentSlots, sectionItems.size());
+        for (int index = start; index < end; index++) {
+            EconomyService.ShopItem item = sectionItems.get(index);
             ItemStack icon = new ItemStack(item.material());
             ItemMeta meta = icon.getItemMeta();
             if (!item.displayName().isBlank()) meta.displayName(Messages.parse(item.displayName()));
@@ -105,12 +123,54 @@ public final class ShopMenu implements Listener {
             lore.addAll(priceLore(item));
             meta.lore(lore);
             icon.setItemMeta(meta);
-            if (item.slot() >= 0 && item.slot() < holder.inventory.getSize()) holder.inventory.setItem(item.slot(), icon);
+            holder.inventory.setItem(index - start, icon);
         }
-        int backSlot = layout.getInt("section.back-slot", 49);
+        int[] controls = sectionControls(layout, size);
+        int previousSlot = controls[0];
+        int indicatorSlot = controls[1];
+        int backSlot = controls[2];
+        int nextSlot = controls[3];
+        set(holder, previousSlot, namedItem(material(layout.getString("section.previous-material", "ARROW")),
+                messages.legacy("shop-page-previous"), List.of()));
+        set(holder, indicatorSlot, namedItem(material(layout.getString("section.page-indicator-material", "PAPER")),
+                messages.formatText("shop-page-indicator", Map.of("page", Integer.toString(currentPage + 1),
+                        "pages", Integer.toString(pages))), List.of()));
+        set(holder, nextSlot, namedItem(material(layout.getString("section.next-material", "ARROW")),
+                messages.legacy("shop-page-next"), List.of()));
         set(holder, backSlot, namedItem(material(layout.getString("section.back-material", "ARROW")),
-                layout.getString("section.back-name", "<yellow>Back"), List.of()));
+                layout.getString("section.back-name", messages.legacy("shop-page-back")), List.of()));
         player.openInventory(holder.inventory);
+    }
+
+    static int pageCount(int itemCount, int contentSlots) {
+        if (itemCount < 0 || contentSlots < 1) throw new IllegalArgumentException("Invalid shop pagination size.");
+        return Math.max(1, (itemCount + contentSlots - 1) / contentSlots);
+    }
+
+    private int[] sectionControls(YamlConfiguration layout, int size) {
+        int rowStart = size - 9;
+        List<Integer> usedSlots = new ArrayList<>();
+        int previous = controlSlot(layout, "section.previous-slot", rowStart, rowStart, size, usedSlots);
+        int indicator = controlSlot(layout, "section.page-indicator-slot", rowStart + 3,
+                rowStart, size, usedSlots);
+        int back = controlSlot(layout, "section.back-slot", rowStart + 4, rowStart, size, usedSlots);
+        int next = controlSlot(layout, "section.next-slot", rowStart + 8, rowStart, size, usedSlots);
+        return new int[] {previous, indicator, back, next};
+    }
+
+    private int controlSlot(YamlConfiguration layout, String path, int fallback, int rowStart, int size,
+            List<Integer> usedSlots) {
+        int slot = layout.getInt(path, fallback);
+        if (slot < rowStart || slot >= size || usedSlots.contains(slot)) {
+            slot = fallback;
+            while (usedSlots.contains(slot) && slot < size) slot++;
+            if (slot >= size) {
+                slot = rowStart;
+                while (usedSlots.contains(slot)) slot++;
+            }
+        }
+        usedSlots.add(slot);
+        return slot;
     }
 
     private List<Component> priceLore(EconomyService.ShopItem item) {
@@ -118,24 +178,29 @@ public final class ShopMenu implements Listener {
         DynamicPriceMath.TradePrices baseline = DynamicPriceMath.tradePrices(item.basePrice(), item.basePrice(),
                 economy.minimumMultiplier(), economy.maximumMultiplier(), economy.tradeSpread());
         BigDecimal marketChange = DynamicPriceMath.percentageChange(item.basePrice(), current.market());
-        String marketKey = marketChange.signum() > 0 ? "shop-market-demand"
-                : marketChange.signum() < 0 ? "shop-market-offer" : "shop-market-balanced";
         Map<String, String> values = Map.of(
-                "base", EconomyFormat.format(item.basePrice()),
-                "market", messages.legacy(marketKey),
+                "base_buy", EconomyFormat.format(baseline.buy()),
+                "base_sell", EconomyFormat.format(baseline.sell()),
                 "buy", EconomyFormat.format(current.buy()),
                 "buy_fluctuation", fluctuation(DynamicPriceMath.percentageChange(baseline.buy(), current.buy())),
                 "sell", EconomyFormat.format(current.sell()),
                 "sell_fluctuation", fluctuation(DynamicPriceMath.percentageChange(baseline.sell(), current.sell())));
-        return List.of(
-                Messages.parse(messages.formatText("shop-item-base-lore", values)),
-                Messages.parse(messages.formatText("shop-item-market-lore", values)),
+        List<Component> lore = new ArrayList<>(List.of(
+                Messages.parse(messages.formatText("shop-item-base-buy-lore", values)),
+                Messages.parse(messages.formatText("shop-item-base-sell-lore", values)),
                 Messages.parse(messages.formatText("shop-item-buy-price-lore", values)),
-                Messages.parse(messages.formatText("shop-item-sell-price-lore", values)));
+                Messages.parse(messages.formatText("shop-item-sell-price-lore", values))));
+        if (marketChange.signum() > 0) {
+            lore.add(Messages.parse(messages.legacy("shop-market-demand")));
+        } else if (marketChange.signum() < 0) {
+            lore.add(Messages.parse(messages.legacy("shop-market-offer")));
+        }
+        return lore;
     }
 
     private String fluctuation(BigDecimal percentage) {
-        return (percentage.signum() > 0 ? "+" : "") + percentage.toPlainString() + "%";
+        BigDecimal rounded = percentage.setScale(1, java.math.RoundingMode.HALF_UP);
+        return (rounded.signum() > 0 ? "+" : "") + rounded.toPlainString() + "%";
     }
 
     private void openQuantity(Player player, EconomyService.ShopItem item, int amount) {
@@ -145,7 +210,7 @@ public final class ShopMenu implements Listener {
     private void openQuantity(Player player, EconomyService.ShopItem item, int amount, boolean selling) {
         YamlConfiguration layout = economy.layoutConfig();
         int selectedAmount = selling ? Math.max(0, amount) : clamp(amount, item);
-        Holder holder = new Holder(View.QUANTITY, item.section(), item.id(), selectedAmount, selling);
+        Holder holder = new Holder(View.QUANTITY, item.section(), item.id(), selectedAmount, selling, 0);
         holder.inventory = Bukkit.createInventory(holder, layout.getInt("quantity.size", 54),
                 component(layout.getString("quantity.title", "Choose quantity")));
         setPanels(holder.inventory, layout.getConfigurationSection("quantity.panels"));
@@ -206,7 +271,7 @@ public final class ShopMenu implements Listener {
 
     private void openStacks(Player player, EconomyService.ShopItem item, int returnAmount) {
         YamlConfiguration layout = economy.layoutConfig();
-        Holder holder = new Holder(View.STACKS, item.section(), item.id(), clamp(returnAmount, item), false);
+        Holder holder = new Holder(View.STACKS, item.section(), item.id(), clamp(returnAmount, item), false, 0);
         holder.inventory = Bukkit.createInventory(holder, layout.getInt("stacks.size", 18),
                 component(layout.getString("stacks.title", "Choose stacks")));
         setPanels(holder.inventory, layout.getConfigurationSection("stacks.panels"));
@@ -253,16 +318,32 @@ public final class ShopMenu implements Listener {
                         .ifPresent(section -> openItems(player, section.id()));
             }
             case ITEMS -> {
-                if (slot == layout.getInt("section.back-slot", 49)) {
-                    if (event.getClick() == ClickType.LEFT) open(player);
+                int[] controls = sectionControls(layout, holder.inventory.getSize());
+                if (event.getClick() == ClickType.LEFT && slot == controls[0]) {
+                    openItems(player, holder.section, Math.max(0, holder.page - 1));
+                    return;
+                }
+                if (event.getClick() == ClickType.LEFT && slot == controls[2]) {
+                    open(player);
+                    return;
+                }
+                if (event.getClick() == ClickType.LEFT && slot == controls[3]) {
+                    openItems(player, holder.section, holder.page + 1);
                     return;
                 }
                 if (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) return;
-                economy.items().values().stream().filter(item -> item.section().equals(holder.section) && item.slot() == slot)
-                        .findFirst().ifPresent(item -> {
-                            if (event.getClick() == ClickType.LEFT) openQuantity(player, item, 1);
-                            else openQuantity(player, item, countSellable(player, item), true);
-                        });
+                int contentSlots = holder.inventory.getSize() - 9;
+                if (slot < 0 || slot >= contentSlots) return;
+                List<EconomyService.ShopItem> sectionItems = economy.items().values().stream()
+                        .filter(item -> item.section().equals(holder.section))
+                        .sorted(java.util.Comparator.comparingInt(EconomyService.ShopItem::slot)
+                                .thenComparing(EconomyService.ShopItem::id))
+                        .toList();
+                int itemIndex = holder.page * contentSlots + slot;
+                if (itemIndex < 0 || itemIndex >= sectionItems.size()) return;
+                EconomyService.ShopItem item = sectionItems.get(itemIndex);
+                if (event.getClick() == ClickType.LEFT) openQuantity(player, item, 1);
+                else openQuantity(player, item, countSellable(player, item), true);
             }
             case QUANTITY -> handleQuantity(player, holder, slot, layout);
             case STACKS -> handleStacks(player, holder, slot, layout);
