@@ -347,7 +347,8 @@ public final class PickaxeService implements Listener {
                 lore.remove(lore.size() - 1);
             }
         }
-        lore.add(messages.parseComponent(config.getString("menu.active-header")));
+        List<Component> upgradeLines = new ArrayList<>();
+        List<Component> descriptionLines = new ArrayList<>();
         for (PickaxeUpgrade upgrade : PickaxeUpgrade.values()) {
             int current = level(tool, upgrade);
             if (current == 0) {
@@ -355,7 +356,7 @@ public final class PickaxeService implements Listener {
             }
             ConfigurationSection upgradeConfig = itemConfig(upgrade);
             int max = upgradeConfig.getInt("max-level");
-            lore.add(messages.parseComponent(replace(config.getString("menu.active-line"), Map.of(
+            upgradeLines.add(messages.parseComponent(replace(config.getString("menu.active-line"), Map.of(
                     "%name%", messages.text("pickaxe-ui.upgrade-" + upgrade.path()),
                     "%level%", Integer.toString(current),
                     "%max%", Integer.toString(max)))));
@@ -368,8 +369,15 @@ public final class PickaxeService implements Listener {
                     "%max%", Integer.toString(max),
                     "%chance%", upgrade == PickaxeUpgrade.EXTRA_DROP ? formatChance(chance(current)) : "");
             for (String description : descriptions) {
-                lore.add(messages.parseComponent(replace(description, descriptionValues)));
+                descriptionLines.add(messages.parseComponent(replace(description, descriptionValues)));
             }
+        }
+        Component separator = messages.parseComponent(config.getString("menu.active-header"));
+        lore.add(separator);
+        lore.addAll(upgradeLines);
+        if (!descriptionLines.isEmpty()) {
+            lore.add(separator);
+            lore.addAll(descriptionLines);
         }
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);

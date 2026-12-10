@@ -6,9 +6,9 @@ Este documento define una presentación común para las herramientas con mejoras
 
 El tooltip mantiene el nombre y la información vanilla del objeto. Corebound agrega el resumen de mejoras al lore sin reemplazar el lore base:
 
-1. El separador configurado en `menu.active-header` aparece una sola vez.
-2. Cada mejora con nivel mayor que cero muestra `menu.active-line` con su nombre y nivel máximo.
-3. Debajo se muestran las líneas configuradas en `items.<mejora>.active-description`, describiendo el efecto activo y sus valores actuales.
+1. El separador configurado en `menu.active-header` aparece antes del listado de mejoras activas y nuevamente antes de sus descripciones.
+2. Cada mejora con nivel mayor que cero muestra `menu.active-line` con su nombre y nivel máximo; todas las mejoras se agrupan antes de las descripciones.
+3. Las líneas configuradas en `items.<mejora>.active-description` se agrupan después del segundo separador, describiendo los efectos activos y sus valores actuales.
 4. Las líneas de descripción usan `<gray>`; los valores importantes pueden resaltarse con `<yellow>`. El nombre del nivel conserva el estilo `<gray>` + `<green>`.
 
 `active-description` siempre es una lista para permitir una o varias líneas. Los placeholders disponibles dependen del servicio que calcula la mejora: actualmente el pico ofrece `%level%`, `%max%` y `%chance%`; la azada ofrece `%level%`, `%max%`, `%chance%` y `%area%`. Si una mejora introduce otro valor dinámico, el servicio debe calcularlo y añadirlo al contexto antes de usarlo en el lore.

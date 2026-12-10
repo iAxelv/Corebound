@@ -501,14 +501,15 @@ public final class HoeService implements Listener {
                 lore.remove(lore.size() - 1);
             }
         }
-        lore.add(messages.parseComponent(config.getString("menu.active-header")));
+        List<Component> upgradeLines = new ArrayList<>();
+        List<Component> descriptionLines = new ArrayList<>();
         for (HoeUpgrade upgrade : HoeUpgrade.values()) {
             int current = level(tool, upgrade);
             if (current == 0) {
                 continue;
             }
             ConfigurationSection upgradeConfig = itemConfig(upgrade);
-            lore.add(messages.parseComponent(replace(config.getString("menu.active-line"), Map.of(
+            upgradeLines.add(messages.parseComponent(replace(config.getString("menu.active-line"), Map.of(
                     "%name%", messages.text("hoe-ui.upgrade-" + upgrade.path()),
                     "%level%", Integer.toString(current),
                     "%max%", Integer.toString(upgradeConfig.getInt("max-level"))))));
@@ -528,8 +529,15 @@ public final class HoeService implements Listener {
                     "%area%", upgrade == HoeUpgrade.AREA
                             ? Integer.toString(HoeMasteryMath.areaSize(current)) : "");
             for (String description : descriptions) {
-                lore.add(messages.parseComponent(replace(description, descriptionValues)));
+                descriptionLines.add(messages.parseComponent(replace(description, descriptionValues)));
             }
+        }
+        Component separator = messages.parseComponent(config.getString("menu.active-header"));
+        lore.add(separator);
+        lore.addAll(upgradeLines);
+        if (!descriptionLines.isEmpty()) {
+            lore.add(separator);
+            lore.addAll(descriptionLines);
         }
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
