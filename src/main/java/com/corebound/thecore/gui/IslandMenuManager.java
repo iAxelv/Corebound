@@ -323,15 +323,24 @@ public final class IslandMenuManager implements Listener {
     }
 
     public void openDeleteConfirmation(Player player, IslandData island) {
-        if (!island.hasPermission(player.getUniqueId(), IslandPermission.DELETE)) {
-            messages.send(player, "island-permission-denied");
+        showDeleteConfirmation(player, island, false);
+    }
+
+    public void openAdminDeleteConfirmation(Player player, IslandData island) {
+        showDeleteConfirmation(player, island, true);
+    }
+
+    private void showDeleteConfirmation(Player player, IslandData island, boolean admin) {
+        if (admin ? !player.hasPermission("thecore.admin")
+                : !island.hasPermission(player.getUniqueId(), IslandPermission.DELETE)) {
+            messages.send(player, admin ? "admin-no-permission" : "island-permission-denied");
             return;
         }
         ActionButton yesButton = ActionButton.builder(messageComponent("delete-yes"))
                 .action(DialogAction.customClick(
                         (response, audience) -> {
                             if (audience instanceof Player clicker) {
-                                confirmDelete(clicker, island.owner());
+                                confirmDelete(clicker, island.owner(), admin);
                             }
                         },
                         ClickCallback.Options.builder()
@@ -348,14 +357,15 @@ public final class IslandMenuManager implements Listener {
         player.showDialog(dialog);
     }
 
-    private void confirmDelete(Player player, UUID islandOwner) {
+    private void confirmDelete(Player player, UUID islandOwner, boolean admin) {
         IslandData island = repository.byOwner(islandOwner).orElse(null);
         if (island == null) {
-            messages.send(player, "island-not-created");
+            messages.send(player, "island-not-found");
             return;
         }
-        if (!island.hasPermission(player.getUniqueId(), IslandPermission.DELETE)) {
-            messages.send(player, "island-permission-denied");
+        if (admin ? !player.hasPermission("thecore.admin")
+                : !island.hasPermission(player.getUniqueId(), IslandPermission.DELETE)) {
+            messages.send(player, admin ? "admin-no-permission" : "island-permission-denied");
             return;
         }
         if (islandService.isDeleting(islandOwner)) {
@@ -364,6 +374,37 @@ public final class IslandMenuManager implements Listener {
         }
         islandService.deleteIsland(island, success -> player.getScheduler().run(
                 plugin, task -> messages.send(player, success ? "island-deleted" : "island-delete-failed"), null));
+    }
+
+    public void openAdminTransferConfirmation(Player player, IslandData island, UUID target) {
+        if (!player.hasPermission("thecore.admin")) {
+            messages.send(player, "admin-no-permission");
+            return;
+        }
+        ActionButton yesButton = ActionButton.builder(messageComponent("transfer-confirm-yes"))
+                .action(DialogAction.customClick(
+                        (response, audience) -> {
+                            if (audience instanceof Player clicker && clicker.hasPermission("thecore.admin")) {
+                                clicker.getScheduler().run(plugin, task -> repository.byOwner(island.owner())
+                                        .ifPresentOrElse(current -> islandService.transferOwnershipAdmin(
+                                                clicker, current, target),
+                                                () -> messages.send(clicker, "island-not-found")), null);
+                            }
+                        },
+                        ClickCallback.Options.builder()
+                                .uses(1)
+                                .lifetime(Duration.ofMinutes(5))
+                                .build()))
+                .build();
+        ActionButton noButton = ActionButton.builder(messageComponent("transfer-confirm-no")).build();
+        Dialog dialog = Dialog.create(builder -> builder.empty()
+                .base(DialogBase.builder(messages.format("transfer-confirm-title", Map.of(
+                                "user", Component.text(playerName(target)))))
+                        .body(List.of(DialogBody.plainMessage(messages.format("transfer-confirm-body", Map.of(
+                                "user", Component.text(playerName(target)))))))
+                        .build())
+                .type(DialogType.confirmation(yesButton, noButton)));
+        player.showDialog(dialog);
     }
 
     public void openTransferConfirmation(Player player, IslandData island, UUID target) {

@@ -36,7 +36,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
     private static final List<String> SUBCOMMANDS = List.of(
             "create", "home", "visit", "invite", "accept", "open", "close",
             "settings", "members", "upgrades", "top", "delete", "leave", "kick", "ban", "unban", "bypass",
-            "chat", "perms", "transfer", "promote", "demote", "setspawn", "rename", "bank", "essences");
+            "chat", "perms", "transfer", "promote", "demote", "setspawn", "rename", "bank", "essences", "admin");
     private final TheCorePlugin plugin;
     private final IslandService islandService;
     private final IslandRepository repository;
@@ -136,6 +136,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             case "rename" -> rename(player, args);
             case "bank" -> openBank(player, args);
             case "essences" -> openEssences(player, args);
+            case "admin" -> admin(player, args);
             default -> messages.send(player, "usage");
         }
         return true;
@@ -180,6 +181,177 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
         }
     }
 
+    private void admin(Player player, String[] args) {
+        if (!player.hasPermission("thecore.admin")) {
+            messages.send(player, "admin-no-permission");
+            return;
+        }
+        if (args.length < 2) {
+            messages.send(player, "is-admin-usage");
+            return;
+        }
+        switch (args[1].toLowerCase(Locale.ROOT)) {
+            case "bypass" -> {
+                if (args.length != 2) {
+                    messages.send(player, "is-admin-usage");
+                    return;
+                }
+                boolean enabled = islandService.toggleBypass(player.getUniqueId());
+                messages.send(player, enabled ? "bypass-enabled" : "bypass-disabled");
+            }
+            case "join" -> adminJoin(player, args);
+            case "delete" -> adminDelete(player, args);
+            case "transfer" -> adminTransfer(player, args);
+            case "kick" -> adminKick(player, args);
+            case "bank" -> adminBank(player, args);
+            default -> messages.send(player, "is-admin-usage");
+        }
+    }
+
+    private void adminJoin(Player actor, String[] args) {
+        if (args.length != 4) {
+            messages.send(actor, "is-admin-usage");
+            return;
+        }
+        IslandData island = repository.byName(args[2]).orElse(null);
+        if (island == null) {
+            messages.send(actor, "island-not-found");
+            return;
+        }
+        OfflinePlayer target = cachedOrOnlinePlayer(args[3]);
+        if (target == null) {
+            messages.send(actor, "admin-player-not-found");
+            return;
+        }
+        UUID targetId = target.getUniqueId();
+        if (targetId.equals(island.owner()) || island.members().containsKey(targetId)) {
+            messages.send(actor, "invite-already-member");
+            return;
+        }
+        if (island.bannedPlayers().contains(targetId)) {
+            messages.send(actor, "invite-banned");
+            return;
+        }
+        Optional<IslandData> currentIsland = repository.forPlayer(targetId);
+        if (currentIsland.isPresent() && !currentIsland.get().owner().equals(island.owner())) {
+            messages.send(actor, "invite-has-island");
+            return;
+        }
+        try {
+            repository.replace(island.withMember(targetId, true, System.currentTimeMillis())
+                    .withCoop(targetId, false));
+        } catch (IOException exception) {
+            saveFailure(actor, island, exception);
+            return;
+        }
+        String targetName = Optional.ofNullable(target.getName()).orElse(args[3]);
+        Player onlineTarget = Bukkit.getPlayer(targetId);
+        if (onlineTarget != null) {
+            messages.send(onlineTarget, "admin-joined-target", Map.of("island", island.name()));
+        }
+        messages.send(actor, "admin-join-success", Map.of("player", targetName, "island", island.name()));
+    }
+
+    private void adminDelete(Player player, String[] args) {
+        if (args.length != 3) {
+            messages.send(player, "is-admin-usage");
+            return;
+        }
+        IslandData island = repository.byName(args[2]).orElse(null);
+        if (island == null) {
+            messages.send(player, "island-not-found");
+            return;
+        }
+        menus.openAdminDeleteConfirmation(player, island);
+        messages.send(player, "delete-confirm-opened");
+    }
+
+    private void adminTransfer(Player player, String[] args) {
+        if (args.length != 4) {
+            messages.send(player, "is-admin-usage");
+            return;
+        }
+        IslandData island = repository.byName(args[2]).orElse(null);
+        if (island == null) {
+            messages.send(player, "island-not-found");
+            return;
+        }
+        OfflinePlayer target = cachedOrOnlinePlayer(args[3]);
+        if (target == null) {
+            messages.send(player, "admin-player-not-found");
+            return;
+        }
+        if (target.getUniqueId().equals(island.owner()) || island.bannedPlayers().contains(target.getUniqueId())) {
+            messages.send(player, "transfer-invalid-target");
+            return;
+        }
+        menus.openAdminTransferConfirmation(player, island, target.getUniqueId());
+        messages.send(player, "transfer-confirm-opened");
+    }
+
+    private void adminKick(Player player, String[] args) {
+        if (args.length != 4) {
+            messages.send(player, "is-admin-usage");
+            return;
+        }
+        IslandData island = repository.byName(args[2]).orElse(null);
+        if (island == null) {
+            messages.send(player, "island-not-found");
+            return;
+        }
+        UUID targetId = resolvePlayerId(args[3], island);
+        if (targetId == null || !island.members().containsKey(targetId)) {
+            messages.send(player, "member-not-found");
+            return;
+        }
+        if (targetId.equals(island.owner())) {
+            messages.send(player, "member-cannot-kick-owner");
+            return;
+        }
+        IslandData updated = island.withMember(targetId, false, 0).withCoop(targetId, false);
+        try {
+            repository.replace(updated);
+        } catch (IOException exception) {
+            saveFailure(player, island, exception);
+            return;
+        }
+        islandService.clearIslandChat(targetId);
+        islandService.cancelInvite(targetId, island.owner());
+        String targetName = Optional.ofNullable(Bukkit.getOfflinePlayer(targetId).getName()).orElse(args[3]);
+        Map<String, String> replacements = Map.of(
+                "target", targetName,
+                "island", island.name(),
+                "actor", player.getName());
+        islandService.broadcastIslandMessage(updated, player.getUniqueId(), "island-member-kicked", replacements);
+        Player onlineTarget = Bukkit.getPlayer(targetId);
+        boolean eject = onlineTarget != null && islandService.islandAt(onlineTarget.getLocation())
+                .filter(current -> current.owner().equals(island.owner())).isPresent();
+        if (eject) {
+            islandService.ejectFromIsland(onlineTarget, island, "member-kicked-target", replacements);
+        } else if (onlineTarget != null) {
+            messages.send(onlineTarget, "member-kicked-target", replacements);
+        }
+        messages.send(player, "admin-kick-success", Map.of("player", targetName, "island", island.name()));
+    }
+
+    private void adminBank(Player player, String[] args) {
+        if (args.length != 3) {
+            messages.send(player, "is-admin-usage");
+            return;
+        }
+        IslandData island = repository.byName(args[2]).orElse(null);
+        if (island == null) {
+            messages.send(player, "island-not-found");
+            return;
+        }
+        bankMenu.openAdmin(player, island);
+    }
+
+    private OfflinePlayer cachedOrOnlinePlayer(String name) {
+        Player online = Bukkit.getPlayerExact(name);
+        return online != null ? online : Bukkit.getOfflinePlayerIfCached(name);
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (command.getName().equalsIgnoreCase("core")) {
@@ -203,6 +375,39 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
                     .filter(option -> option.startsWith(args[0].toLowerCase(Locale.ROOT)))
                     .toList();
         }
+        if (args[0].equalsIgnoreCase("admin")) {
+            if (!sender.hasPermission("thecore.admin")) return List.of();
+            if (args.length == 2) {
+                return List.of("bypass", "join", "delete", "transfer", "kick", "bank").stream()
+                        .filter(option -> option.startsWith(args[1].toLowerCase(Locale.ROOT)))
+                        .toList();
+            }
+            String operation = args[1].toLowerCase(Locale.ROOT);
+            if (args.length == 3 && List.of("join", "delete", "transfer", "kick", "bank").contains(operation)) {
+                return islandService.allIslands().stream()
+                        .map(IslandData::name)
+                        .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT)))
+                        .toList();
+            }
+            if (args.length == 4 && operation.equals("join")) {
+                return onlinePlayerNames(args[3]);
+            }
+            if (args.length == 4 && (operation.equals("transfer") || operation.equals("kick"))) {
+                IslandData island = repository.byName(args[2]).orElse(null);
+                if (island == null) return List.of();
+                if (operation.equals("kick")) {
+                    return island.members().keySet().stream()
+                            .map(Bukkit::getOfflinePlayer)
+                            .map(OfflinePlayer::getName)
+                            .filter(java.util.Objects::nonNull)
+                            .filter(name -> name.toLowerCase(Locale.ROOT)
+                                    .startsWith(args[3].toLowerCase(Locale.ROOT)))
+                            .toList();
+                }
+                return onlinePlayerNames(args[3]);
+            }
+            return List.of();
+        }
         if (args.length == 2 && List.of("invite", "kick", "ban", "unban").contains(
                 args[0].toLowerCase(Locale.ROOT))) {
             return Bukkit.getOnlinePlayers().stream()
@@ -225,6 +430,13 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
                     .toList();
         }
         return List.of();
+    }
+
+    private List<String> onlinePlayerNames(String prefix) {
+        return Bukkit.getOnlinePlayers().stream()
+                .map(Player::getName)
+                .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(prefix.toLowerCase(Locale.ROOT)))
+                .toList();
     }
 
     private void openBank(Player player, String[] args) {

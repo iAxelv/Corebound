@@ -229,7 +229,7 @@ public final class BatteryService {
 
     public boolean buy(Player player, long islandIndex) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
-        if (island == null || island.index() != islandIndex || !island.canBuild(player.getUniqueId())) {
+        if (island == null || island.index() != islandIndex || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "battery-access-denied");
             return false;
         }
@@ -311,7 +311,7 @@ public final class BatteryService {
             return false;
         }
         IslandData island = islandService.islandAt(clickedBlock.getLocation()).orElse(null);
-        if (island == null || !island.canBuild(player.getUniqueId())) {
+        if (island == null || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "battery-access-denied");
             return false;
         }
@@ -907,7 +907,7 @@ public final class BatteryService {
     public boolean canManage(Player player, BatteryRecord battery) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
         if (island == null || island.index() != battery.islandIndex()
-                || !island.canBuild(player.getUniqueId())) {
+                || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "battery-access-denied");
             return false;
         }
@@ -1116,7 +1116,7 @@ public final class BatteryService {
             removeBatteryEntities(battery);
         }
         for (Player online : plugin.getServer().getOnlinePlayers()) {
-            if (island.canBuild(online.getUniqueId())) {
+            if (islandService.canBuild(island, online.getUniqueId())) {
                 online.getScheduler().run(plugin, task -> removeBoundItems(online, islandIndex), null);
             }
         }

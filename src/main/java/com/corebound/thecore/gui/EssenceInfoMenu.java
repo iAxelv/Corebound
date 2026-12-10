@@ -11,6 +11,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -186,7 +187,7 @@ public final class EssenceInfoMenu implements Listener {
     }
 
     private void openMaterials(Player player, long islandIndex, EssenceService.Type type, int page) {
-        List<EssenceService.SacrificeValue> values = essences.sacrificeValues(type, islandIndex);
+        List<EssenceService.SacrificeValue> values = sortByCurrentPrice(essences.sacrificeValues(type, islandIndex));
         List<Integer> slots = materialsConfig.getIntegerList("menu.item-slots");
         int pages = Math.max(1, (values.size() + slots.size() - 1) / slots.size());
         int selectedPage = Math.max(0, Math.min(page, pages - 1));
@@ -276,6 +277,13 @@ public final class EssenceInfoMenu implements Listener {
         } else if (slot == materialsConfig.getInt("menu.next.slot")) {
             openMaterials(player, holder.islandIndex, holder.type, holder.page + 1);
         }
+    }
+
+    static List<EssenceService.SacrificeValue> sortByFluctuation(List<EssenceService.SacrificeValue> values) {
+        return values.stream()
+                .sorted(Comparator.comparing((EssenceService.SacrificeValue value) ->
+                        SacrificePriceMath.percentageChange(value.basePrice(), value.currentPrice())).reversed())
+                .toList();
     }
 
     static String normalizeLegacyLoreLine(String line) {

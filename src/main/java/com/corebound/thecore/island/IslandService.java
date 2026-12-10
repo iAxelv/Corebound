@@ -363,6 +363,10 @@ public final class IslandService {
         return islandBypass.contains(playerId);
     }
 
+    public boolean canBuild(IslandData island, UUID playerId) {
+        return island.canBuild(playerId) || hasBypass(playerId);
+    }
+
     public void refreshIslandEnvironment(IslandData island) {
         if (!island.settings().hostileMobs()) {
             removeHostileMobs(island);
@@ -584,7 +588,28 @@ public final class IslandService {
             messages.send(actor, "transfer-invalid-target");
             return false;
         }
-        IslandData updated = island.withOwner(newOwnerId, System.currentTimeMillis());
+        return transferOwnership(actor, island, newOwnerId, false);
+    }
+
+    public boolean transferOwnershipAdmin(Player actor, IslandData island, UUID newOwnerId) {
+        if (!actor.hasPermission("thecore.admin") || island.owner().equals(newOwnerId)
+                || island.bannedPlayers().contains(newOwnerId)) {
+            messages.send(actor, "transfer-invalid-target");
+            return false;
+        }
+        return transferOwnership(actor, island, newOwnerId, true);
+    }
+
+    private boolean transferOwnership(Player actor, IslandData island, UUID newOwnerId, boolean allowNonMember) {
+        if (!allowNonMember && (!island.owner().equals(actor.getUniqueId())
+                || !island.members().containsKey(newOwnerId)) || island.owner().equals(newOwnerId)) {
+            messages.send(actor, "transfer-invalid-target");
+            return false;
+        }
+        IslandData transferable = island.members().containsKey(newOwnerId)
+                ? island
+                : island.withMember(newOwnerId, true, System.currentTimeMillis());
+        IslandData updated = transferable.withOwner(newOwnerId, System.currentTimeMillis());
         try {
             repository.transferOwnership(island.owner(), updated);
         } catch (IOException | IllegalStateException exception) {
@@ -595,13 +620,21 @@ public final class IslandService {
         }
         cancelInvitesForIsland(island.owner());
         Player newOwner = Bukkit.getPlayer(newOwnerId);
-        String oldOwnerName = actor.getName();
+        String oldOwnerName = playerName(island.owner());
         if (newOwner != null) {
             messages.send(newOwner, "island-transfer-received", Map.of("name", oldOwnerName));
         }
-        messages.send(actor, "island-transfer-sent", Map.of(
+        Map<String, String> transferNotice = Map.of(
                 "name", playerName(newOwnerId),
-                "rank", messages.text(IslandRank.ADMINISTRATOR.messageKey())));
+                "rank", messages.text(IslandRank.ADMINISTRATOR.messageKey()));
+        Player previousOwner = Bukkit.getPlayer(island.owner());
+        if (previousOwner != null) {
+            messages.send(previousOwner, "island-transfer-sent", transferNotice);
+        }
+        if (!actor.getUniqueId().equals(island.owner())) {
+            messages.send(actor, "admin-transfer-success", Map.of(
+                    "player", playerName(newOwnerId), "island", island.name()));
+        }
         return true;
     }
 

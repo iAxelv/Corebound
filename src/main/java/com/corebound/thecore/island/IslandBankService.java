@@ -89,8 +89,20 @@ public final class IslandBankService {
     }
 
     public boolean transfer(Player player, IslandData island, boolean deposit, BigDecimal amount) {
+        return transfer(player, island, deposit, amount, false);
+    }
+
+    public boolean transferAdmin(Player player, IslandData island, boolean deposit, BigDecimal amount) {
+        if (!player.hasPermission("thecore.admin")) {
+            messages.send(player, "admin-no-permission");
+            return false;
+        }
+        return transfer(player, island, deposit, amount, true);
+    }
+
+    private boolean transfer(Player player, IslandData island, boolean deposit, BigDecimal amount, boolean admin) {
         IslandPermission permission = deposit ? IslandPermission.BANK_DEPOSIT : IslandPermission.BANK_WITHDRAW;
-        if (!island.hasPermission(player.getUniqueId(), permission)) {
+        if (!admin && !island.hasPermission(player.getUniqueId(), permission)) {
             messages.send(player, "island-permission-denied");
             return false;
         }

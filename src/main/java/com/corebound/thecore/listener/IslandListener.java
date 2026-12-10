@@ -72,6 +72,7 @@ public final class IslandListener implements Listener {
     public void onBlockBreak(BlockBreakEvent event) {
         islandService.islandAt(event.getBlock().getLocation()).ifPresent(island -> {
             boolean mayBreak = hasBuildBypass(event.getPlayer())
+                    || islandService.hasBypass(event.getPlayer().getUniqueId())
                     || island.owner().equals(event.getPlayer().getUniqueId())
                     || island.members().containsKey(event.getPlayer().getUniqueId())
                     || (plugin.getConfig().getBoolean("protection.allow-trusted-break", true)
@@ -318,7 +319,8 @@ public final class IslandListener implements Listener {
 
     private void protectBlock(Player player, Location location, Cancellation cancel) {
         islandService.islandAt(location).ifPresent(island -> {
-            boolean mayBuild = hasBuildBypass(player) || island.canBuild(player.getUniqueId());
+            boolean mayBuild = hasBuildBypass(player)
+                    || islandService.canBuild(island, player.getUniqueId());
             if (!mayBuild) {
                 cancel.set(true);
                 messages.send(player, "island-protected");

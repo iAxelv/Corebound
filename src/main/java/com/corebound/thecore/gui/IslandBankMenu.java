@@ -56,10 +56,12 @@ public final class IslandBankMenu implements Listener {
 
     private static final class BankHolder implements InventoryHolder {
         private final UUID islandOwner;
+        private final boolean admin;
         private Inventory inventory;
 
-        private BankHolder(UUID islandOwner) {
+        private BankHolder(UUID islandOwner, boolean admin) {
             this.islandOwner = islandOwner;
+            this.admin = admin;
         }
 
         @Override
@@ -91,8 +93,20 @@ public final class IslandBankMenu implements Listener {
     }
 
     public void open(Player player, IslandData island) {
+        open(player, island, false);
+    }
+
+    public void openAdmin(Player player, IslandData island) {
+        if (!player.hasPermission("thecore.admin")) {
+            messages.send(player, "admin-no-permission");
+            return;
+        }
+        open(player, island, true);
+    }
+
+    private void open(Player player, IslandData island, boolean admin) {
         int rows = Math.max(1, Math.min(6, config.getInt("rows", 5)));
-        BankHolder holder = new BankHolder(island.owner());
+        BankHolder holder = new BankHolder(island.owner(), admin);
         holder.inventory = Bukkit.createInventory(
                 holder, rows * 9, messages.parseComponent(config.getString("title", "Island Bank")));
         var bank = bankService.bank(island);
@@ -139,12 +153,21 @@ public final class IslandBankMenu implements Listener {
             player.closeInventory();
             return;
         }
-        IslandData island = islands.islandForMember(player.getUniqueId())
-                .filter(current -> current.owner().equals(holder.islandOwner))
-                .orElse(null);
+        if (holder.admin && !player.hasPermission("thecore.admin")) {
+            player.closeInventory();
+            messages.send(player, "admin-no-permission");
+            return;
+        }
+        IslandData island = holder.admin
+                ? islands.allIslands().stream()
+                        .filter(current -> current.owner().equals(holder.islandOwner))
+                        .findFirst().orElse(null)
+                : islands.islandForMember(player.getUniqueId())
+                        .filter(current -> current.owner().equals(holder.islandOwner))
+                        .orElse(null);
         if (island == null) {
             player.closeInventory();
-            messages.send(player, "island-not-created");
+            messages.send(player, holder.admin ? "island-not-found" : "island-not-created");
             return;
         }
         Action action = actionAt(event.getRawSlot());
@@ -154,12 +177,12 @@ public final class IslandBankMenu implements Listener {
         boolean deposit = action == Action.DEPOSIT_CUSTOM || action == Action.DEPOSIT_ALL
                 || action == Action.DEPOSIT_HALF;
         IslandPermission permission = deposit ? IslandPermission.BANK_DEPOSIT : IslandPermission.BANK_WITHDRAW;
-        if (!island.hasPermission(player.getUniqueId(), permission)) {
+        if (!holder.admin && !island.hasPermission(player.getUniqueId(), permission)) {
             messages.send(player, "island-permission-denied");
             return;
         }
         if (action == Action.DEPOSIT_CUSTOM || action == Action.WITHDRAW_CUSTOM) {
-            openAmountDialog(player, island, deposit);
+            openAmountDialog(player, island, deposit, holder.admin);
             return;
         }
         try {
@@ -170,8 +193,12 @@ public final class IslandBankMenu implements Listener {
                 case WITHDRAW_HALF -> IslandBankMath.half(bankService.bank(island).balance());
                 default -> BigDecimal.ZERO;
             };
-            bankService.transfer(player, island, deposit, amount);
-            open(player, island);
+            if (holder.admin) {
+                bankService.transferAdmin(player, island, deposit, amount);
+            } else {
+                bankService.transfer(player, island, deposit, amount);
+            }
+            open(player, island, holder.admin);
         } catch (java.io.IOException exception) {
             plugin.getLogger().log(java.util.logging.Level.SEVERE, "Could not read wallet for bank transfer.", exception);
             messages.send(player, "bank-transfer-failed");
@@ -185,7 +212,7 @@ public final class IslandBankMenu implements Listener {
         }
     }
 
-    private void openAmountDialog(Player player, IslandData island, boolean deposit) {
+    private void openAmountDialog(Player player, IslandData island, boolean deposit, boolean admin) {
         final BigDecimal current;
         try {
             current = deposit
@@ -209,7 +236,7 @@ public final class IslandBankMenu implements Listener {
                     }
                     String raw = response.getText("amount");
                     clicker.getScheduler().run(plugin,
-                            task -> submitAmount(clicker, island, deposit, raw), null);
+                            task -> submitAmount(clicker, island, deposit, raw, admin), null);
                 }, ClickCallback.Options.builder().build()))
                 .build();
         ActionButton cancel = ActionButton.builder(messages.component("bank-dialog-cancel")).build();
@@ -224,7 +251,7 @@ public final class IslandBankMenu implements Listener {
         player.showDialog(dialog);
     }
 
-    private void submitAmount(Player player, IslandData island, boolean deposit, String input) {
+    private void submitAmount(Player player, IslandData island, boolean deposit, String input, boolean admin) {
         if (input == null || input.isBlank()) {
             messages.send(player, "bank-invalid-amount");
             return;
@@ -234,18 +261,30 @@ public final class IslandBankMenu implements Listener {
             amount = EconomyCommandParser.amount(input.trim());
         } catch (IllegalArgumentException exception) {
             messages.send(player, "bank-invalid-amount");
-            open(player, island);
+            open(player, island, admin);
             return;
         }
-        IslandData current = islands.islandForMember(player.getUniqueId())
-                .filter(candidate -> candidate.owner().equals(island.owner()))
-                .orElse(null);
+        if (admin && !player.hasPermission("thecore.admin")) {
+            messages.send(player, "admin-no-permission");
+            return;
+        }
+        IslandData current = admin
+                ? islands.allIslands().stream()
+                        .filter(candidate -> candidate.owner().equals(island.owner()))
+                        .findFirst().orElse(null)
+                : islands.islandForMember(player.getUniqueId())
+                        .filter(candidate -> candidate.owner().equals(island.owner()))
+                        .orElse(null);
         if (current == null) {
-            messages.send(player, "island-not-created");
+            messages.send(player, admin ? "island-not-found" : "island-not-created");
             return;
         }
-        bankService.transfer(player, current, deposit, amount);
-        open(player, current);
+        if (admin) {
+            bankService.transferAdmin(player, current, deposit, amount);
+        } else {
+            bankService.transfer(player, current, deposit, amount);
+        }
+        open(player, current, admin);
     }
 
     private Action actionAt(int slot) {

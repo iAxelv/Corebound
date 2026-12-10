@@ -441,7 +441,7 @@ public final class CropGeneratorService implements Listener {
 
     public boolean buy(Player player, long islandIndex) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
-        if (island == null || island.index() != islandIndex || !island.canBuild(player.getUniqueId())) {
+        if (island == null || island.index() != islandIndex || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "crop-generator-access-denied");
             return false;
         }
@@ -560,7 +560,7 @@ public final class CropGeneratorService implements Listener {
             return false;
         }
         IslandData island = islandService.islandAt(clickedBlock.getLocation()).orElse(null);
-        if (island == null || !island.canBuild(player.getUniqueId())) {
+        if (island == null || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "crop-generator-access-denied");
             return false;
         }
@@ -1373,7 +1373,7 @@ public final class CropGeneratorService implements Listener {
         }
         IslandData island = islandService.islandAt(entity.getLocation()).orElse(null);
         if (island == null || island.index() != generator.islandIndex()
-                || !island.canBuild(player.getUniqueId())) {
+                || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "crop-generator-access-denied");
             return false;
         }
@@ -1414,7 +1414,7 @@ public final class CropGeneratorService implements Listener {
     public boolean canManage(Player player, CropGeneratorRecord generator) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
         if (island == null || island.index() != generator.islandIndex()
-                || !island.canBuild(player.getUniqueId())) {
+                || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "crop-generator-access-denied");
             return false;
         }
@@ -1528,7 +1528,7 @@ public final class CropGeneratorService implements Listener {
             }
         }
         for (Player online : plugin.getServer().getOnlinePlayers()) {
-            if (!island.canBuild(online.getUniqueId())) {
+            if (!islandService.canBuild(island, online.getUniqueId())) {
                 continue;
             }
             if (online.getUniqueId().equals(player.getUniqueId())) {

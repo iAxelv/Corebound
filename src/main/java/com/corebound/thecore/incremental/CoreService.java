@@ -523,7 +523,7 @@ public final class CoreService {
 
     private CoreRecord coreForPlayer(Player player, long islandIndex) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
-        if (island == null || island.index() != islandIndex || !island.canBuild(player.getUniqueId())) {
+        if (island == null || island.index() != islandIndex || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "core-menu-access-denied");
             return null;
         }
@@ -728,7 +728,7 @@ public final class CoreService {
         if (island == null || island.index() != islandIndex) {
             return;
         }
-        if (!island.canBuild(player.getUniqueId())) {
+        if (!islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "core-hit-not-allowed");
             return;
         }

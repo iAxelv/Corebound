@@ -305,7 +305,7 @@ public final class PylonService {
             return;
         }
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
-        if (island == null || island.index() != pylon.islandIndex() || !island.canBuild(player.getUniqueId())) {
+        if (island == null || island.index() != pylon.islandIndex() || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "pylon-place-access-denied");
             return;
         }
@@ -487,7 +487,7 @@ public final class PylonService {
 
     public boolean canManageIslandCore(Player player, long islandIndex) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
-        if (island == null || island.index() != islandIndex || !island.canBuild(player.getUniqueId())) {
+        if (island == null || island.index() != islandIndex || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "pylon-menu-access-denied");
             return false;
         }
@@ -679,7 +679,7 @@ public final class PylonService {
 
     public boolean buy(Player player, long islandIndex) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
-        if (island == null || island.index() != islandIndex || !island.canBuild(player.getUniqueId())) {
+        if (island == null || island.index() != islandIndex || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "pylon-menu-access-denied");
             return false;
         }
@@ -742,7 +742,7 @@ public final class PylonService {
             return false;
         }
         IslandData island = islandService.islandAt(entity.getLocation()).orElse(null);
-        if (island == null || island.index() != pylon.islandIndex() || !island.canBuild(player.getUniqueId())) {
+        if (island == null || island.index() != pylon.islandIndex() || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "pylon-place-access-denied");
             return false;
         }
@@ -791,7 +791,7 @@ public final class PylonService {
             schedulePylonEntityRemoval(pylon);
         }
         for (Player online : plugin.getServer().getOnlinePlayers()) {
-            if (!island.canBuild(online.getUniqueId())) {
+            if (!islandService.canBuild(island, online.getUniqueId())) {
                 continue;
             }
             if (online.getUniqueId().equals(player.getUniqueId())) {
@@ -843,7 +843,7 @@ public final class PylonService {
             return false;
         }
         IslandData island = islandService.islandAt(clickedBlock.getLocation()).orElse(null);
-        if (island == null || !island.canBuild(player.getUniqueId())) {
+        if (island == null || !islandService.canBuild(island, player.getUniqueId())) {
             messages.send(player, "pylon-place-access-denied");
             return false;
         }
