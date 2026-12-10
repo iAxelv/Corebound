@@ -1,0 +1,127 @@
+menu:
+  title: "<dark_gray>Sword Mastery"
+  rows: 6
+  panel: RED_STAINED_GLASS_PANE
+  back-slot: 49
+  back-material: ARROW
+  back-name: "<red>Close"
+  active-header: "<dark_gray><strikethrough>--------------------"
+  active-line: "<gray>%name%: <green>%level%<gray>/<green>%max%"
+  status:
+    available: "<yellow>Click to upgrade."
+    max-level: "<green>Maximum level reached."
+    cost: "<gray>Cost: <aqua>%mineral% Mineral Essence <gray>+ <dark_red>%hostile% Hostile Essence"
+items:
+  sharpness:
+    material: IRON_SWORD
+    slot: 20
+    display-name: "<red>Sharpness <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Increases damage against enemies."
+      - "<gray>Applies the vanilla Sharpness enchantment."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 100.0
+    base-hostile-cost: 50.0
+    cost-multiplier: 1.65
+    max-level: 10
+    active-description:
+      - "<gray>Increases damage against enemies."
+  fire-aspect:
+    material: FLINT_AND_STEEL
+    slot: 21
+    display-name: "<gold>Fire Aspect <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Sets enemies on fire when hit."
+      - "<gray>Applies the vanilla Fire Aspect enchantment."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 120.0
+    base-hostile-cost: 75.0
+    cost-multiplier: 1.7
+    max-level: 2
+    active-description:
+      - "<gray>Sets enemies on fire when hit."
+  looting:
+    material: ROTTEN_FLESH
+    slot: 22
+    display-name: "<green>Looting <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Increases drops from slain enemies."
+      - "<gray>Applies the vanilla Looting enchantment."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 150.0
+    base-hostile-cost: 100.0
+    cost-multiplier: 1.7
+    max-level: 10
+    active-description:
+      - "<gray>Increases drops from slain enemies."
+  knockback:
+    material: PISTON
+    slot: 23
+    display-name: "<yellow>Knockback <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Pushes enemies back when hit."
+      - "<gray>Applies the vanilla Knockback enchantment."
+      - "<gray>Kept at level 2 to avoid excessive push."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 100.0
+    base-hostile-cost: 90.0
+    cost-multiplier: 1.75
+    max-level: 2
+    active-description:
+      - "<gray>Pushes enemies back when hit."
+  mending:
+    material: EXPERIENCE_BOTTLE
+    slot: 24
+    display-name: "<light_purple>Mending <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Repairs this sword using collected XP."
+      - "<gray>Applies the vanilla Mending enchantment."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 200.0
+    base-hostile-cost: 125.0
+    cost-multiplier: 1.8
+    max-level: 1
+    active-description:
+      - "<gray>Repairs this sword using collected XP."
+  sweeping:
+    material: IRON_INGOT
+    slot: 29
+    display-name: "<aqua>Sweeping Edge <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Increases sweeping attack damage."
+      - "<gray>Applies the vanilla Sweeping Edge enchantment."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 175.0
+    base-hostile-cost: 150.0
+    cost-multiplier: 1.75
+    max-level: 10
+    active-description:
+      - "<gray>Increases sweeping attack damage."
+  durability:
+    material: ANVIL
+    slot: 30
+    display-name: "<gold>Durability <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Reduces the chance of losing durability."
+      - "<gray>Applies the vanilla Unbreaking enchantment."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 125.0
+    base-hostile-cost: 100.0
+    cost-multiplier: 1.65
+    max-level: 10
+    active-description:
+      - "<gray>Reduces the chance of losing durability."

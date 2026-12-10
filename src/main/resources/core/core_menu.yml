@@ -116,16 +116,18 @@ items:
     slot: 21
     display-name: "<dark_purple>Sacrifice"
     lore:
-      - "<gray>Exchange minerals and crops for Essence."
+      - "<gray>Exchange minerals, crops, and hostile drops for Essence."
       - ""
       - "<gray>Balance: <aqua>%mineral_balance% %mineral_name%"
       - "<gray>Balance: <green>%vegetal_balance% %vegetal_name%"
+      - "<gray>Balance: <dark_red>%hostile_balance% %hostile_name%"
       - ""
     preview-header: "<yellow>Materials in your inventory:"
     preview-item: "<gray>%name% x%amount% <dark_gray>→ <white>%value% %essence_name%"
     empty-preview: "<dark_gray>You have no materials to sacrifice."
     total-mineral: "<gray>You will receive: <aqua>%value% %mineral_name%"
     total-vegetal: "<gray>You will receive: <green>%value% %vegetal_name%"
+    total-hostile: "<gray>You will receive: <dark_red>%value% %hostile_name%"
     click-lore:
       - ""
       - "<yellow>Click to sacrifice the materials."

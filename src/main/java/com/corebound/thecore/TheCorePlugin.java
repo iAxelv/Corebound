@@ -27,6 +27,7 @@ import com.corebound.thecore.incremental.PylonRepository;
 import com.corebound.thecore.incremental.PylonService;
 import com.corebound.thecore.incremental.PickaxeService;
 import com.corebound.thecore.incremental.HoeService;
+import com.corebound.thecore.incremental.SwordService;
 import com.corebound.thecore.economy.EconomyRewardService;
 import com.corebound.thecore.island.IslandRepository;
 import com.corebound.thecore.island.IslandBankRepository;
@@ -65,6 +66,7 @@ public final class TheCorePlugin extends JavaPlugin {
     private EssenceService essenceService;
     private PickaxeService pickaxeService;
     private HoeService hoeService;
+    private SwordService swordService;
     private EconomyRewardService economyRewardService;
     private Messages messages;
     private IslandSounds sounds;
@@ -94,6 +96,7 @@ public final class TheCorePlugin extends JavaPlugin {
         saveResourceIfMissing("core/battery.yml");
         saveResourceIfMissing("core/pickaxes.yml");
         saveResourceIfMissing("core/hoes.yml");
+        saveResourceIfMissing("core/swords.yml");
         saveResourceIfMissing("shop/sections.yml");
         saveResourceIfMissing("shop/layout.yml");
         saveResourceIfMissing("shop/items/blocks.yml");
@@ -200,6 +203,8 @@ public final class TheCorePlugin extends JavaPlugin {
             hoeService = new HoeService(
                     this, messages, essenceService, new File(getDataFolder(), "core/hoes.yml"));
             hoeService.attachEconomyRewards(economyRewardService);
+            swordService = new SwordService(
+                    this, messages, essenceService, new File(getDataFolder(), "core/swords.yml"));
             islandUpgradeService = new IslandUpgradeService(
                     this, islandRepository, islandService, essenceService, messages);
             coreRepository = new CoreRepository(new File(getDataFolder(), "data/cores.yml"), this);
@@ -305,6 +310,7 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(batteryService.menuListener(), this);
         getServer().getPluginManager().registerEvents(pickaxeService, this);
         getServer().getPluginManager().registerEvents(hoeService, this);
+        getServer().getPluginManager().registerEvents(swordService, this);
         getServer().getPluginManager().registerEvents(economyRewardService, this);
         getServer().getPluginManager().registerEvents(coreService.menuListener(), this);
         getServer().getPluginManager().registerEvents(coreService.upgradesMenuListener(), this);
@@ -441,6 +447,7 @@ public final class TheCorePlugin extends JavaPlugin {
         essenceService.reload();
         pickaxeService.reload();
         hoeService.reload();
+        swordService.reload();
         economyRewardService.reload();
     }
 

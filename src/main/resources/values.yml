@@ -79,3 +79,83 @@ items:
     type: vegetals
     name: "Beetroot"
     value: 0.7
+  rotten_flesh:
+    material: ROTTEN_FLESH
+    type: hostiles
+    name: "Rotten Flesh"
+    value: 0.1
+  bone:
+    material: BONE
+    type: hostiles
+    name: "Bone"
+    value: 0.15
+  arrow:
+    material: ARROW
+    type: hostiles
+    name: "Arrow"
+    value: 0.12
+  spider_eye:
+    material: SPIDER_EYE
+    type: hostiles
+    name: "Spider Eye"
+    value: 0.2
+  gunpowder:
+    material: GUNPOWDER
+    type: hostiles
+    name: "Gunpowder"
+    value: 0.2
+  ender_pearl:
+    material: ENDER_PEARL
+    type: hostiles
+    name: "Ender Pearl"
+    value: 0.8
+  string:
+    material: STRING
+    type: hostiles
+    name: "String"
+    value: 0.12
+  slime_ball:
+    material: SLIME_BALL
+    type: hostiles
+    name: "Slime Ball"
+    value: 0.4
+  blaze_rod:
+    material: BLAZE_ROD
+    type: hostiles
+    name: "Blaze Rod"
+    value: 0.6
+  blaze_powder:
+    material: BLAZE_POWDER
+    type: hostiles
+    name: "Blaze Powder"
+    value: 0.3
+  breeze_rod:
+    material: BREEZE_ROD
+    type: hostiles
+    name: "Breeze Rod"
+    value: 1.0
+  nether_star:
+    material: NETHER_STAR
+    type: hostiles
+    name: "Nether Star"
+    value: 100.0
+  shulker_shell:
+    material: SHULKER_SHELL
+    type: hostiles
+    name: "Shulker Shell"
+    value: 0.8
+  magma_cream:
+    material: MAGMA_CREAM
+    type: hostiles
+    name: "Magma Cream"
+    value: 0.35
+  ghast_tear:
+    material: GHAST_TEAR
+    type: hostiles
+    name: "Ghast Tear"
+    value: 1.0
+  phantom_membrane:
+    material: PHANTOM_MEMBRANE
+    type: hostiles
+    name: "Phantom Membrane"
+    value: 0.5

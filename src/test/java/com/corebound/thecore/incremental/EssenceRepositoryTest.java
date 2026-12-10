@@ -19,13 +19,14 @@ class EssenceRepositoryTest {
         UUID playerId = UUID.randomUUID();
         Path file = temporaryDirectory.resolve("essences.yml");
         EssenceRepository repository = new EssenceRepository(file.toFile());
-        repository.deposit(playerId, new BigDecimal("1.2"), new BigDecimal("0.25"));
-        repository.deposit(playerId, new BigDecimal("0.3"), new BigDecimal("0.7"));
+        repository.deposit(playerId, new BigDecimal("1.2"), new BigDecimal("0.25"), new BigDecimal("2.5"));
+        repository.deposit(playerId, new BigDecimal("0.3"), new BigDecimal("0.7"), new BigDecimal("0.75"));
 
         EssenceRepository.Balance balance = new EssenceRepository(file.toFile()).balance(playerId);
 
         assertEquals(new BigDecimal("1.5"), balance.mineral());
         assertEquals(new BigDecimal("0.95"), balance.vegetal());
+        assertEquals(new BigDecimal("3.25"), balance.hostile());
     }
 
     @Test
@@ -41,6 +42,17 @@ class EssenceRepositoryTest {
         EssenceRepository.Balance balance = new EssenceRepository(file.toFile()).balance(playerId);
         assertEquals(new BigDecimal("1.00"), balance.mineral());
         assertEquals(new BigDecimal("1.00"), balance.vegetal());
+    }
+
+    @Test
+    void hostileEssenceWithdrawalsAreAtomic() throws Exception {
+        UUID playerId = UUID.randomUUID();
+        EssenceRepository repository = new EssenceRepository(temporaryDirectory.resolve("hostile.yml").toFile());
+        repository.deposit(playerId, BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("3.5"));
+
+        assertTrue(repository.withdraw(playerId, BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("1.25")));
+        assertFalse(repository.withdraw(playerId, BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("2.26")));
+        assertEquals(new BigDecimal("2.25"), repository.balance(playerId).hostile());
     }
 
 }

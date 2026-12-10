@@ -14,10 +14,15 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 
 public final class EssenceRepository {
-    public record Balance(BigDecimal mineral, BigDecimal vegetal) {
+    public record Balance(BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile) {
         public Balance {
             mineral = mineral.max(BigDecimal.ZERO);
             vegetal = vegetal.max(BigDecimal.ZERO);
+            hostile = hostile.max(BigDecimal.ZERO);
+        }
+
+        public Balance(BigDecimal mineral, BigDecimal vegetal) {
+            this(mineral, vegetal, BigDecimal.ZERO);
         }
     }
 
@@ -34,16 +39,25 @@ public final class EssenceRepository {
     }
 
     public synchronized void deposit(UUID playerId, BigDecimal mineral, BigDecimal vegetal) throws IOException {
-        if (mineral.signum() < 0 || vegetal.signum() < 0) {
+        deposit(playerId, mineral, vegetal, BigDecimal.ZERO);
+    }
+
+    public synchronized void deposit(
+            UUID playerId, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile) throws IOException {
+        if (mineral.signum() < 0 || vegetal.signum() < 0 || hostile.signum() < 0) {
             throw new IllegalArgumentException("Essence deposits must not be negative.");
         }
         Balance previous = balance(playerId);
-        Balance updated = new Balance(previous.mineral().add(mineral), previous.vegetal().add(vegetal));
+        Balance updated = new Balance(
+                previous.mineral().add(mineral),
+                previous.vegetal().add(vegetal),
+                previous.hostile().add(hostile));
         balances.put(playerId, updated);
         try {
             save();
         } catch (IOException exception) {
-            if (previous.mineral().signum() == 0 && previous.vegetal().signum() == 0) {
+            if (previous.mineral().signum() == 0 && previous.vegetal().signum() == 0
+                    && previous.hostile().signum() == 0) {
                 balances.remove(playerId);
             } else {
                 balances.put(playerId, previous);
@@ -53,14 +67,23 @@ public final class EssenceRepository {
     }
 
     public synchronized boolean withdraw(UUID playerId, BigDecimal mineral, BigDecimal vegetal) throws IOException {
-        if (mineral.signum() < 0 || vegetal.signum() < 0) {
+        return withdraw(playerId, mineral, vegetal, BigDecimal.ZERO);
+    }
+
+    public synchronized boolean withdraw(
+            UUID playerId, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile) throws IOException {
+        if (mineral.signum() < 0 || vegetal.signum() < 0 || hostile.signum() < 0) {
             throw new IllegalArgumentException("Essence withdrawals must not be negative.");
         }
         Balance previous = balance(playerId);
-        if (previous.mineral().compareTo(mineral) < 0 || previous.vegetal().compareTo(vegetal) < 0) {
+        if (previous.mineral().compareTo(mineral) < 0 || previous.vegetal().compareTo(vegetal) < 0
+                || previous.hostile().compareTo(hostile) < 0) {
             return false;
         }
-        Balance updated = new Balance(previous.mineral().subtract(mineral), previous.vegetal().subtract(vegetal));
+        Balance updated = new Balance(
+                previous.mineral().subtract(mineral),
+                previous.vegetal().subtract(vegetal),
+                previous.hostile().subtract(hostile));
         balances.put(playerId, updated);
         try {
             save();
@@ -81,6 +104,7 @@ public final class EssenceRepository {
             String path = "balances." + entry.getKey();
             yaml.set(path + ".mineral", entry.getValue().mineral().toPlainString());
             yaml.set(path + ".vegetal", entry.getValue().vegetal().toPlainString());
+            yaml.set(path + ".hostile", entry.getValue().hostile().toPlainString());
         }
         Path target = file.toPath();
         Files.createDirectories(target.getParent());
@@ -113,7 +137,8 @@ public final class EssenceRepository {
             }
             balances.put(UUID.fromString(id), new Balance(
                     new BigDecimal(balance.getString("mineral", "0")),
-                    new BigDecimal(balance.getString("vegetal", "0"))));
+                    new BigDecimal(balance.getString("vegetal", "0")),
+                    new BigDecimal(balance.getString("hostile", "0"))));
         }
     }
 }

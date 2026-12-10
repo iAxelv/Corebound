@@ -27,13 +27,14 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class EssenceService {
     public enum Type {
         ORES,
-        VEGETALS
+        VEGETALS,
+        HOSTILES
     }
 
     public record ItemQuote(Material material, String name, int amount, BigDecimal essence, Type type) {
     }
 
-    public record Quote(List<ItemQuote> items, BigDecimal mineral, BigDecimal vegetal) {
+    public record Quote(List<ItemQuote> items, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile) {
         public Quote {
             items = List.copyOf(items);
         }
@@ -77,6 +78,7 @@ public final class EssenceService {
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load values.yml defaults.", exception);
         }
+        messages.localize(loaded);
         ConfigurationSection items = loaded.getConfigurationSection("items");
         if (items == null) {
             throw new IllegalArgumentException("values.yml items must be configured.");
@@ -96,7 +98,7 @@ public final class EssenceService {
                 type = Type.valueOf(item.getString("type", "").toUpperCase(java.util.Locale.ROOT));
             } catch (IllegalArgumentException exception) {
                 throw new IllegalArgumentException(
-                        "values.yml items." + key + ".type must be ores or vegetals.", exception);
+                        "values.yml items." + key + ".type must be ores, vegetals, or hostiles.", exception);
             }
             BigDecimal amount;
             try {
@@ -129,6 +131,7 @@ public final class EssenceService {
         List<ItemQuote> items = new ArrayList<>();
         BigDecimal mineral = BigDecimal.ZERO;
         BigDecimal vegetal = BigDecimal.ZERO;
+        BigDecimal hostile = BigDecimal.ZERO;
         for (Map.Entry<Material, Value> entry : values.entrySet()) {
             int amount = counts.getOrDefault(entry.getKey(), 0);
             if (amount == 0) {
@@ -137,13 +140,13 @@ public final class EssenceService {
             Value value = entry.getValue();
             BigDecimal essence = value.amount().multiply(BigDecimal.valueOf(amount));
             items.add(new ItemQuote(entry.getKey(), value.name(), amount, essence, value.type()));
-            if (value.type() == Type.ORES) {
-                mineral = mineral.add(essence);
-            } else {
-                vegetal = vegetal.add(essence);
+            switch (value.type()) {
+                case ORES -> mineral = mineral.add(essence);
+                case VEGETALS -> vegetal = vegetal.add(essence);
+                case HOSTILES -> hostile = hostile.add(essence);
             }
         }
-        return new Quote(items, mineral, vegetal);
+        return new Quote(items, mineral, vegetal, hostile);
     }
 
     public boolean sell(Player player) {
@@ -153,7 +156,7 @@ public final class EssenceService {
             return false;
         }
         try {
-            repository.deposit(player.getUniqueId(), quote.mineral(), quote.vegetal());
+            repository.deposit(player.getUniqueId(), quote.mineral(), quote.vegetal(), quote.hostile());
         } catch (IOException exception) {
             plugin.getLogger().log(
                     Level.SEVERE, "Could not save essence sale for " + player.getUniqueId() + ".", exception);
@@ -172,8 +175,10 @@ public final class EssenceService {
         messages.send(player, "essence-sale-success", Map.of(
                 "mineral", format(quote.mineral()),
                 "vegetal", format(quote.vegetal()),
+                "hostile", format(quote.hostile()),
                 "mineral_name", messages.text("essence.mineral-name"),
-                "vegetal_name", messages.text("essence.vegetal-name")));
+                "vegetal_name", messages.text("essence.vegetal-name"),
+                "hostile_name", messages.text("essence.hostile-name")));
         return true;
     }
 
@@ -183,6 +188,11 @@ public final class EssenceService {
 
     public boolean spend(UUID playerId, BigDecimal mineral, BigDecimal vegetal) throws IOException {
         return repository.withdraw(playerId, mineral, vegetal);
+    }
+
+    public boolean spend(
+            UUID playerId, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile) throws IOException {
+        return repository.withdraw(playerId, mineral, vegetal, hostile);
     }
 
     public void deposit(UUID playerId, BigDecimal mineral, BigDecimal vegetal) throws IOException {

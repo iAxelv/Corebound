@@ -85,6 +85,7 @@ public final class CoreMenu implements Listener {
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/core_menu.yml defaults.", exception);
         }
+        loaded.options().copyDefaults(true);
         messages.localize(loaded);
         int rows = loaded.getInt("rows", 6);
         if (rows == 5) {
@@ -438,22 +439,31 @@ public final class CoreMenu implements Listener {
         EssenceRepository.Balance balance = essenceService.balance(player.getUniqueId());
         String mineralName = messages.legacy("essence.mineral-name");
         String vegetalName = messages.legacy("essence.vegetal-name");
+        String hostileName = messages.legacy("essence.hostile-name");
         Map<String, String> placeholders = Map.of(
                 "%mineral_balance%", essenceService.format(balance.mineral()),
                 "%vegetal_balance%", essenceService.format(balance.vegetal()),
+                "%hostile_balance%", essenceService.format(balance.hostile()),
                 "%mineral_name%", mineralName,
-                "%vegetal_name%", vegetalName);
-        List<Component> lore = new ArrayList<>(itemConfig.getStringList("lore").stream()
+                "%vegetal_name%", vegetalName,
+                "%hostile_name%", hostileName);
+        List<String> configuredLore = itemConfig.getStringList("lore");
+        List<Component> lore = new ArrayList<>(configuredLore.stream()
                 .map(line -> color(replace(line, placeholders)))
                 .toList());
+        if (configuredLore.stream().noneMatch(line -> line.contains("%hostile_balance%"))) {
+            lore.add(color(replace(messages.legacy("essence-hostile-balance"), placeholders)));
+        }
         lore.add(color(itemConfig.getString("preview-header")));
         if (quote.isEmpty()) {
             lore.add(color(itemConfig.getString("empty-preview")));
         } else {
             quote.items().forEach(item -> {
-                String essenceName = messages.legacy(item.type() == EssenceService.Type.ORES
-                        ? "essence.mineral-name"
-                        : "essence.vegetal-name");
+                String essenceName = messages.legacy(switch (item.type()) {
+                    case ORES -> "essence.mineral-name";
+                    case VEGETALS -> "essence.vegetal-name";
+                    case HOSTILES -> "essence.hostile-name";
+                });
                 lore.add(color(replace(itemConfig.getString("preview-item"), Map.of(
                         "%name%", item.name(),
                         "%amount%", Integer.toString(item.amount()),
@@ -467,6 +477,11 @@ public final class CoreMenu implements Listener {
         lore.add(color(replace(itemConfig.getString("total-vegetal"), Map.of(
                 "%value%", essenceService.format(quote.vegetal()),
                 "%vegetal_name%", vegetalName))));
+        String totalHostile = itemConfig.getString(
+                "total-hostile", messages.legacy("essence-hostile-total"));
+        lore.add(color(replace(totalHostile, Map.of(
+                "%value%", essenceService.format(quote.hostile()),
+                "%hostile_name%", hostileName))));
         lore.addAll(itemConfig.getStringList("click-lore").stream().map(this::color).toList());
 
         ItemStack item = new ItemStack(Material.matchMaterial(itemConfig.getString("material")));
