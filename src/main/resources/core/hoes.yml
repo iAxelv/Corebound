@@ -16,7 +16,7 @@ menu:
 items:
   efficiency:
     material: GOLDEN_HOE
-    slot: 20
+    slot: 21
     display-name: "<aqua>Efficiency <gray>[Lv. %level%/%max%]"
     lore:
       - "<gray>Chance to duplicate crop drops."
@@ -45,7 +45,7 @@ items:
     max-level: 1
   durability:
     material: ANVIL
-    slot: 24
+    slot: 23
     display-name: "<gold>Durability <gray>[Lv. %level%/%max%]"
     lore:
       - "<gray>Reduces the chance of losing durability."

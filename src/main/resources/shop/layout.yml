@@ -29,9 +29,8 @@ quantity:
   increase-name: "<green>+<amount>"
 stacks:
   size: 54
-  title: "<dark_green>Choose stacks - selected: <amount>"
+  title: "<dark_green>Choose stacks"
   slots: [10, 11, 12, 13, 14, 15, 16, 17, 18]
   stack-name: "<yellow><stacks> stack(s) - <amount> items"
-  buy-name: "<green>Buy"
-  buy-lore: "<gray>Total: <gold><price>"
+  cancel-slot: 41
   cancel-name: "<red>Cancel"

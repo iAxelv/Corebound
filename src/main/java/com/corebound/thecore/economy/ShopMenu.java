@@ -119,28 +119,20 @@ public final class ShopMenu implements Listener {
         player.openInventory(holder.inventory);
     }
 
-    private void openStacks(Player player, EconomyService.ShopItem item) {
-        openStacks(player, item, item.stackSize());
-    }
-
-    private void openStacks(Player player, EconomyService.ShopItem item, int selectedAmount) {
+    private void openStacks(Player player, EconomyService.ShopItem item, int returnAmount) {
         YamlConfiguration layout = economy.layoutConfig();
-        Holder holder = new Holder(View.STACKS, item.section(), item.id(), selectedAmount);
-        String title = layout.getString("stacks.title", "Choose stacks").replace("<amount>", Integer.toString(selectedAmount));
-        holder.inventory = Bukkit.createInventory(holder, layout.getInt("stacks.size", 54), component(title));
+        Holder holder = new Holder(View.STACKS, item.section(), item.id(), clamp(returnAmount, item));
+        holder.inventory = Bukkit.createInventory(holder, layout.getInt("stacks.size", 54),
+                component(layout.getString("stacks.title", "Choose stacks")));
         List<Integer> slots = layout.getIntegerList("stacks.slots");
         for (int stacks = 1; stacks <= 9 && stacks <= slots.size(); stacks++) {
             int amount = stacks * item.stackSize();
             String name = layout.getString("stacks.stack-name", "<yellow><stacks> stack(s) - <amount> items")
                     .replace("<stacks>", Integer.toString(stacks)).replace("<amount>", Integer.toString(amount));
             String price = EconomyFormat.format(economy.totalPrice(item, amount));
-            set(holder, slots.get(stacks - 1), namedItem(item.material(), name,
+            set(holder, slots.get(stacks - 1), namedItem(Material.LIME_STAINED_GLASS_PANE, name,
                     List.of(messages.formatText("shop-total-price-lore", Map.of("price", price)))));
         }
-        set(holder, layout.getInt("stacks.buy-slot", 39), namedItem(Material.EMERALD,
-                layout.getString("stacks.buy-name", "<green>Buy"),
-                List.of(layout.getString("stacks.buy-lore", "<gray>Total: <gold><price>")
-                        .replace("<price>", EconomyFormat.format(economy.totalPrice(item, selectedAmount))))));
         set(holder, layout.getInt("stacks.cancel-slot", 41), namedItem(Material.BARRIER,
                 layout.getString("stacks.cancel-name", "<red>Cancel"), List.of()));
         player.openInventory(holder.inventory);
@@ -170,17 +162,16 @@ public final class ShopMenu implements Listener {
     private void handleStacks(Player player, Holder holder, int slot, YamlConfiguration layout) {
         EconomyService.ShopItem item = economy.item(holder.itemId);
         if (item == null) { player.closeInventory(); return; }
-        if (slot == layout.getInt("stacks.buy-slot", 39)) { buy(player, item, holder.amount); return; }
         if (slot == layout.getInt("stacks.cancel-slot", 41)) { openQuantity(player, item, holder.amount); return; }
         int index = layout.getIntegerList("stacks.slots").indexOf(slot);
-        if (index >= 0) openStacks(player, item, (index + 1) * item.stackSize());
+        if (index >= 0 && index < 9) buy(player, item, (index + 1) * item.stackSize());
     }
 
     private void handleQuantity(Player player, Holder holder, int slot, YamlConfiguration layout) {
         EconomyService.ShopItem item = economy.item(holder.itemId);
         if (item == null) { player.closeInventory(); return; }
         if (slot == layout.getInt("quantity.cancel-slot", 41)) { openItems(player, holder.section); return; }
-        if (slot == layout.getInt("quantity.stacks-slot", 31)) { openStacks(player, item); return; }
+        if (slot == layout.getInt("quantity.stacks-slot", 31)) { openStacks(player, item, holder.amount); return; }
         if (slot == layout.getInt("quantity.buy-slot", 39)) { buy(player, item, holder.amount); return; }
         for (int step : new int[] {64, 32, 16, 1}) {
             if (slot == layout.getInt("quantity.decrease-" + step + "-slot", -1)) {

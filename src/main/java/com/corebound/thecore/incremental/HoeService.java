@@ -109,24 +109,25 @@ public final class HoeService implements Listener {
         config = loaded;
     }
 
-    @EventHandler(priority = EventPriority.NORMAL)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onRightClick(PlayerInteractEvent event) {
         if (event.getHand() == EquipmentSlot.OFF_HAND
-                || (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK)
-                || !isHoe(event.getPlayer().getInventory().getItemInMainHand())
-                || event.isCancelled()) {
+                || !isHoe(event.getPlayer().getInventory().getItemInMainHand())) {
+            return;
+        }
+        if (event.getAction() == Action.RIGHT_CLICK_AIR) {
+            event.setCancelled(true);
+            open(event.getPlayer(), event.getPlayer().getInventory().getHeldItemSlot());
             return;
         }
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK
+                && !event.isCancelled()
                 && event.getClickedBlock() != null
                 && BERRY_HARVEST.contains(event.getClickedBlock().getType())
                 && isMature(event.getClickedBlock())) {
             event.setCancelled(true);
             harvestBerry(event.getPlayer(), event.getClickedBlock(), event.getPlayer().getInventory().getItemInMainHand());
-            return;
         }
-        event.setCancelled(true);
-        open(event.getPlayer(), event.getPlayer().getInventory().getHeldItemSlot());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -303,7 +304,9 @@ public final class HoeService implements Listener {
             return;
         }
         int nextDamage = damageable.getDamage() + 1;
-        if (nextDamage >= tool.getType().getMaxDurability()) {
+        int maxDamage = damageable.hasMaxDamage()
+                ? damageable.getMaxDamage() : tool.getType().getMaxDurability();
+        if (nextDamage >= maxDamage) {
             player.getInventory().removeItem(tool);
             player.getWorld().playSound(player.getLocation(), org.bukkit.Sound.ENTITY_ITEM_BREAK, 0.8f, 1.0f);
             return;

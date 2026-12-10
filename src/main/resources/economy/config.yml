@@ -1,6 +1,6 @@
 # Player economy settings for Corebound.
 # Balances are stored as decimal points with two decimal places.
-starting-balance: "1000.00"
+starting-balance: "100.00"
 
 dynamic:
   # Each purchased item raises the demand multiplier by this fraction
