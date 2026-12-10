@@ -9,6 +9,7 @@ class PlaceholderEnergyFormatTest {
     void normalizesBraceWrappedPlaceholderParameters() {
         assertEquals("hostile_essence", PlaceholderParameter.normalize("{hostile_essence}"));
         assertEquals("hostile_essence", PlaceholderParameter.normalize("HOSTILE_ESSENCE"));
+        assertEquals("arboreal_essence", PlaceholderParameter.normalize("{arboreal_essence}"));
     }
 
     @Test

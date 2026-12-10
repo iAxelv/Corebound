@@ -110,6 +110,20 @@ public final class CoreMenu implements Listener {
                 throw new IllegalArgumentException("Could not migrate core fracture level in core_menu.yml.", exception);
             }
         }
+        List<String> sacrificeLore = loaded.getStringList("items.sacrifice.lore");
+        List<String> migratedSacrificeLore = sacrificeLore.stream()
+                .map(line -> line.replace(
+                        "<gray>Exchange minerals, crops, and hostile drops for Essence.",
+                        "<gray>Exchange minerals, crops, hostile drops, and wood for Essence."))
+                .toList();
+        if (!sacrificeLore.equals(migratedSacrificeLore)) {
+            loaded.set("items.sacrifice.lore", migratedSacrificeLore);
+            try {
+                loaded.save(configFile);
+            } catch (IOException exception) {
+                throw new IllegalArgumentException("Could not migrate the sacrifice description in core_menu.yml.", exception);
+            }
+        }
         validateItem(loaded, "items.upgrades");
         validateItem(loaded, "items.statistics");
         validateItem(loaded, "items.fracture");
@@ -440,19 +454,25 @@ public final class CoreMenu implements Listener {
         String mineralName = messages.legacy("essence.mineral-name");
         String vegetalName = messages.legacy("essence.vegetal-name");
         String hostileName = messages.legacy("essence.hostile-name");
+        String arborealName = messages.legacy("essence.arboreal-name");
         Map<String, String> placeholders = Map.of(
                 "%mineral_balance%", essenceService.format(balance.mineral()),
                 "%vegetal_balance%", essenceService.format(balance.vegetal()),
                 "%hostile_balance%", essenceService.format(balance.hostile()),
+                "%arboreal_balance%", essenceService.format(balance.arboreal()),
                 "%mineral_name%", mineralName,
                 "%vegetal_name%", vegetalName,
-                "%hostile_name%", hostileName);
+                "%hostile_name%", hostileName,
+                "%arboreal_name%", arborealName);
         List<String> configuredLore = itemConfig.getStringList("lore");
         List<Component> lore = new ArrayList<>(configuredLore.stream()
                 .map(line -> color(replace(line, placeholders)))
                 .toList());
         if (configuredLore.stream().noneMatch(line -> line.contains("%hostile_balance%"))) {
             lore.add(color(replace(messages.legacy("essence-hostile-balance"), placeholders)));
+        }
+        if (configuredLore.stream().noneMatch(line -> line.contains("%arboreal_balance%"))) {
+            lore.add(color(replace(messages.legacy("essence-arboreal-balance"), placeholders)));
         }
         if (quote.isEmpty()) {
             lore.add(color(itemConfig.getString("empty-preview")));
@@ -463,6 +483,7 @@ public final class CoreMenu implements Listener {
                     case ORES -> "essence.mineral-name";
                     case VEGETALS -> "essence.vegetal-name";
                     case HOSTILES -> "essence.hostile-name";
+                    case ARBOREAL -> "essence.arboreal-name";
                 });
                 lore.add(color(replace(itemConfig.getString("preview-item"), Map.of(
                         "%name%", item.name(),

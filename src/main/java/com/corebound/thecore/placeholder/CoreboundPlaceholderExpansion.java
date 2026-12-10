@@ -94,6 +94,10 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
                     .hostile()
                     .stripTrailingZeros()
                     .toPlainString();
+            case "arboreal_essence" -> essences.balance(player.getUniqueId())
+                    .arboreal()
+                    .stripTrailingZeros()
+                    .toPlainString();
             case "balance" -> EconomyFormat.format(economyBalance(player));
             case "balance_compact" -> EconomyFormat.compact(economyBalance(player));
             case "core_hits" -> island

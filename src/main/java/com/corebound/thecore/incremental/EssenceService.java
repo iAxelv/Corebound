@@ -28,15 +28,21 @@ public final class EssenceService {
     public enum Type {
         ORES,
         VEGETALS,
-        HOSTILES
+        HOSTILES,
+        ARBOREAL
     }
 
     public record ItemQuote(Material material, String name, int amount, BigDecimal essence, Type type) {
     }
 
-    public record Quote(List<ItemQuote> items, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile) {
+    public record Quote(
+            List<ItemQuote> items, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile, BigDecimal arboreal) {
         public Quote {
             items = List.copyOf(items);
+        }
+
+        public Quote(List<ItemQuote> items, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile) {
+            this(items, mineral, vegetal, hostile, BigDecimal.ZERO);
         }
 
         public boolean isEmpty() {
@@ -98,7 +104,11 @@ public final class EssenceService {
                 type = Type.valueOf(item.getString("type", "").toUpperCase(java.util.Locale.ROOT));
             } catch (IllegalArgumentException exception) {
                 throw new IllegalArgumentException(
-                        "values.yml items." + key + ".type must be ores, vegetals, or hostiles.", exception);
+                        "values.yml items." + key + ".type must be ores, vegetals, hostiles, or arboreal.", exception);
+            }
+            if (type == Type.ARBOREAL && !isArborealMaterial(material)) {
+                throw new IllegalArgumentException(
+                        "values.yml items." + key + ".material must be a log, stripped log, plank, or stem.");
             }
             BigDecimal amount;
             try {
@@ -121,6 +131,12 @@ public final class EssenceService {
         values = Collections.unmodifiableMap(new LinkedHashMap<>(configured));
     }
 
+    private boolean isArborealMaterial(Material material) {
+        String name = material.name();
+        return name.endsWith("_LOG") || name.endsWith("_STEM") || name.endsWith("_PLANKS")
+                || name.equals("BAMBOO_BLOCK") || name.equals("STRIPPED_BAMBOO_BLOCK");
+    }
+
     public Quote quote(Player player) {
         Map<Material, Integer> counts = new EnumMap<>(Material.class);
         for (ItemStack item : player.getInventory().getStorageContents()) {
@@ -132,6 +148,7 @@ public final class EssenceService {
         BigDecimal mineral = BigDecimal.ZERO;
         BigDecimal vegetal = BigDecimal.ZERO;
         BigDecimal hostile = BigDecimal.ZERO;
+        BigDecimal arboreal = BigDecimal.ZERO;
         for (Map.Entry<Material, Value> entry : values.entrySet()) {
             int amount = counts.getOrDefault(entry.getKey(), 0);
             if (amount == 0) {
@@ -144,9 +161,10 @@ public final class EssenceService {
                 case ORES -> mineral = mineral.add(essence);
                 case VEGETALS -> vegetal = vegetal.add(essence);
                 case HOSTILES -> hostile = hostile.add(essence);
+                case ARBOREAL -> arboreal = arboreal.add(essence);
             }
         }
-        return new Quote(items, mineral, vegetal, hostile);
+        return new Quote(items, mineral, vegetal, hostile, arboreal);
     }
 
     public boolean sell(Player player) {
@@ -156,7 +174,8 @@ public final class EssenceService {
             return false;
         }
         try {
-            repository.deposit(player.getUniqueId(), quote.mineral(), quote.vegetal(), quote.hostile());
+            repository.deposit(
+                    player.getUniqueId(), quote.mineral(), quote.vegetal(), quote.hostile(), quote.arboreal());
         } catch (IOException exception) {
             plugin.getLogger().log(
                     Level.SEVERE, "Could not save essence sale for " + player.getUniqueId() + ".", exception);
@@ -176,6 +195,7 @@ public final class EssenceService {
         addSaleReward(rewards, quote.mineral(), "essence-sale-mineral-reward", "essence.mineral-name");
         addSaleReward(rewards, quote.vegetal(), "essence-sale-vegetal-reward", "essence.vegetal-name");
         addSaleReward(rewards, quote.hostile(), "essence-sale-hostile-reward", "essence.hostile-name");
+        addSaleReward(rewards, quote.arboreal(), "essence-sale-arboreal-reward", "essence.arboreal-name");
         StringBuilder rewardText = new StringBuilder();
         for (int index = 0; index < rewards.size(); index++) {
             if (index > 0) {
@@ -210,8 +230,20 @@ public final class EssenceService {
         return repository.withdraw(playerId, mineral, vegetal, hostile);
     }
 
+    public boolean spend(
+            UUID playerId, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile, BigDecimal arboreal)
+            throws IOException {
+        return repository.withdraw(playerId, mineral, vegetal, hostile, arboreal);
+    }
+
     public void deposit(UUID playerId, BigDecimal mineral, BigDecimal vegetal) throws IOException {
         repository.deposit(playerId, mineral, vegetal);
+    }
+
+    public void deposit(
+            UUID playerId, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile, BigDecimal arboreal)
+            throws IOException {
+        repository.deposit(playerId, mineral, vegetal, hostile, arboreal);
     }
 
     public String format(BigDecimal value) {

@@ -159,3 +159,183 @@ items:
     type: hostiles
     name: "Phantom Membrane"
     value: 0.5
+  oak_log:
+    material: OAK_LOG
+    type: arboreal
+    name: "Oak Log"
+    value: 0.5
+  stripped_oak_log:
+    material: STRIPPED_OAK_LOG
+    type: arboreal
+    name: "Stripped Oak Log"
+    value: 0.5
+  oak_planks:
+    material: OAK_PLANKS
+    type: arboreal
+    name: "Oak Planks"
+    value: 0.2
+  spruce_log:
+    material: SPRUCE_LOG
+    type: arboreal
+    name: "Spruce Log"
+    value: 0.5
+  stripped_spruce_log:
+    material: STRIPPED_SPRUCE_LOG
+    type: arboreal
+    name: "Stripped Spruce Log"
+    value: 0.5
+  spruce_planks:
+    material: SPRUCE_PLANKS
+    type: arboreal
+    name: "Spruce Planks"
+    value: 0.2
+  birch_log:
+    material: BIRCH_LOG
+    type: arboreal
+    name: "Birch Log"
+    value: 0.5
+  stripped_birch_log:
+    material: STRIPPED_BIRCH_LOG
+    type: arboreal
+    name: "Stripped Birch Log"
+    value: 0.5
+  birch_planks:
+    material: BIRCH_PLANKS
+    type: arboreal
+    name: "Birch Planks"
+    value: 0.2
+  jungle_log:
+    material: JUNGLE_LOG
+    type: arboreal
+    name: "Jungle Log"
+    value: 0.5
+  stripped_jungle_log:
+    material: STRIPPED_JUNGLE_LOG
+    type: arboreal
+    name: "Stripped Jungle Log"
+    value: 0.5
+  jungle_planks:
+    material: JUNGLE_PLANKS
+    type: arboreal
+    name: "Jungle Planks"
+    value: 0.2
+  acacia_log:
+    material: ACACIA_LOG
+    type: arboreal
+    name: "Acacia Log"
+    value: 0.5
+  stripped_acacia_log:
+    material: STRIPPED_ACACIA_LOG
+    type: arboreal
+    name: "Stripped Acacia Log"
+    value: 0.5
+  acacia_planks:
+    material: ACACIA_PLANKS
+    type: arboreal
+    name: "Acacia Planks"
+    value: 0.2
+  dark_oak_log:
+    material: DARK_OAK_LOG
+    type: arboreal
+    name: "Dark Oak Log"
+    value: 0.5
+  stripped_dark_oak_log:
+    material: STRIPPED_DARK_OAK_LOG
+    type: arboreal
+    name: "Stripped Dark Oak Log"
+    value: 0.5
+  dark_oak_planks:
+    material: DARK_OAK_PLANKS
+    type: arboreal
+    name: "Dark Oak Planks"
+    value: 0.2
+  mangrove_log:
+    material: MANGROVE_LOG
+    type: arboreal
+    name: "Mangrove Log"
+    value: 0.5
+  stripped_mangrove_log:
+    material: STRIPPED_MANGROVE_LOG
+    type: arboreal
+    name: "Stripped Mangrove Log"
+    value: 0.5
+  mangrove_planks:
+    material: MANGROVE_PLANKS
+    type: arboreal
+    name: "Mangrove Planks"
+    value: 0.2
+  cherry_log:
+    material: CHERRY_LOG
+    type: arboreal
+    name: "Cherry Log"
+    value: 0.5
+  stripped_cherry_log:
+    material: STRIPPED_CHERRY_LOG
+    type: arboreal
+    name: "Stripped Cherry Log"
+    value: 0.5
+  cherry_planks:
+    material: CHERRY_PLANKS
+    type: arboreal
+    name: "Cherry Planks"
+    value: 0.2
+  pale_oak_log:
+    material: PALE_OAK_LOG
+    type: arboreal
+    name: "Pale Oak Log"
+    value: 0.5
+  stripped_pale_oak_log:
+    material: STRIPPED_PALE_OAK_LOG
+    type: arboreal
+    name: "Stripped Pale Oak Log"
+    value: 0.5
+  pale_oak_planks:
+    material: PALE_OAK_PLANKS
+    type: arboreal
+    name: "Pale Oak Planks"
+    value: 0.2
+  crimson_stem:
+    material: CRIMSON_STEM
+    type: arboreal
+    name: "Crimson Stem"
+    value: 0.5
+  stripped_crimson_stem:
+    material: STRIPPED_CRIMSON_STEM
+    type: arboreal
+    name: "Stripped Crimson Stem"
+    value: 0.5
+  crimson_planks:
+    material: CRIMSON_PLANKS
+    type: arboreal
+    name: "Crimson Planks"
+    value: 0.2
+  warped_stem:
+    material: WARPED_STEM
+    type: arboreal
+    name: "Warped Stem"
+    value: 0.5
+  stripped_warped_stem:
+    material: STRIPPED_WARPED_STEM
+    type: arboreal
+    name: "Stripped Warped Stem"
+    value: 0.5
+  warped_planks:
+    material: WARPED_PLANKS
+    type: arboreal
+    name: "Warped Planks"
+    value: 0.2
+  bamboo_block:
+    material: BAMBOO_BLOCK
+    type: arboreal
+    name: "Bamboo Block"
+    value: 0.5
+  stripped_bamboo_block:
+    material: STRIPPED_BAMBOO_BLOCK
+    type: arboreal
+    name: "Stripped Bamboo Block"
+    value: 0.5
+  bamboo_planks:
+    material: BAMBOO_PLANKS
+    type: arboreal
+    name: "Bamboo Planks"
+    value: 0.2

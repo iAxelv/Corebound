@@ -69,8 +69,9 @@ weather and time are refreshed only on island entry or settings changes.
   `/core reload` to apply the language change in-game.
 - Optional PlaceholderAPI integration. For the player passed to PlaceholderAPI,
   `%thecore_island_name%` returns their island name (empty if they have no
-  island), `%thecore_mineral_essence%` and `%thecore_vegetal_essence%` return
-  their essence balances, `%thecore_core_energy%` returns stored Core energy,
+  island), `%thecore_mineral_essence%`, `%thecore_vegetal_essence%`,
+  `%thecore_hostile_essence%`, and `%thecore_arboreal_essence%` return their
+  essence balances, `%thecore_core_energy%` returns stored Core energy,
   `%thecore_island_energy_collected%` returns the island's accumulated energy,
   and `%thecore_core_hits%` returns Core hits by its owner and members. Energy
   values use compact formatting (for example, `1,2K`). Install PlaceholderAPI

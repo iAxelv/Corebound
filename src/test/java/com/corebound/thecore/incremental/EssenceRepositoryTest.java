@@ -45,6 +45,20 @@ class EssenceRepositoryTest {
     }
 
     @Test
+    void arborealEssencePersistsAndCanBeSpentAtomically() throws Exception {
+        UUID playerId = UUID.randomUUID();
+        Path file = temporaryDirectory.resolve("arboreal.yml");
+        EssenceRepository repository = new EssenceRepository(file.toFile());
+        repository.deposit(playerId, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, new BigDecimal("8.5"));
+
+        assertTrue(repository.withdraw(playerId, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                new BigDecimal("3.25")));
+        assertFalse(repository.withdraw(playerId, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                new BigDecimal("5.26")));
+        assertEquals(new BigDecimal("5.25"), new EssenceRepository(file.toFile()).balance(playerId).arboreal());
+    }
+
+    @Test
     void hostileEssenceWithdrawalsAreAtomic() throws Exception {
         UUID playerId = UUID.randomUUID();
         EssenceRepository repository = new EssenceRepository(temporaryDirectory.resolve("hostile.yml").toFile());

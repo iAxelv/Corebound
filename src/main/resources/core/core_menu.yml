@@ -116,11 +116,12 @@ items:
     slot: 21
     display-name: "<dark_purple>Sacrifice"
     lore:
-      - "<gray>Exchange minerals, crops, and hostile drops for Essence."
+      - "<gray>Exchange minerals, crops, hostile drops, and wood for Essence."
       - ""
       - "<gray>Balance: <aqua>%mineral_balance% %mineral_name%"
       - "<gray>Balance: <green>%vegetal_balance% %vegetal_name%"
       - "<gray>Balance: <dark_red>%hostile_balance% %hostile_name%"
+      - "<gray>Balance: <gold>%arboreal_balance% %arboreal_name%"
       - ""
     preview-header: "<yellow>Materials in your inventory:"
     preview-item: "<gray>%name% x%amount% <dark_gray>→ <white>%value% %essence_name%"
