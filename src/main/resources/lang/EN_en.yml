@@ -233,6 +233,7 @@ pickaxe-upgrade-max-level: "<yellow>This pickaxe upgrade has already reached its
 pickaxe-upgrade-insufficient: "<red>Not enough essence. You need %mineral% Mineral and %vegetal% Vegetal Essence."
 pickaxe-upgrade-save-failed: "<red>Could not save the pickaxe upgrade. No changes were applied."
 pickaxe-upgrade-success: "<green>Upgraded %upgrade% to level <yellow>%level%<green>."
+pickaxe-netherite-upgraded: "<green>Upgraded your diamond pickaxe to netherite. Enchantments preserved."
 pickaxe-ui:
   upgrade-efficiency: "Efficiency"
   upgrade-fortune: "Fortune"

@@ -28,14 +28,17 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDropItemEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -170,6 +173,41 @@ public final class PickaxeService implements Listener {
                 return;
             }
         }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onNetheritePickaxeUpgrade(InventoryClickEvent event) {
+        if (!(event.getWhoClicked() instanceof Player player)
+                || !(event.getClickedInventory() instanceof PlayerInventory inventory)
+                || event.getView().getTopInventory().getType() != InventoryType.CRAFTING
+                || (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT)) {
+            return;
+        }
+        ItemStack ingot = event.getCursor();
+        ItemStack target = event.getCurrentItem();
+        if (ingot == null || ingot.getType() != Material.NETHERITE_INGOT
+                || target == null || target.getType() != Material.DIAMOND_PICKAXE) {
+            return;
+        }
+
+        ItemMeta meta = target.getItemMeta();
+        ItemStack upgraded = target.clone();
+        upgraded.setType(Material.NETHERITE_PICKAXE);
+        if (meta != null) {
+            upgraded.setItemMeta(meta);
+        }
+
+        event.setCancelled(true);
+        inventory.setItem(event.getSlot(), upgraded);
+        if (ingot.getAmount() == 1) {
+            event.getView().setCursor(null);
+        } else {
+            ItemStack remaining = ingot.clone();
+            remaining.setAmount(ingot.getAmount() - 1);
+            event.getView().setCursor(remaining);
+        }
+        player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, 0.8f, 1.0f);
+        messages.send(player, "pickaxe-netherite-upgraded");
     }
 
     @EventHandler
