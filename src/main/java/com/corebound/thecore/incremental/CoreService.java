@@ -548,6 +548,7 @@ public final class CoreService {
         if (core == null) {
             return;
         }
+        returnStructuresForCoreRemoval(player, islandIndex);
         CoreRecord removed = repository.removeCore(islandIndex);
         if (removed == null) {
             return;
@@ -589,6 +590,21 @@ public final class CoreService {
         }
     }
 
+    private void returnStructuresForCoreRemoval(Player player, long islandIndex) {
+        if (pylonService != null) {
+            pylonService.returnForCoreRemoval(player, islandIndex);
+        }
+        if (condenserService != null) {
+            condenserService.returnForCoreRemoval(player, islandIndex);
+        }
+        if (cropGeneratorService != null) {
+            cropGeneratorService.returnForCoreRemoval(player, islandIndex);
+        }
+        if (batteryService != null) {
+            batteryService.returnForCoreRemoval(player, islandIndex);
+        }
+    }
+
     private void removeCoreEntities(CoreRecord core) {
         org.bukkit.World world = plugin.getServer().getWorld(core.worldId());
         if (world == null) {
@@ -625,6 +641,8 @@ public final class CoreService {
             messages.send(player, "core-already-placed");
             return false;
         }
+        // Clear legacy or otherwise stale structures before placing a Core at a new location.
+        returnStructuresForCoreRemoval(player, island.index());
 
         Location coreLocation = new Location(
                 clickedBlock.getWorld(),

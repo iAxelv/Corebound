@@ -12,7 +12,11 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.text.Component;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Biome;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -22,6 +26,7 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockRedstoneEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -38,7 +43,12 @@ import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Projectile;
 import org.bukkit.projectiles.ProjectileSource;
+import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 
 public final class IslandListener implements Listener {
     @FunctionalInterface
@@ -91,12 +101,42 @@ public final class IslandListener implements Listener {
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
+        if (event.getClickedBlock() != null
+                && isEnchantingTableInteraction(event.getClickedBlock().getType(), event.getAction())) {
+            event.setCancelled(true);
+            return;
+        }
         if (plugin.getConfig().getBoolean("protection.allow-visitor-interact", false)
                 || event.getClickedBlock() == null) {
             return;
         }
         protectBlock(event.getPlayer(), event.getClickedBlock().getLocation(),
                 cancelled -> event.setCancelled(cancelled));
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEnchantingInventoryOpen(InventoryOpenEvent event) {
+        if (event.getInventory().getType() == InventoryType.ENCHANTING) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEnchantingInventoryClick(InventoryClickEvent event) {
+        if (event.getView().getTopInventory().getType() == InventoryType.ENCHANTING) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEnchantingInventoryDrag(InventoryDragEvent event) {
+        if (event.getView().getTopInventory().getType() == InventoryType.ENCHANTING) {
+            event.setCancelled(true);
+        }
+    }
+
+    static boolean isEnchantingTableInteraction(Material material, Action action) {
+        return material == Material.ENCHANTING_TABLE && action == Action.RIGHT_CLICK_BLOCK;
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -120,6 +160,7 @@ public final class IslandListener implements Listener {
             if (player.isOnline()) {
                 islandService.refreshBorder(player);
                 refreshPlayerEnvironment(player);
+                normalizeIslandSpawnBiome(player.getLocation().getChunk());
                 islandService.islandAt(player.getLocation())
                         .filter(island -> islandService.isBannedFromIsland(player.getUniqueId(), island))
                         .ifPresent(island -> islandService.ejectFromIsland(player, island, "island-banned"));
@@ -169,6 +210,7 @@ public final class IslandListener implements Listener {
             if (player.isOnline()) {
                 islandService.updateBorder(player);
                 refreshPlayerEnvironment(player);
+                normalizeIslandSpawnBiome(player.getLocation().getChunk());
             }
         }, null);
     }
@@ -315,6 +357,37 @@ public final class IslandListener implements Listener {
                         .map(island -> !island.settings().hostileMobs())
                         .orElse(false))
                 .forEach(org.bukkit.entity.Entity::remove);
+    }
+
+    @EventHandler
+    public void onIslandChunkLoad(ChunkLoadEvent event) {
+        normalizeIslandSpawnBiome(event.getChunk());
+    }
+
+    private void normalizeIslandSpawnBiome(Chunk chunk) {
+        org.bukkit.World world = islandService.islandWorld();
+        if (!chunk.getWorld().getUID().equals(world.getUID())) {
+            return;
+        }
+
+        int minHeight = world.getMinHeight();
+        int maxHeight = world.getMaxHeight();
+        int blockX = chunk.getX() << 4;
+        int blockZ = chunk.getZ() << 4;
+        for (int localX = 0; localX < 16; localX += 4) {
+            for (int localZ = 0; localZ < 16; localZ += 4) {
+                Location sample = new Location(world, blockX + localX, minHeight, blockZ + localZ);
+                if (islandService.islandAt(sample).isEmpty()) {
+                    continue;
+                }
+                for (int y = minHeight; y < maxHeight; y += 4) {
+                    Block block = chunk.getBlock(localX, y, localZ);
+                    if (block.getBiome() != Biome.PLAINS) {
+                        block.setBiome(Biome.PLAINS);
+                    }
+                }
+            }
+        }
     }
 
     private void protectBlock(Player player, Location location, Cancellation cancel) {

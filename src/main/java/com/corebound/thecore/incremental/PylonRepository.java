@@ -127,6 +127,18 @@ public final class PylonRepository {
         return removed;
     }
 
+    public synchronized List<PylonRecord> removeIslandPylonsForCorePickup(long islandIndex) {
+        List<PylonRecord> removed = pylons.values().stream()
+                .filter(pylon -> pylon.islandIndex() == islandIndex)
+                .toList();
+        if (!removed.isEmpty()) {
+            removed.forEach(pylon -> pylons.remove(pylon.pylonId()));
+            pendingItems.merge(islandIndex, removed.size(), Integer::sum);
+            save();
+        }
+        return removed;
+    }
+
     public synchronized void releasePendingItem(long islandIndex) {
         int pending = pendingItems.getOrDefault(islandIndex, 0);
         if (pending <= 1) {

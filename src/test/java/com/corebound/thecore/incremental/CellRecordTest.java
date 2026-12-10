@@ -15,6 +15,20 @@ class CellRecordTest {
     };
 
     @Test
+    void cellTypesMapToTheirStructureOrigin() {
+        assertEquals("pylon", CellType.FIRE.structureOriginKey());
+        assertEquals("pylon", CellType.LIGHTNING.structureOriginKey());
+        assertEquals("pylon", CellType.VOID.structureOriginKey());
+        assertEquals("pylon", CellType.ENERGY.structureOriginKey());
+        assertEquals("condenser", CellType.CONDENSER_EFFICIENCY.structureOriginKey());
+        assertEquals("condenser", CellType.CONDENSER_YIELD.structureOriginKey());
+        assertEquals("crop-generator", CellType.CROP_EFFICIENCY.structureOriginKey());
+        assertEquals("crop-generator", CellType.CROP_ENERGY_EFFICIENCY.structureOriginKey());
+        assertEquals("battery", CellType.BATTERY_CAPACITY.structureOriginKey());
+        assertEquals("battery", CellType.BATTERY_OFFLINE.structureOriginKey());
+    }
+
+    @Test
     void fusesMatchingCellsAndCapsAtTierFive() {
         CellRecord tierOne = new CellRecord(CellType.FIRE, 1);
         CellRecord tierTwo = tierOne.fuse(tierOne);

@@ -1105,6 +1105,18 @@ public final class BatteryService {
         return Math.min(maximumOfflineHours, baseOfflineHours + core.upgradeOfflineHours());
     }
 
+    public void returnForCoreRemoval(Player player, long islandIndex) {
+        for (BatteryRecord battery : repository.removeIsland(islandIndex)) {
+            cancelTasks(battery.batteryId());
+            removeBatteryEntities(battery);
+            ItemStack item = createItem(battery.islandIndex(), battery.tier(), battery.energy(), battery.runes());
+            for (ItemStack leftover : player.getInventory().addItem(item).values()) {
+                Item dropped = player.getWorld().dropItem(player.getLocation(), leftover);
+                dropped.setPersistent(true);
+            }
+        }
+    }
+
     public boolean destroyForFracture(Player player, long islandIndex) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
         if (island == null || island.index() != islandIndex || !island.owner().equals(player.getUniqueId())) {

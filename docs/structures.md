@@ -28,7 +28,7 @@ flowchart TB
 
 Al crear la isla, `IslandCreatedEvent` lleva a `CoreService` a preparar la entrega del ítem. El Core colocado se compone de `ItemDisplay`, `Interaction` y `TextDisplay`, marcados con PDC e indexados por isla. Se coloca sobre bloque sólido con espacio libre, dentro de la isla y por su dueño; no se admite más de un Core registrado por isla. Clic derecho abre su menú, shift-clic derecho permite al dueño recogerlo, y golpear el hitbox produce energía si el jugador puede construir.
 
-El registro conserva nivel, energía, hits/combo, mejoras, prestigio, Core Fragments y mejoras astrales. Al recogerlo, el progreso se empaqueta de nuevo en el ítem. La fractura requiere `CoreRecord.MAX_LEVEL`; antes de aplicar el reinicio `CoreService.fractureCore` pide a los servicios asociados destruir/retirar pylons, condenser, crop generator y baterías. No se debe asumir que una fractura conserva el estado de cada estructura: sus reglas son específicas de cada servicio.
+El registro conserva nivel, energía, hits/combo, mejoras, prestigio, Core Fragments y mejoras astrales. Al recoger el Core, el progreso se empaqueta de nuevo en el ítem y todas las estructuras colocadas de esa isla se retiran y se devuelven al inventario del jugador (el exceso cae a sus pies), preservando sus mejoras, runas/celdas y energía de baterías. Al colocar un Core, también se limpian estructuras antiguas persistidas antes de crear el Core, de modo que no queden estructuras activas separadas de su Core aunque el nuevo Core se coloque lejos. La fractura requiere `CoreRecord.MAX_LEVEL`; antes de aplicar el reinicio `CoreService.fractureCore` pide a los servicios asociados destruir/retirar pylons, condenser, crop generator y baterías. No se debe asumir que una fractura conserva el estado de cada estructura: sus reglas son específicas de cada servicio.
 
 ### Sonido de golpe y escala Shepard
 
@@ -87,7 +87,7 @@ La configuración se copia si falta a `plugins/Corebound/core/hoes.yml`; cambios
 | Crop Generator | `CROP_EFFICIENCY`, `CROP_ENERGY_EFFICIENCY` |
 | Battery | `BATTERY_CAPACITY`, `BATTERY_OFFLINE` |
 
-Los ítems llevan tipo/tier en PDC. Los servicios validan compatibilidad y tier máximo antes de instalar; los menús normalmente permiten instalación mediante shift-clic y recuperación con clic en la ranura ocupada. `CellRecord.MAX_TIER` es 5, aunque el máximo utilizable también depende del dispositivo/nivel.
+El lore de cada ítem de celda/runa indica su estructura de origen (`Pilón`, `Condensador de materia`, `Catalizador de Cultivos` o `Batería`) con texto localizado. Los ítems llevan tipo/tier en PDC. Los servicios validan compatibilidad y tier máximo antes de instalar; los menús normalmente permiten instalación mediante shift-clic y recuperación con clic en la ranura ocupada. `CellRecord.MAX_TIER` es 5, aunque el máximo utilizable también depende del dispositivo/nivel.
 
 ## Fractura y árbol astral
 

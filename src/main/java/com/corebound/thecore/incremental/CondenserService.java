@@ -822,6 +822,30 @@ public final class CondenserService implements Listener {
         return 1;
     }
 
+    public void returnForCoreRemoval(Player player, long islandIndex) {
+        CondenserRecord condenser = repository.get(islandIndex);
+        if (condenser == null) {
+            return;
+        }
+        UUID itemId = repository.removeAndReserveItem(islandIndex, condenser.condenserId());
+        if (itemId == null) {
+            return;
+        }
+        cancelTasks(condenser.condenserId());
+        World world = plugin.getServer().getWorld(condenser.worldId());
+        if (world != null) {
+            removeIfPresent(world.getEntity(condenser.itemDisplayId()));
+            removeIfPresent(world.getEntity(condenser.interactionId()));
+            removeIfPresent(world.getEntity(condenser.textDisplayId()));
+        }
+        ItemStack item = createItem(
+                islandIndex, itemId, condenser.level(), condenser.state(), condenser.runeSlots(), condenser.runes());
+        for (ItemStack leftover : player.getInventory().addItem(item).values()) {
+            Item dropped = player.getWorld().dropItem(player.getLocation(), leftover);
+            dropped.setPersistent(true);
+        }
+    }
+
     public boolean destroyForFracture(Player player, long islandIndex) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
         if (island == null || island.index() != islandIndex || !island.owner().equals(player.getUniqueId())) {

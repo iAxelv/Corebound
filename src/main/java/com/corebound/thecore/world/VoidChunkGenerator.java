@@ -32,12 +32,14 @@ public final class VoidChunkGenerator extends ChunkGenerator {
         return new BiomeProvider() {
             @Override
             public Biome getBiome(WorldInfo info, int x, int y, int z) {
-                return Biome.THE_VOID;
+                // THE_VOID has no natural mob spawn entries, so use a normal spawning biome
+                // while keeping the generated terrain itself completely empty.
+                return Biome.PLAINS;
             }
 
             @Override
             public List<Biome> getBiomes(WorldInfo info) {
-                return List.of(Biome.THE_VOID);
+                return List.of(Biome.PLAINS);
             }
         };
     }
@@ -49,7 +51,7 @@ public final class VoidChunkGenerator extends ChunkGenerator {
 
     @Override
     public boolean shouldGenerateMobs() {
-        return false;
+        return true;
     }
 
     @Override

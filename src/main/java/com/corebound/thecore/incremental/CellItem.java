@@ -66,6 +66,7 @@ public final class CellItem {
                                 : "cell-item.install-pylon";
         return List.of(
                 messages.legacy(installKey),
+                messages.legacy("cell-item.origin-" + cell.type().structureOriginKey()),
                 messages.legacy(cell.type().isRune() ? "cell-item.slot-rune" : "cell-item.slot-cell"),
                 improvement,
                 messages.legacy("cell-item.fusion-lore"));

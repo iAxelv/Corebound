@@ -424,6 +424,10 @@ cell-item:
   install-condenser: "<gray>Installation: <white>Shift-click in the Condenser rune menu"
   install-crop-generator: "<gray>Installation: <white>Shift-click in the Crop Catalyst rune menu"
   install-battery: "<gray>Installation: <white>Shift-click in the Battery menu"
+  origin-pylon: "<gray>Rune: <white>Pylon"
+  origin-condenser: "<gray>Rune: <white>Matter Condenser"
+  origin-crop-generator: "<gray>Rune: <white>Crop Catalyst"
+  origin-battery: "<gray>Rune: <white>Battery"
   fusion-lore: "<dark_gray>Fuse two identical items to increase their tier."
   improvement:
     fire: "<gold>Upgrade: <yellow>-%reduction%s between pulses <gray>(minimum 1s; base %base%s)."

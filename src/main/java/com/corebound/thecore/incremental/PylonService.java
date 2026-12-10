@@ -779,6 +779,18 @@ public final class PylonService {
         return true;
     }
 
+    public void returnForCoreRemoval(Player player, long islandIndex) {
+        List<PylonRecord> removedPylons = repository.removeIslandPylonsForCorePickup(islandIndex);
+        for (PylonRecord pylon : removedPylons) {
+            stopPulse(pylon.pylonId());
+            schedulePylonEntityRemoval(pylon);
+            for (ItemStack leftover : player.getInventory().addItem(createPylonItem(pylon)).values()) {
+                Item dropped = player.getWorld().dropItem(player.getLocation(), leftover);
+                dropped.setPersistent(true);
+            }
+        }
+    }
+
     public boolean destroyPylons(Player player, long islandIndex) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
         if (island == null || island.index() != islandIndex || !island.owner().equals(player.getUniqueId())) {

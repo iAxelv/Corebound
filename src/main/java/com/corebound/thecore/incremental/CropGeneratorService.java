@@ -1510,6 +1510,31 @@ public final class CropGeneratorService implements Listener {
         return configured.stream().mapToInt(Integer::intValue).toArray();
     }
 
+    public void returnForCoreRemoval(Player player, long islandIndex) {
+        CropGeneratorRecord generator = repository.get(islandIndex);
+        if (generator == null) {
+            return;
+        }
+        UUID itemId = repository.removeAndReserveItem(islandIndex, generator.generatorId());
+        if (itemId == null) {
+            return;
+        }
+        cropCandidates.remove(islandIndex);
+        cancelTasks(generator.generatorId());
+        World world = plugin.getServer().getWorld(generator.worldId());
+        if (world != null) {
+            removeIfPresent(world.getEntity(generator.itemDisplayId()));
+            removeIfPresent(world.getEntity(generator.interactionId()));
+            removeIfPresent(world.getEntity(generator.textDisplayId()));
+        }
+        ItemStack item = createItem(
+                islandIndex, itemId, generator.level(), generator.state(), generator.runeSlots(), generator.runes());
+        for (ItemStack leftover : player.getInventory().addItem(item).values()) {
+            Item dropped = player.getWorld().dropItem(player.getLocation(), leftover);
+            dropped.setPersistent(true);
+        }
+    }
+
     public boolean destroyForFracture(Player player, long islandIndex) {
         IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
         if (island == null || island.index() != islandIndex || !island.owner().equals(player.getUniqueId())) {

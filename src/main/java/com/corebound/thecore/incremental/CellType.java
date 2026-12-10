@@ -84,4 +84,13 @@ public enum CellType {
     public boolean isPylonCell() {
         return !isRune();
     }
+
+    public String structureOriginKey() {
+        return switch (this) {
+            case FIRE, LIGHTNING, VOID, ENERGY -> "pylon";
+            case CONDENSER_EFFICIENCY, CONDENSER_YIELD -> "condenser";
+            case CROP_EFFICIENCY, CROP_ENERGY_EFFICIENCY -> "crop-generator";
+            case BATTERY_CAPACITY, BATTERY_OFFLINE -> "battery";
+        };
+    }
 }

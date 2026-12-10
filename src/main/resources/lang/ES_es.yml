@@ -424,6 +424,10 @@ cell-item:
   install-condenser: "<gray>Instalación: <white>Mayús+clic en la GUI de runas del Condensador"
   install-crop-generator: "<gray>Instalación: <white>Mayús+clic en la GUI de runas del Generador"
   install-battery: "<gray>Instalación: <white>Mayús+clic en la GUI de la Batería"
+  origin-pylon: "<gray>Runa: <white>Pilón"
+  origin-condenser: "<gray>Runa: <white>Condensador de materia"
+  origin-crop-generator: "<gray>Runa: <white>Catalizador de Cultivos"
+  origin-battery: "<gray>Runa: <white>Batería"
   fusion-lore: "<dark_gray>Fusiona dos iguales para subir de tier."
   improvement:
     fire: "<gold>Mejora: <yellow>-%reduction%s entre pulsos <gray>(mínimo 1s; base %base%s)."
