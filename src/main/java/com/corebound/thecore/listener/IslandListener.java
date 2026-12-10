@@ -5,6 +5,7 @@ import com.corebound.thecore.island.IslandData;
 import com.corebound.thecore.island.IslandSettings;
 import com.corebound.thecore.island.IslandService;
 import com.corebound.thecore.message.Messages;
+import io.papermc.paper.event.entity.EntityMoveEvent;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Map;
 import java.util.Set;
@@ -15,6 +16,7 @@ import net.kyori.adventure.text.Component;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -41,8 +43,11 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.entity.Enemy;
+import org.bukkit.entity.Mob;
 import org.bukkit.entity.Projectile;
 import org.bukkit.projectiles.ProjectileSource;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -59,6 +64,7 @@ public final class IslandListener implements Listener {
     private final TheCorePlugin plugin;
     private final IslandService islandService;
     private final Messages messages;
+    private final NamespacedKey mobIslandKey;
     private final Set<UUID> joinFallProtection = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> nextStormStrike = new ConcurrentHashMap<>();
     private final Map<UUID, EnvironmentSnapshot> playerEnvironments = new ConcurrentHashMap<>();
@@ -74,6 +80,7 @@ public final class IslandListener implements Listener {
         this.plugin = plugin;
         this.islandService = islandService;
         this.messages = messages;
+        mobIslandKey = new NamespacedKey(plugin, "mob_island_boundary");
         plugin.getServer().getGlobalRegionScheduler()
                 .runAtFixedRate(plugin, task -> applyStormEffects(), 20L, 20L);
     }
@@ -341,7 +348,7 @@ public final class IslandListener implements Listener {
     public void onCreatureSpawn(CreatureSpawnEvent event) {
         boolean hostile = event.getEntity() instanceof Enemy;
         IslandData island = islandService.islandAt(event.getLocation()).orElse(null);
-        IslandData chunkIsland = hostile && island == null
+        IslandData chunkIsland = island == null
                 ? islandService.islandIntersectingChunk(event.getLocation()).orElse(null)
                 : null;
         IslandData settingsIsland = island != null ? island : chunkIsland;
@@ -349,23 +356,113 @@ public final class IslandListener implements Listener {
                 event.getSpawnReason(), hostile, island != null, island != null || chunkIsland != null,
                 settingsIsland.settings())) {
             event.setCancelled(true);
+            return;
         }
+        if (event.getEntity() instanceof Mob && island != null) {
+            bindMobToIsland(event.getEntity(), island);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onMobMove(EntityMoveEvent event) {
+        confineMob(event.getEntity(), event.getFrom(), event.getTo(), event::setCancelled);
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onMobTeleport(EntityTeleportEvent event) {
+        if (event.getTo() != null) {
+            confineMob(event.getEntity(), event.getFrom(), event.getTo(), event::setCancelled);
+        }
+    }
+
+    private void confineMob(
+            org.bukkit.entity.Entity entity,
+            Location from,
+            Location to,
+            Cancellation cancel) {
+        if (!(entity instanceof Mob)) {
+            return;
+        }
+
+        Long assignedIsland = entity.getPersistentDataContainer().get(mobIslandKey, PersistentDataType.LONG);
+        if (assignedIsland != null && islandService.islandByIndex(assignedIsland).isEmpty()) {
+            entity.getPersistentDataContainer().remove(mobIslandKey);
+            assignedIsland = null;
+        }
+        if (to.getWorld() == null
+                || !to.getWorld().getUID().equals(islandService.islandWorld().getUID())) {
+            if (assignedIsland != null) {
+                cancel.set(true);
+            }
+            return;
+        }
+
+        IslandData originIsland = islandService.islandAt(from).orElse(null);
+        IslandData destinationIsland = islandService.islandAt(to).orElse(null);
+        if (assignedIsland == null) {
+            IslandData island = originIsland != null ? originIsland : destinationIsland;
+            if (island == null) {
+                return;
+            }
+            bindMobToIsland(entity, island);
+            assignedIsland = island.index();
+        }
+
+        Long destinationIndex = destinationIsland == null ? null : destinationIsland.index();
+        if (IslandMobBoundaryPolicy.shouldCancelMove(assignedIsland, destinationIndex)) {
+            cancel.set(true);
+        }
+    }
+
+    private void bindMobToIsland(org.bukkit.entity.Entity entity, IslandData island) {
+        entity.getPersistentDataContainer().set(mobIslandKey, PersistentDataType.LONG, island.index());
     }
 
     @EventHandler
     public void onEntitiesLoad(EntitiesLoadEvent event) {
-        event.getEntities().stream()
-                .filter(entity -> entity instanceof Enemy)
-                .filter(entity -> {
-                    IslandData island = islandService.islandAt(entity.getLocation()).orElse(null);
-                    boolean insideIsland = island != null;
-                    if (island == null) {
-                        island = islandService.islandIntersectingChunk(entity.getLocation()).orElse(null);
-                    }
-                    return island != null && IslandMobSpawnPolicy.shouldRemoveLoadedHostile(
-                            entity.getEntitySpawnReason(), insideIsland, true, island.settings().hostileMobs());
-                })
-                .forEach(org.bukkit.entity.Entity::remove);
+        for (org.bukkit.entity.Entity entity : event.getEntities()) {
+            if (!(entity instanceof Mob)) {
+                continue;
+            }
+
+            Long assignedIndex = entity.getPersistentDataContainer().get(mobIslandKey, PersistentDataType.LONG);
+            IslandData island = assignedIndex == null
+                    ? null
+                    : islandService.islandByIndex(assignedIndex).orElse(null);
+            boolean hasAssignment = assignedIndex != null && island != null;
+            if (island == null) {
+                island = islandService.islandAt(entity.getLocation()).orElse(null);
+            }
+            IslandData currentIsland = islandService.islandAt(entity.getLocation()).orElse(null);
+            boolean insideIsland = island != null && currentIsland != null
+                    && currentIsland.index() == island.index();
+            if (island == null && !hasAssignment) {
+                island = islandService.islandIntersectingChunk(entity.getLocation()).orElse(null);
+            }
+            if (entity instanceof Enemy && island != null
+                    && IslandMobSpawnPolicy.shouldRemoveLoadedHostile(
+                            entity.getEntitySpawnReason(), insideIsland, true, island.settings().hostileMobs())) {
+                entity.remove();
+                continue;
+            }
+            if (island == null) {
+                continue;
+            }
+
+            bindMobToIsland(entity, island);
+            if (!insideIsland) {
+                entity.teleport(clampInsideIsland(entity.getLocation(), island));
+            }
+        }
+    }
+
+    private Location clampInsideIsland(Location location, IslandData island) {
+        double radius = Math.max(0.0, islandService.islandRadius(island) - 0.75);
+        double centerX = island.centerX() + 0.5;
+        double centerZ = island.centerZ() + 0.5;
+        double x = Math.max(centerX - radius, Math.min(centerX + radius, location.getX()));
+        double z = Math.max(centerZ - radius, Math.min(centerZ + radius, location.getZ()));
+        return new Location(location.getWorld(), x, location.getY(), z, location.getYaw(), location.getPitch());
     }
 
     @EventHandler

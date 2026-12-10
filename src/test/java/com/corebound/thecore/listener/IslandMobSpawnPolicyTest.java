@@ -21,6 +21,14 @@ class IslandMobSpawnPolicyTest {
     }
 
     @Test
+    void naturalPassiveMobsDoNotSpawnOutsideTheBorderInAnIslandEdgeChunk() {
+        assertTrue(IslandMobSpawnPolicy.shouldCancel(
+                CreatureSpawnEvent.SpawnReason.NATURAL, false, false, true, IslandSettings.defaults()));
+        assertFalse(IslandMobSpawnPolicy.shouldCancel(
+                CreatureSpawnEvent.SpawnReason.NATURAL, false, false, false, IslandSettings.defaults()));
+    }
+
+    @Test
     void disablingHostilesBlocksEverySpawnReasonWithoutChangingSpawnerOrPassiveSettings() {
         IslandSettings noHostiles = IslandSettings.defaults().toggle("hostileMobs");
 

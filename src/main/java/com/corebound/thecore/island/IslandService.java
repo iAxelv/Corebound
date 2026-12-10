@@ -304,6 +304,10 @@ public final class IslandService {
         pendingNames.remove(normalizedName);
     }
 
+    public Optional<IslandData> islandByIndex(long index) {
+        return repository.byIndex(index);
+    }
+
     public Optional<IslandData> islandAt(Location location) {
         if (location.getWorld() == null || !location.getWorld().getUID().equals(world.getUID())) {
             return Optional.empty();

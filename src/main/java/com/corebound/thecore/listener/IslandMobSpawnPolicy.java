@@ -23,6 +23,10 @@ final class IslandMobSpawnPolicy {
             boolean insideIsland,
             boolean inIslandChunk,
             IslandSettings settings) {
+        if (reason == CreatureSpawnEvent.SpawnReason.NATURAL && !insideIsland && inIslandChunk) {
+            return true;
+        }
+
         if (hostile && (insideIsland || inIslandChunk)) {
             if (!settings.hostileMobs()) {
                 return true;
