@@ -62,6 +62,9 @@ public final class CoreService {
     private long minimumHitIntervalMillis;
     private Sound hitSound;
     private float hitSoundVolume;
+    private boolean shepardSoundEnabled;
+    private int shepardSoundSteps;
+    private final Map<Long, Integer> shepardSteps = new ConcurrentHashMap<>();
     private final Set<UUID> itemDeliveries = ConcurrentHashMap.newKeySet();
     private final Set<UUID> rotatingDisplays = ConcurrentHashMap.newKeySet();
     private final Map<UUID, DisplayAnimation> displayAnimations = new ConcurrentHashMap<>();
@@ -183,6 +186,11 @@ public final class CoreService {
         if (!Double.isFinite(configuredVolume) || configuredVolume < 0 || configuredVolume > Float.MAX_VALUE) {
             throw new IllegalArgumentException("core.yml sound.volume must be a non-negative finite number.");
         }
+        boolean loadedShepardEnabled = loaded.getBoolean("sound.shepard.enabled", true);
+        int loadedShepardSteps = loaded.getInt("sound.shepard.steps", 12);
+        if (loadedShepardSteps < 2 || loadedShepardSteps > 64) {
+            throw new IllegalArgumentException("core.yml sound.shepard.steps must be between 2 and 64.");
+        }
         config = loaded;
         displayMaterial = loadedDisplayMaterial;
         displayScale = loadedDisplayScale;
@@ -196,6 +204,8 @@ public final class CoreService {
         minimumHitIntervalMillis = loadedMinimumHitIntervalMillis;
         hitSound = loadedHitSound;
         hitSoundVolume = (float) configuredVolume;
+        shepardSoundEnabled = loadedShepardEnabled;
+        shepardSoundSteps = loadedShepardSteps;
     }
 
     public void onIslandCreated(IslandCreatedEvent event) {
@@ -439,6 +449,7 @@ public final class CoreService {
             return false;
         }
         anomalies.remove(islandIndex);
+        shepardSteps.remove(islandIndex);
         updateCoreVisuals(fractured, System.currentTimeMillis());
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
         messages.send(player, "core-fractured", Map.of(
@@ -544,6 +555,7 @@ public final class CoreService {
             }
             removeCoreEntities(removed);
             stopQuantumAnomaly(islandIndex);
+            shepardSteps.remove(islandIndex);
             messages.send(player, "core-picked-up");
         } catch (RuntimeException exception) {
             repository.addCore(removed);
@@ -716,9 +728,7 @@ public final class CoreService {
             repository.recordGeneratedEnergy(islandIndex, stored);
         }
         double gainedEnergy = previous == null ? 0.0 : updated.energy() - previous.energy();
-        float pitch = 1.0f + Math.min(updated.hits(), updated.maxComboHits())
-                / (float) updated.maxComboHits();
-        entity.getWorld().playSound(entity.getLocation(), hitSound, hitSoundVolume, pitch);
+        playHitSound(entity, islandIndex, updated);
         entity.getWorld().spawnParticle(
                 Particle.WAX_OFF, entity.getLocation().add(0, 0.65, 0), 8, 0.2, 0.2, 0.2, 0.05);
         if (updated.hits() >= updated.maxComboHits()) {
@@ -740,6 +750,22 @@ public final class CoreService {
         scheduleComboExpiration(entity, updated);
     }
 
+    private void playHitSound(org.bukkit.entity.Entity entity, long islandIndex, CoreRecord updated) {
+        if (!shepardSoundEnabled) {
+            float pitch = 1.0f + Math.min(updated.hits(), updated.maxComboHits())
+                    / (float) updated.maxComboHits();
+            entity.getWorld().playSound(entity.getLocation(), hitSound, hitSoundVolume, pitch);
+            return;
+        }
+        int step = shepardSteps.merge(
+                islandIndex,
+                1,
+                (previous, one) -> previous >= shepardSoundSteps ? 1 : previous + 1) - 1;
+        for (ShepardTone.Voice voice : ShepardTone.voices(step, shepardSoundSteps, hitSoundVolume)) {
+            entity.getWorld().playSound(entity.getLocation(), hitSound, voice.volume(), voice.pitch());
+        }
+    }
+
     private void scheduleComboExpiration(org.bukkit.entity.Entity entity, CoreRecord core) {
         long activeWindow = core.comboWindowMillis(comboWindowMillis);
         long elapsed = Math.max(0L, System.currentTimeMillis() - core.lastHitAt());
@@ -758,6 +784,7 @@ public final class CoreService {
             }
             CoreRecord expired = repository.expireCombo(core.islandIndex(), core.lastHitAt());
             if (expired != null) {
+                shepardSteps.remove(core.islandIndex());
                 updateCoreVisuals(expired, System.currentTimeMillis());
             }
         }, null, delayTicks);

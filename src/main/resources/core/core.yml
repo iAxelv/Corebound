@@ -32,3 +32,7 @@ combo:
 sound:
   key: "minecraft:block.note_block.pling"
   volume: 1.0
+  # Shepard-scale hit sound: the pitch climbs forever as the combo keeps going.
+  shepard:
+    enabled: true
+    steps: 12

@@ -1,0 +1,74 @@
+# Comandos y permisos
+
+Las declaraciones oficiales están en `src/main/resources/plugin.yml`; el despacho y autocompletado están en `src/main/java/com/corebound/thecore/command/CoreCommand.java`. El permiso `thecore.island` se declara para `/is`; la mayoría de sus subcomandos requieren que el emisor sea jugador y muchos comprueban además permisos internos de isla.
+
+## `/core`
+
+| Sintaxis | Requisito | Función |
+|---|---|---|
+| `/core reload` | `thecore.admin` | Valida y recarga configuración/idioma/menús/servicios recargables. No recarga `plugins/Corebound/data/*.yml`; cambiar `world.name` exige reinicio. |
+
+El comando de consola puede ejecutar `/core reload`, sujeto al permiso admin; `/is` requiere jugador. Un uso inválido produce el mensaje de uso. Los errores se registran en log y se comunican al emisor.
+
+## `/is`
+
+`plugin.yml` declara el árbol general:
+
+```text
+/is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename>
+```
+
+| Comando | Argumentos | Permiso interno o condición notable | Resultado |
+|---|---|---|---|
+| `/is create <nombre>` | Un nombre de 3–16 caracteres `[A-Za-z0-9_]` | `thecore.island`; no tener ya una isla | Crea y asigna isla/esquema. |
+| `/is home` | Ninguno | Dueño o miembro registrado | Teletransporta a la isla propia. |
+| `/is visit <nombre-isla\|dueño>` | Nombre de isla o propietario | Isla abierta, miembro/coop, o bypass; prohibido para baneados | Visita una isla existente. |
+| `/is invite <jugador>` | Jugador conectado | `invite` | Envía invitación. |
+| `/is accept <invitador>` | Nombre del invitador | Invitación pendiente | Acepta invitación. |
+| `/is open` / `/is close` | Ninguno | `open-close` | Abre/cierra visitas; cerrar expulsa visitantes no autorizados. |
+| `/is settings` | Ninguno | `settings` | Abre el menú de ajustes. |
+| `/is members` | Ninguno | Isla existente (vista para propietario) | Abre lista de miembros. |
+| `/is upgrades` | Ninguno | `manage-upgrades` | Abre mejoras de radio, miembros y hoppers. |
+| `/is top` | Ninguno | Uso de `/is` | Abre clasificación. |
+| `/is kick <jugador>` | Miembro | `kick-users` | Retira miembro y acceso asociado. |
+| `/is ban <jugador>` | Jugador/nombre conocido | `kick-users` | Banea y expulsa si corresponde. |
+| `/is unban <jugador>` | Jugador baneado | `kick-users` | Quita el ban. |
+| `/is delete` | Ninguno | `delete` | Abre diálogo de confirmación, no borra directamente. |
+| `/is leave` | Ninguno | Miembro no propietario | Abandona la isla. |
+| `/is bypass` | Ninguno | `thecore.bypass` además del permiso base del comando | Activa/desactiva bypass personal de acceso a islas cerradas. |
+| `/is chat` | Ninguno | Miembro/propietario en isla | Alterna chat de isla. |
+| `/is perms [jugador]` | Opcional: miembro | `manage-perms` | Gestiona rangos mínimos o permisos individuales. |
+| `/is transfer <jugador>` | Miembro | Propietario de la isla | Abre confirmación de transferencia. |
+| `/is promote <jugador>` / `/is demote <jugador>` | Miembro | `promote` | Cambia rango según jerarquía. |
+| `/is setspawn` | Ninguno | `set-spawn` | Guarda la posición actual como spawn de isla. |
+| `/is rename <nombre>` | Nuevo nombre | `rename` | Cambia nombre si es válido y único. |
+
+Los nombres de permisos internos se representan en `IslandPermission` como `INVITE`, `DELETE`, `RENAME`, `KICK_USERS`, `OPEN_CLOSE`, `PROMOTE`, `SET_SPAWN`, `MANAGE_PERMS`, `SETTINGS` y `MANAGE_UPGRADES`; las claves visibles/configurables usan formato como `manage-perms`. El propietario conserva controles propios adicionales. La definición de acceso se puede personalizar por rango y override.
+
+## Permisos Bukkit
+
+| Permiso | Predeterminado | Alcance |
+|---|---|---|
+| `thecore.island` | `true` | Acceso al comando `/is`. |
+| `thecore.admin` | `op` | Acceso administrativo y `/core reload`. |
+| `thecore.build` | `false` | Bypass de parte de la protección de construcción/interacción. |
+| `thecore.bypass` | `op` | Acceso de visita a islas cerradas cuando el modo bypass está activo. |
+| `thecore.*` | `false` | Agrupa los permisos hijos declarados en `plugin.yml`. |
+
+Estos permisos no reemplazan `IslandPermission`: el permiso Bukkit habilita la entrada al comando/función global, mientras que los permisos internos determinan qué puede hacer un jugador en una isla concreta.
+
+## Autocompletado y ejemplos
+
+`CoreCommand` sugiere subcomandos de `/is`; jugadores en línea para `invite`, `kick`, `ban` y `unban`; invitadores pendientes para `accept`; y miembros para `transfer`, `promote`, `demote` y `perms`. Para `/core` sugiere `reload` a quien tenga permiso.
+
+```text
+/is create MiIsla
+/is invite Steve
+/is accept Alex
+/is perms Steve
+/is transfer Steve
+/is setspawn
+/core reload
+```
+
+El Core y las estructuras se administran principalmente mediante interacción con sus entidades/menús, no mediante subcomandos `/is`. Véanse [Menús](menus.md) y [Estructuras](structures.md).

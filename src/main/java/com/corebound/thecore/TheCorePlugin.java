@@ -291,9 +291,6 @@ public final class TheCorePlugin extends JavaPlugin {
         }
     }
 
-    private void validateIslandSpacing() throws IOException {
-        validateIslandSpacing(getConfig());
-    }
 
     public void reloadConfigurations() throws IOException {
         YamlConfiguration candidate = new YamlConfiguration();
@@ -324,6 +321,10 @@ public final class TheCorePlugin extends JavaPlugin {
         batteryService.reloadConfiguration();
         essenceService.reload();
         pickaxeService.reload();
+    }
+
+    private void validateIslandSpacing() throws IOException {
+        validateIslandSpacing(getConfig());
     }
 
     private void validateIslandSpacing(org.bukkit.configuration.ConfigurationSection config) throws IOException {

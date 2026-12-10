@@ -1118,7 +1118,8 @@ public final class CondenserService implements Listener {
     }
 
     private void configureDisplay(ItemDisplay display) {
-        display.setItemStack(new ItemStack(itemMaterial));
+        ItemStack displayItem = new ItemStack(itemMaterial);
+        display.setItemStack(displayItem);
         display.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
         Transformation current = display.getTransformation();
         display.setTransformation(new Transformation(
