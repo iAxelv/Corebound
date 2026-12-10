@@ -91,7 +91,10 @@ public final class EconomyService implements Listener {
         shopSections = List.copyOf(loadedSections);
         Map<String, BigDecimal> prices = new java.util.LinkedHashMap<>();
         for (ShopItem item : items.values()) {
-            prices.put(item.id(), price(item));
+            BigDecimal marketPrice = price(item);
+            DynamicPriceMath.tradePrices(item.basePrice(), marketPrice,
+                    minimumMultiplier(), maximumMultiplier(), tradeSpread());
+            prices.put(item.id(), marketPrice);
         }
         repository.savePrices(prices);
         scheduleDecay();
@@ -114,20 +117,55 @@ public final class EconomyService implements Listener {
         double average = accounts == 0
                 ? target
                 : repository.totalBalance().doubleValue() / accounts;
-        return DynamicPriceMath.price(item.basePrice(), repository.purchases(item.id()), item.sales(), average, target,
+        return DynamicPriceMath.price(item.basePrice(), repository.purchases(item.id()),
+                item.sales() + repository.sales(item.id()), average, target,
                 economyConfig.getDouble("dynamic.purchase-step", 0.002),
                 economyConfig.getDouble("dynamic.minimum-multiplier", 0.5),
                 economyConfig.getDouble("dynamic.maximum-multiplier", 3.0),
                 economyConfig.getDouble("dynamic.balance-health-weight", 0.1));
     }
 
-    public synchronized BigDecimal totalPrice(ShopItem item, int amount) {
-        return price(item).multiply(BigDecimal.valueOf(amount)).setScale(2, RoundingMode.HALF_UP);
+    public synchronized DynamicPriceMath.TradePrices tradePrices(ShopItem item) {
+        return DynamicPriceMath.tradePrices(item.basePrice(), price(item), minimumMultiplier(), maximumMultiplier(), tradeSpread());
     }
 
-    public boolean purchase(UUID player, ShopItem item, int amount) throws IOException {
+    public synchronized double minimumMultiplier() {
+        return economyConfig.getDouble("dynamic.minimum-multiplier", 0.5);
+    }
+
+    public synchronized double maximumMultiplier() {
+        return economyConfig.getDouble("dynamic.maximum-multiplier", 3.0);
+    }
+
+    public synchronized double tradeSpread() {
+        return economyConfig.getDouble("dynamic.trade-spread", 0.75);
+    }
+
+    public synchronized BigDecimal totalPrice(ShopItem item, int amount) {
+        return totalBuyPrice(item, amount);
+    }
+
+    public synchronized BigDecimal totalBuyPrice(ShopItem item, int amount) {
+        return tradePrices(item).buy().multiply(BigDecimal.valueOf(amount)).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public synchronized BigDecimal totalSellPrice(ShopItem item, int amount) {
+        return tradePrices(item).sell().multiply(BigDecimal.valueOf(amount)).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public synchronized boolean purchase(UUID player, ShopItem item, int amount) throws IOException {
         if (amount < 1 || amount > 64 * 9) throw new IllegalArgumentException("Invalid purchase quantity.");
-        return repository.purchase(player, totalPrice(item, amount), startingBalance, item.id(), price(item), amount);
+        DynamicPriceMath.TradePrices prices = tradePrices(item);
+        BigDecimal total = prices.buy().multiply(BigDecimal.valueOf(amount)).setScale(2, RoundingMode.HALF_UP);
+        return repository.purchase(player, total, startingBalance, item.id(), prices.market(), amount);
+    }
+
+    public synchronized boolean sell(UUID player, ShopItem item, int amount) throws IOException {
+        if (amount < 1) throw new IllegalArgumentException("Invalid sale quantity.");
+        DynamicPriceMath.TradePrices prices = tradePrices(item);
+        BigDecimal total = prices.sell().multiply(BigDecimal.valueOf(amount)).setScale(2, RoundingMode.HALF_UP);
+        if (total.signum() <= 0) return false;
+        return repository.sell(player, total, startingBalance, item.id(), prices.market(), amount);
     }
 
     public void flush() throws IOException { repository.flush(); }

@@ -20,6 +20,7 @@ public final class EconomyRepository {
     private final File file;
     private final Map<UUID, BigDecimal> balances = new HashMap<>();
     private final Map<String, Long> purchases = new HashMap<>();
+    private final Map<String, Long> sales = new HashMap<>();
     private final Map<String, BigDecimal> savedPrices = new HashMap<>();
 
     public EconomyRepository(File file) {
@@ -101,13 +102,14 @@ public final class EconomyRepository {
         if (current.compareTo(normalizedCost) < 0) return false;
         if (quantity < 1) throw new IllegalArgumentException("Purchase quantity must be positive.");
         long previousPurchases = purchases.getOrDefault(itemId, 0L);
+        long updatedPurchases = Math.addExact(previousPurchases, quantity);
         BigDecimal previousPrice = savedPrices.get(itemId);
         balances.put(playerId, current.subtract(normalizedCost));
-        purchases.put(itemId, previousPurchases + quantity);
+        purchases.put(itemId, updatedPurchases);
         savedPrices.put(itemId, money(currentPrice));
         try {
             save();
-        } catch (IOException exception) {
+        } catch (IOException | RuntimeException exception) {
             balances.put(playerId, current);
             if (previousPurchases == 0) purchases.remove(itemId);
             else purchases.put(itemId, previousPurchases);
@@ -118,7 +120,32 @@ public final class EconomyRepository {
         return true;
     }
 
+    public synchronized boolean sell(UUID playerId, BigDecimal proceeds, BigDecimal startingBalance,
+            String itemId, BigDecimal currentPrice, int quantity) throws IOException {
+        BigDecimal current = balance(playerId, startingBalance);
+        BigDecimal normalizedProceeds = positiveMoney(proceeds);
+        if (quantity < 1) throw new IllegalArgumentException("Sale quantity must be positive.");
+        long previousSales = sales.getOrDefault(itemId, 0L);
+        long updatedSales = Math.addExact(previousSales, quantity);
+        BigDecimal previousPrice = savedPrices.get(itemId);
+        balances.put(playerId, current.add(normalizedProceeds));
+        sales.put(itemId, updatedSales);
+        savedPrices.put(itemId, money(currentPrice));
+        try {
+            save();
+        } catch (IOException | RuntimeException exception) {
+            balances.put(playerId, current);
+            if (previousSales == 0) sales.remove(itemId);
+            else sales.put(itemId, previousSales);
+            if (previousPrice == null) savedPrices.remove(itemId);
+            else savedPrices.put(itemId, previousPrice);
+            throw exception;
+        }
+        return true;
+    }
+
     public synchronized long purchases(String itemId) { return purchases.getOrDefault(itemId, 0L); }
+    public synchronized long sales(String itemId) { return sales.getOrDefault(itemId, 0L); }
 
     /** Persists all dynamic prices in a single write. */
     public synchronized void savePrices(Map<String, BigDecimal> prices) throws IOException {
@@ -188,6 +215,11 @@ public final class EconomyRepository {
             yaml.set(path + ".purchases", purchases.get(id));
             yaml.set(path + ".last-price", savedPrices.getOrDefault(id, BigDecimal.ZERO).toPlainString());
         }
+        for (String id : sales.keySet()) {
+            String path = "shop-items." + encode(id);
+            yaml.set(path + ".id", id);
+            yaml.set(path + ".sales", sales.get(id));
+        }
         for (String id : savedPrices.keySet()) {
             String path = "shop-items." + encode(id);
             yaml.set(path + ".id", id);
@@ -228,6 +260,7 @@ public final class EconomyRepository {
                 String id = item.getString("id");
                 if (id == null) continue;
                 purchases.put(id, Math.max(0, item.getLong("purchases", 0)));
+                sales.put(id, Math.max(0, item.getLong("sales", 0)));
                 try { savedPrices.put(id, money(new BigDecimal(item.getString("last-price", "0")))); }
                 catch (IllegalArgumentException ignored) { }
             }

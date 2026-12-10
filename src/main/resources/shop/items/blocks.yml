@@ -217,3 +217,255 @@ items:
     price: "3.50"
     stack-size: 64
     sales: 0
+  mossy_cobblestone:
+    material: MOSSY_COBBLESTONE
+    slot: 36
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  mossy_stone_bricks:
+    material: MOSSY_STONE_BRICKS
+    slot: 37
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  cracked_stone_bricks:
+    material: CRACKED_STONE_BRICKS
+    slot: 38
+    price: "4.50"
+    stack-size: 64
+    sales: 0
+  chiseled_stone_bricks:
+    material: CHISELED_STONE_BRICKS
+    slot: 39
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  polished_andesite:
+    material: POLISHED_ANDESITE
+    slot: 40
+    price: "3.50"
+    stack-size: 64
+    sales: 0
+  polished_diorite:
+    material: POLISHED_DIORITE
+    slot: 41
+    price: "3.50"
+    stack-size: 64
+    sales: 0
+  polished_granite:
+    material: POLISHED_GRANITE
+    slot: 42
+    price: "3.50"
+    stack-size: 64
+    sales: 0
+  polished_deepslate:
+    material: POLISHED_DEEPSLATE
+    slot: 43
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  deepslate_tiles:
+    material: DEEPSLATE_TILES
+    slot: 44
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  cracked_deepslate_bricks:
+    material: CRACKED_DEEPSLATE_BRICKS
+    slot: 45
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  chiseled_deepslate:
+    material: CHISELED_DEEPSLATE
+    slot: 46
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  dripstone_block:
+    material: DRIPSTONE_BLOCK
+    slot: 47
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  mud:
+    material: MUD
+    slot: 48
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  packed_mud:
+    material: PACKED_MUD
+    slot: 49
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  mud_bricks:
+    material: MUD_BRICKS
+    slot: 50
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  sandstone:
+    material: SANDSTONE
+    slot: 51
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  smooth_sandstone:
+    material: SMOOTH_SANDSTONE
+    slot: 52
+    price: "3.50"
+    stack-size: 64
+    sales: 0
+  cut_sandstone:
+    material: CUT_SANDSTONE
+    slot: 53
+    price: "3.50"
+    stack-size: 64
+    sales: 0
+  red_sandstone:
+    material: RED_SANDSTONE
+    slot: 54
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  smooth_red_sandstone:
+    material: SMOOTH_RED_SANDSTONE
+    slot: 55
+    price: "4.50"
+    stack-size: 64
+    sales: 0
+  cut_red_sandstone:
+    material: CUT_RED_SANDSTONE
+    slot: 56
+    price: "4.50"
+    stack-size: 64
+    sales: 0
+  terracotta:
+    material: TERRACOTTA
+    slot: 57
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  prismarine:
+    material: PRISMARINE
+    slot: 58
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  prismarine_bricks:
+    material: PRISMARINE_BRICKS
+    slot: 59
+    price: "10.00"
+    stack-size: 64
+    sales: 0
+  dark_prismarine:
+    material: DARK_PRISMARINE
+    slot: 60
+    price: "10.00"
+    stack-size: 64
+    sales: 0
+  sea_lantern:
+    material: SEA_LANTERN
+    slot: 61
+    price: "12.00"
+    stack-size: 64
+    sales: 0
+  basalt:
+    material: BASALT
+    slot: 62
+    price: "3.50"
+    stack-size: 64
+    sales: 0
+  smooth_basalt:
+    material: SMOOTH_BASALT
+    slot: 63
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  polished_blackstone:
+    material: POLISHED_BLACKSTONE
+    slot: 64
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  polished_blackstone_bricks:
+    material: POLISHED_BLACKSTONE_BRICKS
+    slot: 65
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  blackstone:
+    material: BLACKSTONE
+    slot: 66
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  soul_sand:
+    material: SOUL_SAND
+    slot: 67
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  soul_soil:
+    material: SOUL_SOIL
+    slot: 68
+    price: "3.50"
+    stack-size: 64
+    sales: 0
+  magma_block:
+    material: MAGMA_BLOCK
+    slot: 69
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  end_stone:
+    material: END_STONE
+    slot: 70
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  end_stone_bricks:
+    material: END_STONE_BRICKS
+    slot: 71
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  purpur_block:
+    material: PURPUR_BLOCK
+    slot: 72
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  purpur_pillar:
+    material: PURPUR_PILLAR
+    slot: 73
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  bone_block:
+    material: BONE_BLOCK
+    slot: 74
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  coal_block:
+    material: COAL_BLOCK
+    slot: 75
+    price: "30.00"
+    stack-size: 64
+    sales: 0
+  iron_block:
+    material: IRON_BLOCK
+    slot: 76
+    price: "90.00"
+    stack-size: 64
+    sales: 0
+  copper_block:
+    material: COPPER_BLOCK
+    slot: 77
+    price: "45.00"
+    stack-size: 64
+    sales: 0

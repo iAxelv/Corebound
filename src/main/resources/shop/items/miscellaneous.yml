@@ -30,12 +30,6 @@ items:
     price: "2.00"
     stack-size: 16
     sales: 0
-  ender_pearl:
-    material: ENDER_PEARL
-    slot: 5
-    price: "30.00"
-    stack-size: 16
-    sales: 0
   eye_of_ender:
     material: ENDER_EYE
     slot: 6
@@ -108,12 +102,6 @@ items:
     price: "15.00"
     stack-size: 64
     sales: 0
-  arrow:
-    material: ARROW
-    slot: 18
-    price: "1.00"
-    stack-size: 64
-    sales: 0
   spectral_arrow:
     material: SPECTRAL_ARROW
     slot: 19
@@ -138,28 +126,10 @@ items:
     price: "8.00"
     stack-size: 64
     sales: 0
-  slime_ball:
-    material: SLIME_BALL
-    slot: 23
-    price: "12.00"
-    stack-size: 64
-    sales: 0
-  string:
-    material: STRING
-    slot: 24
-    price: "5.00"
-    stack-size: 64
-    sales: 0
   feather:
     material: FEATHER
     slot: 25
     price: "3.00"
-    stack-size: 64
-    sales: 0
-  gunpowder:
-    material: GUNPOWDER
-    slot: 26
-    price: "10.00"
     stack-size: 64
     sales: 0
   paper:

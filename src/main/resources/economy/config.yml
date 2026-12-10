@@ -8,6 +8,9 @@ dynamic:
   purchase-step: 0.002
   minimum-multiplier: 0.50
   maximum-multiplier: 3.00
+  # Symmetric trading spread. Keep it above (max-min)/(max+min) so the
+  # highest possible sell quote remains below the lowest possible buy quote.
+  trade-spread: 0.75
   # Average balance the economy considers "healthy". Prices rise slowly when
   # the server average is below this value and fall when it is above.
   target-average-balance: 1000.00
