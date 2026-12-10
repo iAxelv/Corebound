@@ -66,6 +66,7 @@ public final class CorePlaceListener implements Listener {
 
     @EventHandler
     public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        coreService.onPlayerQuit(event.getPlayer());
         batteryService.onPlayerQuit(event.getPlayer());
     }
 

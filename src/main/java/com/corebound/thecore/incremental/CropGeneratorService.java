@@ -62,6 +62,7 @@ import org.joml.Vector3f;
 public final class CropGeneratorService implements Listener {
     private static final long RANGE_GUIDE_PERIOD_TICKS = 12L;
     private static final long VISUAL_UPDATE_PERIOD_TICKS = 10L;
+    private static final long GROWTH_SOUND_COOLDOWN_NANOS = 500_000_000L;
     private static final int MAX_LEVEL = 10;
     private static final Set<Material> CROPS = Set.of(
             Material.WHEAT,
@@ -142,7 +143,7 @@ public final class CropGeneratorService implements Listener {
     private final NamespacedKey entityKey;
     private final NamespacedKey entityIdKey;
     private final Map<UUID, ScheduledTask> visualTasks = new ConcurrentHashMap<>();
-    private final Map<UUID, Long> lastGrowthFeedback = new ConcurrentHashMap<>();
+    private final Map<UUID, Long> lastGrowthSound = new ConcurrentHashMap<>();
     private final Map<UUID, Long> shotCountdownTicks = new ConcurrentHashMap<>();
     private final Map<UUID, ScheduledTask> growthCycleTasks = new ConcurrentHashMap<>();
     private final Map<Long, CropCandidates> cropCandidates = new ConcurrentHashMap<>();
@@ -1320,17 +1321,26 @@ public final class CropGeneratorService implements Listener {
     }
 
     private void showGrowthFeedback(CropGeneratorRecord generator, Location cropLocation) {
-        long now = System.nanoTime();
-        Long previous = lastGrowthFeedback.putIfAbsent(generator.generatorId(), now);
-        if (previous != null) {
-            if (now - previous < 500_000_000L
-                    || !lastGrowthFeedback.replace(generator.generatorId(), previous, now)) {
-                return;
-            }
+        World world = cropLocation.getWorld();
+        if (world == null) {
+            return;
         }
-        cropLocation.getWorld().spawnParticle(
-                Particle.HAPPY_VILLAGER, cropLocation.clone().add(0.5, 0.75, 0.5), 3, 0.2, 0.2, 0.2, 0.01);
-        cropLocation.getWorld().playSound(cropLocation, growthSound, growthSoundVolume, growthSoundPitch);
+        Location particleLocation = cropLocation.clone().add(0.5, 0.75, 0.5);
+        plugin.getServer().getRegionScheduler().run(plugin, cropLocation, task -> {
+            world.spawnParticle(
+                    Particle.HAPPY_VILLAGER, particleLocation, 3, 0.2, 0.2, 0.2, 0.01);
+            if (shouldPlayGrowthSound(generator.generatorId())) {
+                world.playSound(cropLocation, growthSound, growthSoundVolume, growthSoundPitch);
+            }
+        });
+    }
+
+    private boolean shouldPlayGrowthSound(UUID generatorId) {
+        long now = System.nanoTime();
+        Long previous = lastGrowthSound.putIfAbsent(generatorId, now);
+        return previous == null
+                || now - previous >= GROWTH_SOUND_COOLDOWN_NANOS
+                        && lastGrowthSound.replace(generatorId, previous, now);
     }
 
     public boolean openMenu(Player player, Entity entity) {

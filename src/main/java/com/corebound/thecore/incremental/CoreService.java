@@ -24,8 +24,12 @@ import java.util.logging.Level;
 import java.time.Duration;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.boss.BarColor;
+import org.bukkit.boss.BarStyle;
+import org.bukkit.boss.BossBar;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
@@ -70,9 +74,10 @@ public final class CoreService {
     private final Set<UUID> itemDeliveries = ConcurrentHashMap.newKeySet();
     private final Set<UUID> rotatingDisplays = ConcurrentHashMap.newKeySet();
     private final Map<UUID, DisplayAnimation> displayAnimations = new ConcurrentHashMap<>();
-    private final Map<Long, io.papermc.paper.threadedregions.scheduler.ScheduledTask> anomalyTasks =
+    private final Map<Long, io.papermc.paper.threadedregions.scheduler.ScheduledTask> hydroPulseTasks =
             new ConcurrentHashMap<>();
-    private final Map<Long, AnomalyState> anomalies = new ConcurrentHashMap<>();
+    private final Map<Long, HydroPulseState> hydroPulses = new ConcurrentHashMap<>();
+    private final Map<Long, Map<UUID, BossBar>> hydroPulseBossBars = new ConcurrentHashMap<>();
     private final CoreMenu coreMenu;
     private final CoreUpgradesMenu coreUpgradesMenu;
     private final AstralTreeMenu astralTreeMenu;
@@ -94,12 +99,9 @@ public final class CoreService {
         }
     }
 
-    private static final class AnomalyState {
-        private volatile long unstableUntil;
-        private volatile int hits;
-        private volatile int targetHits;
-        private volatile long hyperdriveUntil;
-        private volatile long nextAnomalyAllowedAt;
+    private static final class HydroPulseState {
+        private volatile long hydroPulseUntil;
+        private volatile long nextHydroPulseAllowedAt;
     }
 
     public CoreService(
@@ -455,7 +457,8 @@ public final class CoreService {
                     Map.of("level", Integer.toString(CoreRecord.MAX_LEVEL)));
             return false;
         }
-        anomalies.remove(islandIndex);
+        hydroPulses.remove(islandIndex);
+        clearHydroPulseBossBars(islandIndex);
         shepardSteps.remove(islandIndex);
         updateCoreVisuals(fractured, System.currentTimeMillis());
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 1.0f);
@@ -467,8 +470,8 @@ public final class CoreService {
     }
 
     public double energyMultiplier(long islandIndex, long now) {
-        AnomalyState state = anomalies.get(islandIndex);
-        return state != null && state.hyperdriveUntil > now ? 3.0 : 1.0;
+        HydroPulseState state = hydroPulses.get(islandIndex);
+        return state != null && state.hydroPulseUntil > now ? 3.0 : 1.0;
     }
 
     public boolean upgradeCore(Player player, long islandIndex) {
@@ -561,7 +564,7 @@ public final class CoreService {
                 dropped.setPersistent(true);
             }
             removeCoreEntities(removed);
-            stopQuantumAnomaly(islandIndex);
+            stopHydroPulseCycle(islandIndex);
             shepardSteps.remove(islandIndex);
             messages.send(player, "core-picked-up");
         } catch (RuntimeException exception) {
@@ -694,7 +697,7 @@ public final class CoreService {
             heldItem.setAmount(heldItem.getAmount() - 1);
         }
         startRotation(itemDisplay);
-        startQuantumAnomaly(itemDisplay, island.index());
+        startHydroPulseCycle(itemDisplay, island.index());
         updateHologram(textDisplay, repository.core(island.index()), System.currentTimeMillis());
         messages.send(player, "core-placed", Map.of("island", island.name()));
         return true;
@@ -745,8 +748,8 @@ public final class CoreService {
             entity.getWorld().spawnParticle(
                     Particle.ELECTRIC_SPARK, entity.getLocation().add(0, 0.65, 0), 24, 0.35, 0.35, 0.35, 0.1);
         }
-        String anomalyFeedback = recordAnomalyHit(islandIndex, now);
-        sendHitActionBar(player, updated, gainedEnergy, now, hitResult.critical(), anomalyFeedback);
+        String hydroPulseFeedback = hydroPulseFeedback(islandIndex, now);
+        sendHitActionBar(player, updated, gainedEnergy, now, hitResult.critical(), hydroPulseFeedback);
         if (hitResult.critical()) {
             player.showTitle(Title.title(
                     messages.component("core-feedback.critical-title"),
@@ -796,8 +799,8 @@ public final class CoreService {
         }, null, delayTicks);
     }
 
-    private void startQuantumAnomaly(ItemDisplay display, long islandIndex) {
-        if (anomalyTasks.containsKey(islandIndex)) {
+    private void startHydroPulseCycle(ItemDisplay display, long islandIndex) {
+        if (hydroPulseTasks.containsKey(islandIndex)) {
             return;
         }
         io.papermc.paper.threadedregions.scheduler.ScheduledTask[] taskReference =
@@ -806,127 +809,137 @@ public final class CoreService {
                 display.getScheduler().runAtFixedRate(plugin, task -> {
                     if (!display.isValid() || repository.core(islandIndex) == null) {
                         task.cancel();
-                        anomalyTasks.remove(islandIndex, taskReference[0]);
+                        hydroPulseTasks.remove(islandIndex, taskReference[0]);
                         if (repository.core(islandIndex) == null) {
-                            anomalies.remove(islandIndex);
+                            stopHydroPulseCycle(islandIndex);
                         }
                         return;
                     }
-                    tickQuantumAnomaly(display, islandIndex);
+                    tickHydroPulse(islandIndex);
                 }, () -> {
-                    anomalyTasks.remove(islandIndex, taskReference[0]);
+                    hydroPulseTasks.remove(islandIndex, taskReference[0]);
+                    clearHydroPulseBossBars(islandIndex);
                 }, 1L, 20L);
         if (scheduled != null) {
             taskReference[0] = scheduled;
-            anomalyTasks.put(islandIndex, scheduled);
+            hydroPulseTasks.put(islandIndex, scheduled);
         }
     }
 
-    private void stopQuantumAnomaly(long islandIndex) {
-        io.papermc.paper.threadedregions.scheduler.ScheduledTask task = anomalyTasks.remove(islandIndex);
+    private void stopHydroPulseCycle(long islandIndex) {
+        io.papermc.paper.threadedregions.scheduler.ScheduledTask task = hydroPulseTasks.remove(islandIndex);
         if (task != null) {
             task.cancel();
         }
-        anomalies.remove(islandIndex);
+        hydroPulses.remove(islandIndex);
+        clearHydroPulseBossBars(islandIndex);
     }
 
-    private void tickQuantumAnomaly(ItemDisplay display, long islandIndex) {
+    private void tickHydroPulse(long islandIndex) {
         long now = System.currentTimeMillis();
-        AnomalyState state = anomalies.computeIfAbsent(islandIndex, ignored -> new AnomalyState());
-        CoreRecord core = repository.core(islandIndex);
-        if (core == null) {
-            anomalies.remove(islandIndex, state);
+        HydroPulseState state = hydroPulses.computeIfAbsent(islandIndex, ignored -> new HydroPulseState());
+        if (repository.core(islandIndex) == null) {
+            stopHydroPulseCycle(islandIndex);
             return;
         }
-        if (state.unstableUntil > now) {
-            org.bukkit.World world = display.getWorld();
-            for (int point = 0; point < 12; point++) {
-                double angle = 2.0 * Math.PI * point / 12;
-                Location particle = new Location(
-                        world,
-                        core.x() + Math.cos(angle) * 1.1,
-                        core.y() + 0.6 + Math.sin(angle * 2) * 0.25,
-                        core.z() + Math.sin(angle) * 1.1);
-                world.spawnParticle(Particle.SOUL_FIRE_FLAME, particle, 2, 0.05, 0.05, 0.05, 0.01);
-            }
+        if (state.hydroPulseUntil > now) {
+            updateHydroPulseBossBars(islandIndex, state.hydroPulseUntil, now);
             return;
         }
-        if (state.unstableUntil != 0) {
-            state.unstableUntil = 0;
-            state.hits = 0;
-            state.targetHits = 0;
-            state.nextAnomalyAllowedAt = now + 10 * 60 * 1000L;
+        if (state.hydroPulseUntil != 0) {
+            state.hydroPulseUntil = 0;
+            state.nextHydroPulseAllowedAt = now + HydroPulseMath.COOLDOWN_MILLIS;
+            clearHydroPulseBossBars(islandIndex);
         }
-        if (state.hyperdriveUntil != 0 && state.hyperdriveUntil <= now) {
-            state.hyperdriveUntil = 0;
-            state.nextAnomalyAllowedAt = now + 10 * 60 * 1000L;
-        }
-        if (now >= state.nextAnomalyAllowedAt
-                && state.hyperdriveUntil <= now
-                && ThreadLocalRandom.current().nextDouble() < 0.002) {
-            state.unstableUntil = now + 20_000L;
-            state.hits = 0;
-            state.targetHits = Math.max(
-                    15,
-                    countNearbyBuilders(display, core, islandService.islandAt(
-                            new Location(display.getWorld(), core.x(), core.y(), core.z())).orElse(null)) * 12);
-            notifyQuantumAnomaly(islandIndex, state.targetHits);
+        if (now >= state.nextHydroPulseAllowedAt
+                && ThreadLocalRandom.current().nextDouble() < HydroPulseMath.START_CHANCE_PER_SECOND) {
+            state.hydroPulseUntil = now + HydroPulseMath.DURATION_MILLIS;
+            updateHydroPulseBossBars(islandIndex, state.hydroPulseUntil, now);
         }
     }
 
-    private int countNearbyBuilders(ItemDisplay display, CoreRecord core, IslandData island) {
-        if (island == null) {
-            return 0;
+    private void updateHydroPulseBossBars(long islandIndex, long endsAt, long now) {
+        int secondsRemaining = HydroPulseMath.secondsRemaining(endsAt, now);
+        if (secondsRemaining <= 0) {
+            clearHydroPulseBossBars(islandIndex);
+            return;
         }
-        Location center = new Location(display.getWorld(), core.x(), core.y(), core.z());
-        return (int) display.getWorld().getNearbyEntities(center, 16, 16, 16).stream()
-                .filter(Player.class::isInstance)
-                .map(Player.class::cast)
-                .filter(player -> island.canBuild(player.getUniqueId()))
-                .filter(player -> player.getLocation().distanceSquared(center) <= 256.0)
-                .count();
-    }
-
-    private void notifyQuantumAnomaly(long islandIndex, int targetHits) {
-        String message = messages.formatText("core-feedback.anomaly-start", Map.of(
-                "target", Integer.toString(targetHits)));
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             player.getScheduler().run(plugin, task -> {
+                HydroPulseState state = hydroPulses.get(islandIndex);
+                boolean stillActive = state != null && state.hydroPulseUntil == endsAt
+                        && System.currentTimeMillis() < endsAt;
                 IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
-                if (island != null && island.index() == islandIndex) {
-                    player.sendActionBar(messages.parseComponent(message));
+                if (!player.isOnline() || !stillActive || island == null || island.index() != islandIndex) {
+                    removeHydroPulseBossBar(islandIndex, player.getUniqueId(), player);
+                    return;
                 }
-            }, null);
+                Map<UUID, BossBar> bars = hydroPulseBossBars.computeIfAbsent(
+                        islandIndex, ignored -> new ConcurrentHashMap<>());
+                BossBar bar = bars.computeIfAbsent(player.getUniqueId(), ignored ->
+                        Bukkit.createBossBar("", BarColor.BLUE, BarStyle.SOLID));
+                int remaining = HydroPulseMath.secondsRemaining(endsAt, System.currentTimeMillis());
+                bar.setTitle(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                        .serialize(messages.parseComponent(messages.formatText(
+                                "core-feedback.hydropulse-bossbar",
+                                Map.of("seconds", Integer.toString(remaining))))));
+                bar.setProgress(Math.max(0.0, Math.min(1.0,
+                        remaining / (HydroPulseMath.DURATION_MILLIS / 1_000.0))));
+                if (!bar.getPlayers().contains(player)) {
+                    bar.addPlayer(player);
+                }
+                bar.setVisible(true);
+            }, () -> removeHydroPulseBossBar(islandIndex, player.getUniqueId(), null));
         }
     }
 
-    private String recordAnomalyHit(long islandIndex, long now) {
-        AnomalyState state = anomalies.get(islandIndex);
-        if (state == null) {
-            return "";
+    private void removeHydroPulseBossBar(long islandIndex, UUID playerId, Player player) {
+        Map<UUID, BossBar> bars = hydroPulseBossBars.get(islandIndex);
+        BossBar bar = bars == null ? null : bars.remove(playerId);
+        if (bars != null && bars.isEmpty()) {
+            hydroPulseBossBars.remove(islandIndex, bars);
         }
-        if (state.unstableUntil > now) {
-            state.hits++;
-            if (state.hits >= state.targetHits) {
-                state.unstableUntil = 0;
-                state.hits = 0;
-                state.hyperdriveUntil = now + 30_000L;
-                CoreRecord core = repository.core(islandIndex);
-                org.bukkit.World world = core == null ? null : plugin.getServer().getWorld(core.worldId());
-                if (core != null && world != null) {
-                    Location location = new Location(world, core.x(), core.y(), core.z());
-                    world.playSound(location, Sound.ENTITY_WITHER_SPAWN, 1.0f, 2.0f);
-                }
-                return messages.legacy("core-feedback.hyperdrive-active");
-            }
-            return messages.formatText("core-feedback.anomaly-progress", Map.of(
-                    "hits", Integer.toString(state.hits),
-                    "target", Integer.toString(state.targetHits)));
+        if (bar == null) {
+            return;
         }
-        if (state.hyperdriveUntil > now) {
-            return messages.legacy("core-feedback.hyperdrive");
+        if (player != null) {
+            bar.removePlayer(player);
+        } else {
+            bar.removeAll();
         }
-        return "";
+    }
+
+    private void clearHydroPulseBossBars(long islandIndex) {
+        Map<UUID, BossBar> bars = hydroPulseBossBars.remove(islandIndex);
+        if (bars != null) {
+            bars.values().forEach(BossBar::removeAll);
+        }
+    }
+
+    public void onPlayerQuit(Player player) {
+        UUID playerId = player.getUniqueId();
+        for (Long islandIndex : hydroPulseBossBars.keySet()) {
+            removeHydroPulseBossBar(islandIndex, playerId, player);
+        }
+    }
+
+    public void shutdown() {
+        for (io.papermc.paper.threadedregions.scheduler.ScheduledTask task : hydroPulseTasks.values()) {
+            task.cancel();
+        }
+        hydroPulseTasks.clear();
+        hydroPulses.clear();
+        for (Map<UUID, BossBar> bars : hydroPulseBossBars.values()) {
+            bars.values().forEach(BossBar::removeAll);
+        }
+        hydroPulseBossBars.clear();
+    }
+
+    private String hydroPulseFeedback(long islandIndex, long now) {
+        HydroPulseState state = hydroPulses.get(islandIndex);
+        return state != null && state.hydroPulseUntil > now
+                ? messages.legacy("core-feedback.hyperdrive")
+                : "";
     }
 
     public CoreRecord addPassiveEnergy(long islandIndex, double yieldRatio) {
@@ -952,7 +965,7 @@ public final class CoreService {
     }
 
     private void sendHitActionBar(
-            Player player, CoreRecord core, double gainedEnergy, long now, boolean critical, String anomalyFeedback) {
+            Player player, CoreRecord core, double gainedEnergy, long now, boolean critical, String hydroPulseFeedback) {
         int filledSegments = (int) Math.round(Math.min(core.hits(), core.maxComboHits())
                 / (double) core.maxComboHits() * 10);
         String bar = "&a" + "|".repeat(filledSegments)
@@ -964,7 +977,7 @@ public final class CoreService {
                 : messages.formatText("core-feedback.gained-energy", Map.of(
                         "energy", formatEnergy(gainedEnergy)));
         String actionBar = (critical ? messages.legacy("core-feedback.critical-hit") : "")
-                + (anomalyFeedback.isEmpty() ? "" : anomalyFeedback + " &8| ")
+                + (hydroPulseFeedback.isEmpty() ? "" : hydroPulseFeedback + " &8| ")
                 + energyFeedback
                 + messages.formatText("core-feedback.combo", Map.of(
                         "combo", String.format(
@@ -980,7 +993,7 @@ public final class CoreService {
         }
         if (entity instanceof ItemDisplay itemDisplay) {
             startRotation(itemDisplay);
-            startQuantumAnomaly(itemDisplay, islandIndex);
+            startHydroPulseCycle(itemDisplay, islandIndex);
         } else if (entity instanceof TextDisplay) {
             updateCoreVisuals(repository.core(islandIndex), System.currentTimeMillis());
         }

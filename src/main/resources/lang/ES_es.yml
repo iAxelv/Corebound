@@ -578,6 +578,7 @@ core-feedback:
   anomaly-progress: "<aqua><bold>¡ANOMALÍA DETECTADA! <gray>Golpea rápido (%hits%/%target%)"
   hyperdrive-active: "<light_purple><bold>HIPERIMPULSO ACTIVADO <gray>x3.0 por 30s"
   hyperdrive: "<light_purple><bold>HIPERIMPULSO <gray>x3.0"
+  hydropulse-bossbar: "<aqua><bold>HIDROPULSO DEL NÚCLEO <gray>• %seconds%s restantes"
   critical-hit: "<red>¡CRÍTICO x3! <reset>"
   tank-full: "<red>Tanque lleno <gray>(%current%/%max%⚡)"
   gained-energy: "<gold>+%energy%⚡"

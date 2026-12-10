@@ -378,6 +378,7 @@ public final class TheCorePlugin extends JavaPlugin {
             }
         }
         if (coreService != null) {
+            coreService.shutdown();
             try {
                 coreService.flush();
             } catch (IOException exception) {

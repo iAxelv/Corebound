@@ -66,6 +66,7 @@ public final class EssenceService {
     private Map<Material, Value> values = Map.of();
     private double priceStep = 0.002;
     private double minimumPriceMultiplier = 0.25;
+    private double maximumPriceMultiplier = 2.0;
     private double decayPerHour = 0.05;
     private BukkitTask decayTask;
 
@@ -142,10 +143,12 @@ public final class EssenceService {
         }
         double configuredPriceStep = loaded.getDouble("dynamic.sacrifice-step", 0.002);
         double configuredMinimumMultiplier = loaded.getDouble("dynamic.minimum-multiplier", 0.25);
+        double configuredMaximumMultiplier = loaded.getDouble("dynamic.maximum-multiplier", 2.0);
         double configuredDecayPerHour = loaded.getDouble("dynamic.decay-per-hour", 0.05);
         if (!Double.isFinite(configuredPriceStep) || configuredPriceStep < 0
                 || !Double.isFinite(configuredMinimumMultiplier)
                 || configuredMinimumMultiplier <= 0 || configuredMinimumMultiplier > 1
+                || !Double.isFinite(configuredMaximumMultiplier) || configuredMaximumMultiplier < 1
                 || !Double.isFinite(configuredDecayPerHour)
                 || configuredDecayPerHour < 0 || configuredDecayPerHour >= 1) {
             throw new IllegalArgumentException("Invalid values.yml dynamic sacrifice price settings.");
@@ -153,6 +156,7 @@ public final class EssenceService {
         values = Collections.unmodifiableMap(new LinkedHashMap<>(configured));
         priceStep = configuredPriceStep;
         minimumPriceMultiplier = configuredMinimumMultiplier;
+        maximumPriceMultiplier = configuredMaximumMultiplier;
         decayPerHour = configuredDecayPerHour;
         scheduleDecay();
     }
@@ -181,9 +185,12 @@ public final class EssenceService {
                 continue;
             }
             Value value = entry.getValue();
+            long lastSaleMillis = sacrificePrices.lastSaleMillis(islandIndex, entry.getKey());
+            double hoursSinceLastSale = lastSaleMillis == 0 ? 0.0
+                    : Math.max(0.0, (System.currentTimeMillis() - lastSaleMillis) / 3_600_000.0);
             BigDecimal currentPrice = SacrificePriceMath.price(
                     value.amount(), sacrificePrices.sales(islandIndex, entry.getKey()), priceStep,
-                    minimumPriceMultiplier);
+                    minimumPriceMultiplier, maximumPriceMultiplier, hoursSinceLastSale, lastSaleMillis > 0);
             BigDecimal essence = currentPrice.multiply(BigDecimal.valueOf(amount));
             items.add(new ItemQuote(entry.getKey(), value.name(), amount, essence, value.type()));
             switch (value.type()) {

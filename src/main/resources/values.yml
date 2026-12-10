@@ -2,6 +2,9 @@ dynamic:
   # Each unit sacrificed lowers only that material's price on the same island.
   sacrifice-step: 0.002
   minimum-multiplier: 0.25
+  # After a material has been sold, its price rises with time since the last sale,
+  # reaching this cap after 24 hours. Materials never sold do not gain a scarcity premium.
+  maximum-multiplier: 2.0
   # Demand recovers over time; set to 0 to disable recovery.
   decay-per-hour: 0.05
 
