@@ -1,8 +1,19 @@
 title: "<dark_green>Corebound Shop"
-size: 54
+size: 45
+panels:
+  outer-frame:
+    material: GRAY_STAINED_GLASS_PANE
+    display-name: " "
+    lore: []
+    slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 37, 38, 39, 41, 42, 43, 44]
+close:
+  slot: 40
+  material: ARROW
+  display-name: "<red>Close"
+  lore: []
 sections:
   blocks:
-    slot: 19
+    slot: 20
     material: BRICKS
     display-name: "<gold>Blocks"
     lore:
@@ -16,21 +27,21 @@ sections:
       - "<gray>Food to keep you going."
       - "<yellow>Click to browse."
   agriculture:
-    slot: 23
+    slot: 22
     material: WHEAT
     display-name: "<green>Agriculture"
     lore:
       - "<gray>Seeds and farming supplies."
       - "<yellow>Click to browse."
   decoration:
-    slot: 25
+    slot: 23
     material: FLOWER_POT
     display-name: "<light_purple>Decoration"
     lore:
       - "<gray>Make your island your own."
       - "<yellow>Click to browse."
   miscellaneous:
-    slot: 31
+    slot: 24
     material: ENDER_PEARL
     display-name: "<aqua>Miscellaneous"
     lore:

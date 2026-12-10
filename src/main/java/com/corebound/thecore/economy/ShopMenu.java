@@ -9,6 +9,8 @@ import java.util.Map;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -18,7 +20,6 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.configuration.file.YamlConfiguration;
 
 public final class ShopMenu implements Listener {
     private enum View { SECTIONS, ITEMS, QUANTITY, STACKS }
@@ -47,6 +48,7 @@ public final class ShopMenu implements Listener {
         YamlConfiguration config = economy.sectionConfig();
         Holder holder = new Holder(View.SECTIONS, null, null, 1);
         holder.inventory = Bukkit.createInventory(holder, config.getInt("size", 54), component(config.getString("title", "Shop")));
+        setSectionPanels(holder.inventory, config);
         for (EconomyService.ShopSection section : economy.sections()) {
             ItemStack icon = new ItemStack(section.material());
             ItemMeta meta = icon.getItemMeta();
@@ -55,7 +57,29 @@ public final class ShopMenu implements Listener {
             icon.setItemMeta(meta);
             if (section.slot() >= 0 && section.slot() < holder.inventory.getSize()) holder.inventory.setItem(section.slot(), icon);
         }
+        ConfigurationSection close = config.getConfigurationSection("close");
+        if (close != null) {
+            int slot = close.getInt("slot", 40);
+            if (slot >= 0 && slot < holder.inventory.getSize()) {
+                holder.inventory.setItem(slot, namedItem(material(close.getString("material", "ARROW")),
+                        close.getString("display-name", "<red>Close"), close.getStringList("lore")));
+            }
+        }
         player.openInventory(holder.inventory);
+    }
+
+    private void setSectionPanels(Inventory inventory, YamlConfiguration config) {
+        ConfigurationSection panels = config.getConfigurationSection("panels");
+        if (panels == null) return;
+        for (String key : panels.getKeys(false)) {
+            ConfigurationSection panel = panels.getConfigurationSection(key);
+            if (panel == null) continue;
+            ItemStack item = namedItem(material(panel.getString("material", "GRAY_STAINED_GLASS_PANE")),
+                    panel.getString("display-name", " "), panel.getStringList("lore"));
+            for (int slot : panel.getIntegerList("slots")) {
+                if (slot >= 0 && slot < inventory.getSize()) inventory.setItem(slot, item.clone());
+            }
+        }
     }
 
     private void openItems(Player player, String section) {
@@ -147,8 +171,15 @@ public final class ShopMenu implements Listener {
         int slot = event.getRawSlot();
         YamlConfiguration layout = economy.layoutConfig();
         switch (holder.view) {
-            case SECTIONS -> economy.sections().stream().filter(section -> section.slot() == slot).findFirst()
-                    .ifPresent(section -> openItems(player, section.id()));
+            case SECTIONS -> {
+                ConfigurationSection close = economy.sectionConfig().getConfigurationSection("close");
+                if (close != null && slot == close.getInt("slot", 40)) {
+                    player.closeInventory();
+                    return;
+                }
+                economy.sections().stream().filter(section -> section.slot() == slot).findFirst()
+                        .ifPresent(section -> openItems(player, section.id()));
+            }
             case ITEMS -> {
                 if (slot == layout.getInt("section.back-slot", 49)) { open(player); return; }
                 economy.items().values().stream().filter(item -> item.section().equals(holder.section) && item.slot() == slot)

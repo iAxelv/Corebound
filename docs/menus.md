@@ -45,13 +45,13 @@ No hay evidencia de un menú general único `/is`: sus subcomandos abren vistas 
 | Confirmación de transferencia | `gui/IslandMenuManager.java` y Dialog API | `/is transfer <jugador>` | Confirma el cambio de dueño a un miembro válido. |
 | Clasificación | `gui/IslandTopMenu.java`; `is/is_top.yml` | `/is top` | Ordena por estadística configurada y muestra posiciones; la caché evita recomputar en cada apertura. |
 | Mejoras de isla | `gui/IslandUpgradeMenu.java`; `config.yml` | `/is upgrades` | Compra niveles de radio, capacidad de miembros o hoppers con esencias; requiere `manage-upgrades`. |
-| Banco de isla | `gui/IslandBankMenu.java`; `is/bank.yml` | `/is bank` | Saldo compartido de puntos, depósitos/retiros completos, mitad o cantidad personalizada mediante diálogo (muestra el saldo actual); el interés se acredita por ciclos. Requiere `bank-deposit` o `bank-withdraw` para la operación correspondiente. |
+| Banco de isla | `gui/IslandBankMenu.java`; `is/bank.yml` | `/is bank` | Marco exterior de vidrio gris y espacios interiores vacíos; libros en 19–21 y 23–25, lingote de oro en 22 y botón de cierre en 40. Ofrece depósitos/retiros completos, mitad o cantidad personalizada mediante diálogo (muestra el saldo actual); el interés se acredita por ciclos. Requiere `bank-deposit` o `bank-withdraw` para la operación correspondiente. |
 
 ## Tienda
 
 | Interfaz | Clase / recurso | Cómo se abre | Acciones |
 |---|---|---|---|
-| Secciones | `economy/ShopMenu.java`; `shop/sections.yml` | `/shop` | Muestra bloques, comida, agricultura, decoración y misceláneos con slot/icono/textos configurables. |
+| Secciones | `economy/ShopMenu.java`; `shop/sections.yml` | `/shop` | Abre en una cuadrícula de 5 filas con marco gris, categorías agrupadas en 20–24 y flecha para cerrar en 40; las ranuras interiores restantes quedan vacías. |
 | Artículos | `economy/ShopMenu.java`; `shop/items/<sección>.yml` | Clic en una sección | Lista artículos comprables con precio dinámico; solo permite comprar, no vender. |
 | Cantidad | `economy/ShopMenu.java`; `shop/layout.yml` | Clic en un artículo | Botones `-64/-32/-16/-1` y `+1/+16/+32/+64`, compra, cancelar y acceso a stacks. El lore de compra muestra el total. |
 | Stacks | `economy/ShopMenu.java`; `shop/layout.yml` | Botón de stacks | Selecciona de 1 a 9 stacks del artículo; cada opción muestra el total antes de comprar. |

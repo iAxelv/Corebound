@@ -17,13 +17,17 @@ import io.papermc.paper.registry.data.dialog.input.DialogInput;
 import io.papermc.paper.registry.data.dialog.input.TextDialogInput;
 import io.papermc.paper.registry.data.dialog.type.DialogType;
 import java.math.BigDecimal;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickCallback;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -36,6 +40,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class IslandBankMenu implements Listener {
@@ -85,7 +91,7 @@ public final class IslandBankMenu implements Listener {
     }
 
     public void open(Player player, IslandData island) {
-        int rows = Math.max(1, Math.min(6, config.getInt("rows", 3)));
+        int rows = Math.max(1, Math.min(6, config.getInt("rows", 5)));
         BankHolder holder = new BankHolder(island.owner());
         holder.inventory = Bukkit.createInventory(
                 holder, rows * 9, messages.parseComponent(config.getString("title", "Island Bank")));
@@ -95,6 +101,12 @@ public final class IslandBankMenu implements Listener {
                 "%balance%", bankService.format(bank.balance()),
                 "%interest%", IslandBankMath.format(new BigDecimal(config.getString("interest-percent", "0"))),
                 "%time%", IslandBankMath.remaining(now, bankService.nextInterestAt(island)));
+
+        setFiller(holder.inventory);
+        Set<Integer> reservedSlots = reservedSlots(holder.inventory.getSize());
+        setPanels(holder.inventory, "panels", values, reservedSlots);
+        setPanels(holder.inventory, "decoration", values, reservedSlots);
+
         ConfigurationSection items = config.getConfigurationSection("items");
         if (items != null) {
             for (String key : items.getKeys(false)) {
@@ -109,6 +121,7 @@ public final class IslandBankMenu implements Listener {
                 setItem(holder.inventory, item, name, lore);
             }
         }
+        setCloseItem(holder.inventory, values);
         player.openInventory(holder.inventory);
     }
 
@@ -120,6 +133,10 @@ public final class IslandBankMenu implements Listener {
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player) || event.getRawSlot() < 0
                 || event.getRawSlot() >= event.getView().getTopInventory().getSize()) {
+            return;
+        }
+        if (event.getRawSlot() == config.getInt("close.slot", 40)) {
+            player.closeInventory();
             return;
         }
         IslandData island = islands.islandForMember(player.getUniqueId())
@@ -241,9 +258,79 @@ public final class IslandBankMenu implements Listener {
         return null;
     }
 
+    private void setFiller(Inventory inventory) {
+        ConfigurationSection filler = config.getConfigurationSection("filler");
+        if (filler == null) {
+            return;
+        }
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            setItem(inventory, slot, filler, filler.getString("display-name", ""),
+                    filler.getStringList("lore"));
+        }
+    }
+
+    private void setPanels(
+            Inventory inventory, String path, Map<String, String> values, Set<Integer> reservedSlots) {
+        ConfigurationSection panels = config.getConfigurationSection(path);
+        if (panels == null) {
+            return;
+        }
+        for (String key : panels.getKeys(false)) {
+            ConfigurationSection panel = panels.getConfigurationSection(key);
+            if (panel == null) {
+                continue;
+            }
+            String name = replace(panel.getString("display-name", panel.getString("name", "")), values);
+            List<String> lore = panel.getStringList("lore").stream()
+                    .map(line -> replace(line, values))
+                    .toList();
+            List<Integer> slots = panel.getIntegerList("slots");
+            if (slots.isEmpty() && panel.contains("slot")) {
+                slots = List.of(panel.getInt("slot"));
+            }
+            for (int slot : slots) {
+                if (slot >= 0 && slot < inventory.getSize() && !reservedSlots.contains(slot)) {
+                    setItem(inventory, slot, panel, name, lore);
+                }
+            }
+        }
+    }
+
+    private Set<Integer> reservedSlots(int inventorySize) {
+        Set<Integer> slots = new HashSet<>();
+        slots.add(config.getInt("close.slot", 40));
+        ConfigurationSection items = config.getConfigurationSection("items");
+        if (items != null) {
+            for (String key : items.getKeys(false)) {
+                ConfigurationSection item = items.getConfigurationSection(key);
+                if (item != null) {
+                    slots.add(item.getInt("slot", -1));
+                }
+            }
+        }
+        slots.removeIf(slot -> slot < 0 || slot >= inventorySize);
+        return slots;
+    }
+
+    private void setCloseItem(Inventory inventory, Map<String, String> values) {
+        ConfigurationSection close = config.getConfigurationSection("close");
+        if (close == null) {
+            return;
+        }
+        String name = replace(close.getString("display-name", close.getString("name", "<red>Close")), values);
+        List<String> lore = close.getStringList("lore").stream()
+                .map(line -> replace(line, values))
+                .toList();
+        setItem(inventory, close.getInt("slot", 40), close, name, lore);
+    }
+
     private void setItem(Inventory inventory, ConfigurationSection section, String name, List<String> lore) {
-        int slot = section.getInt("slot", -1);
-        Material material = Material.matchMaterial(section.getString("material", "PAPER"));
+        setItem(inventory, section.getInt("slot", -1), section, name, lore);
+    }
+
+    private void setItem(
+            Inventory inventory, int slot, ConfigurationSection section, String name, List<String> lore) {
+        Material material = panelMaterial(section);
         if (slot < 0 || slot >= inventory.getSize() || material == null) {
             return;
         }
@@ -251,8 +338,33 @@ public final class IslandBankMenu implements Listener {
         ItemMeta meta = item.getItemMeta();
         meta.displayName(text(name));
         meta.lore(lore.stream().map(this::text).toList());
+        applyColor(meta, section.getString("color", ""));
         item.setItemMeta(meta);
         inventory.setItem(slot, item);
+    }
+
+    private Material panelMaterial(ConfigurationSection section) {
+        String configured = section.getString("material", "PAPER");
+        String color = section.getString("color", "").trim();
+        if (!color.isEmpty() && !color.startsWith("#") && configured.equalsIgnoreCase("STAINED_GLASS_PANE")) {
+            Material colored = Material.matchMaterial(color.toUpperCase(Locale.ROOT) + "_STAINED_GLASS_PANE");
+            if (colored != null) {
+                return colored;
+            }
+        }
+        return Material.matchMaterial(configured);
+    }
+
+    private void applyColor(ItemMeta meta, String color) {
+        if (color == null || !color.matches("#[0-9a-fA-F]{6}")) {
+            return;
+        }
+        Color tint = Color.fromRGB(Integer.parseInt(color.substring(1), 16));
+        if (meta instanceof LeatherArmorMeta leather) {
+            leather.setColor(tint);
+        } else if (meta instanceof PotionMeta potion) {
+            potion.setColor(tint);
+        }
     }
 
     private String replace(String input, Map<String, String> values) {
