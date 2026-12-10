@@ -1,0 +1,33 @@
+menu:
+  rows: 6
+  title: "<dark_aqua>%essence% sacrifice values"
+  panel: GRAY_STAINED_GLASS_PANE
+  panel-name: " "
+  item-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+  back:
+    slot: 45
+    material: ARROW
+    name: "<yellow>Back to essences"
+  previous:
+    slot: 48
+    material: SPECTRAL_ARROW
+    name: "<yellow>Previous page"
+  page:
+    slot: 49
+    material: BOOK
+    name: "<gray>Page <yellow>%page%<gray>/<yellow>%pages%"
+  next:
+    slot: 50
+    material: SPECTRAL_ARROW
+    name: "<yellow>Next page"
+  close:
+    slot: 53
+    material: BARRIER
+    name: "<red>Close"
+  item:
+    name: "<white>%name%"
+    lore:
+      - "<gray>Base price: <yellow>%base% essence"
+      - "%market%"
+      - "<gray>Current price: <gold>%current% essence"
+      - "<gray>Fluctuation: %fluctuation%"

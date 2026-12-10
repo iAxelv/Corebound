@@ -1,0 +1,38 @@
+menu:
+  rows: 6
+  title: "<dark_aqua>Essence sacrifice values"
+  panel: GRAY_STAINED_GLASS_PANE
+  panel-name: " "
+  close-slot: 49
+  close:
+    material: ARROW
+    name: "<red>Close"
+  types:
+    ores:
+      slot: 20
+      material: DIAMOND_ORE
+      name: "<aqua>Mineral Essence"
+      lore:
+        - "<gray>Materials: <yellow>%count%"
+        - "<yellow>Click to view accepted materials."
+    vegetals:
+      slot: 22
+      material: WHEAT
+      name: "<green>Vegetal Essence"
+      lore:
+        - "<gray>Materials: <yellow>%count%"
+        - "<yellow>Click to view accepted materials."
+    hostiles:
+      slot: 24
+      material: BONE
+      name: "<dark_red>Hostile Essence"
+      lore:
+        - "<gray>Materials: <yellow>%count%"
+        - "<yellow>Click to view accepted materials."
+    arboreal:
+      slot: 31
+      material: OAK_LOG
+      name: "<gold>Arboreal Essence"
+      lore:
+        - "<gray>Materials: <yellow>%count%"
+        - "<yellow>Click to view accepted materials."

@@ -74,7 +74,7 @@ items:
     base-mineral-cost: 200.0
     base-vegetal-cost: 150.0
     cost-multiplier: 1.75
-    max-level: 10
+    max-level: 1
     active-description:
       - "<gray>Mends this pickaxe with collected XP."
   telekinesis:

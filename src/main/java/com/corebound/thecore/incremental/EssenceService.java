@@ -36,6 +36,11 @@ public final class EssenceService {
     public record ItemQuote(Material material, String name, int amount, BigDecimal essence, Type type) {
     }
 
+    public record SacrificeValue(
+            Material material, String name, Type type, BigDecimal basePrice, BigDecimal currentPrice,
+            double recentSales) {
+    }
+
     public record Quote(
             List<ItemQuote> items, BigDecimal mineral, BigDecimal vegetal, BigDecimal hostile, BigDecimal arboreal) {
         public Quote {
@@ -185,12 +190,7 @@ public final class EssenceService {
                 continue;
             }
             Value value = entry.getValue();
-            long lastSaleMillis = sacrificePrices.lastSaleMillis(islandIndex, entry.getKey());
-            double hoursSinceLastSale = lastSaleMillis == 0 ? 0.0
-                    : Math.max(0.0, (System.currentTimeMillis() - lastSaleMillis) / 3_600_000.0);
-            BigDecimal currentPrice = SacrificePriceMath.price(
-                    value.amount(), sacrificePrices.sales(islandIndex, entry.getKey()), priceStep,
-                    minimumPriceMultiplier, maximumPriceMultiplier, hoursSinceLastSale, lastSaleMillis > 0);
+            BigDecimal currentPrice = currentPrice(islandIndex, entry.getKey(), value);
             BigDecimal essence = currentPrice.multiply(BigDecimal.valueOf(amount));
             items.add(new ItemQuote(entry.getKey(), value.name(), amount, essence, value.type()));
             switch (value.type()) {
@@ -201,6 +201,29 @@ public final class EssenceService {
             }
         }
         return new Quote(items, mineral, vegetal, hostile, arboreal);
+    }
+
+    /** Returns configured sacrifice materials with the exact island-specific unit price used by sales. */
+    public List<SacrificeValue> sacrificeValues(Type type, long islandIndex) {
+        List<SacrificeValue> result = new ArrayList<>();
+        for (Map.Entry<Material, Value> entry : values.entrySet()) {
+            Value value = entry.getValue();
+            if (value.type() == type) {
+                result.add(new SacrificeValue(entry.getKey(), value.name(), type, value.amount(),
+                        currentPrice(islandIndex, entry.getKey(), value),
+                        sacrificePrices.sales(islandIndex, entry.getKey())));
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    private BigDecimal currentPrice(long islandIndex, Material material, Value value) {
+        long lastSaleMillis = sacrificePrices.lastSaleMillis(islandIndex, material);
+        double hoursSinceLastSale = lastSaleMillis == 0 ? 0.0
+                : Math.max(0.0, (System.currentTimeMillis() - lastSaleMillis) / 3_600_000.0);
+        return SacrificePriceMath.price(
+                value.amount(), sacrificePrices.sales(islandIndex, material), priceStep,
+                minimumPriceMultiplier, maximumPriceMultiplier, hoursSinceLastSale, lastSaleMillis > 0);
     }
 
     public boolean sell(Player player, long islandIndex) {

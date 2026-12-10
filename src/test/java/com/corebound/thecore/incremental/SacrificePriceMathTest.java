@@ -31,6 +31,18 @@ class SacrificePriceMathTest {
     }
 
     @Test
+    void percentageChangeUsesTheRoundedCurrentPriceAgainstTheConfiguredBase() {
+        assertEquals(new BigDecimal("25.0"), SacrificePriceMath.percentageChange(
+                new BigDecimal("4.00"), new BigDecimal("5.00")));
+        assertEquals(new BigDecimal("-75.0"), SacrificePriceMath.percentageChange(
+                new BigDecimal("4.00"), new BigDecimal("1.00")));
+        assertEquals(new BigDecimal("0.0"), SacrificePriceMath.percentageChange(
+                new BigDecimal("0.20"), new BigDecimal("0.20")));
+        assertThrows(IllegalArgumentException.class,
+                () -> SacrificePriceMath.percentageChange(BigDecimal.ZERO, BigDecimal.ONE));
+    }
+
+    @Test
     void rejectsInvalidPriceSettings() {
         assertThrows(IllegalArgumentException.class,
                 () -> SacrificePriceMath.price(new BigDecimal("1.00"), -1, 0.01, 0.25));

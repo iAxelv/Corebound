@@ -12,6 +12,7 @@ import com.corebound.thecore.gui.IslandMenuManager;
 import com.corebound.thecore.gui.IslandTopMenu;
 import com.corebound.thecore.gui.IslandUpgradeMenu;
 import com.corebound.thecore.gui.IslandBankMenu;
+import com.corebound.thecore.gui.EssenceInfoMenu;
 import com.corebound.thecore.incremental.CorePlaceListener;
 import com.corebound.thecore.incremental.CoreRepository;
 import com.corebound.thecore.incremental.CoreService;
@@ -30,6 +31,7 @@ import com.corebound.thecore.incremental.PickaxeService;
 import com.corebound.thecore.incremental.HoeService;
 import com.corebound.thecore.incremental.ToolMasteryService;
 import com.corebound.thecore.incremental.SwordService;
+import com.corebound.thecore.incremental.NetheriteToolUpgradeListener;
 import com.corebound.thecore.economy.EconomyRewardService;
 import com.corebound.thecore.island.IslandRepository;
 import com.corebound.thecore.island.IslandBankRepository;
@@ -77,6 +79,7 @@ public final class TheCorePlugin extends JavaPlugin {
     private IslandMenuManager menus;
     private IslandTopMenu topMenu;
     private IslandUpgradeMenu upgradeMenu;
+    private EssenceInfoMenu essenceInfoMenu;
     private CoreboundPlaceholderExpansion placeholderExpansion;
 
     @Override
@@ -90,6 +93,8 @@ public final class TheCorePlugin extends JavaPlugin {
         saveResourceIfMissing("is/is_perms.yml");
         saveResourceIfMissing("is/is_top.yml");
         saveResourceIfMissing("is/bank.yml");
+        saveResourceIfMissing("gui/essences/types.yml");
+        saveResourceIfMissing("gui/essences/materials.yml");
         saveResourceIfMissing("core/core.yml");
         saveResourceIfMissing("core/core_menu.yml");
         saveResourceIfMissing("core/core_upgrades.yml");
@@ -278,11 +283,15 @@ public final class TheCorePlugin extends JavaPlugin {
         menus = new IslandMenuManager(this, islandRepository, islandService, messages, sounds);
         topMenu = new IslandTopMenu(this, islandRepository, coreRepository, messages);
         upgradeMenu = new IslandUpgradeMenu(this, islandRepository, islandUpgradeService, messages);
+        essenceInfoMenu = new EssenceInfoMenu(
+                this, islandService, essenceService, messages,
+                new File(getDataFolder(), "gui/essences/types.yml"),
+                new File(getDataFolder(), "gui/essences/materials.yml"));
         ShopMenu shopMenu = new ShopMenu(economyService, messages);
         EconomyCommand economyCommand = new EconomyCommand(economyService, messages, shopMenu);
         CoreCommand coreCommand = new CoreCommand(
                 this, islandService, islandRepository, messages, menus, topMenu, upgradeMenu,
-                islandBankMenu, economyService);
+                islandBankMenu, essenceInfoMenu, economyService);
         if (getCommand("is") == null) {
             getLogger().severe("The /is command is missing from plugin.yml.");
             getServer().getPluginManager().disablePlugin(this);
@@ -323,6 +332,7 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(batteryService.menuListener(), this);
         getServer().getPluginManager().registerEvents(pickaxeService, this);
         getServer().getPluginManager().registerEvents(hoeService, this);
+        getServer().getPluginManager().registerEvents(new NetheriteToolUpgradeListener(messages), this);
         getServer().getPluginManager().registerEvents(axeMasteryService, this);
         getServer().getPluginManager().registerEvents(shovelMasteryService, this);
         getServer().getPluginManager().registerEvents(swordService, this);
@@ -334,6 +344,7 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(topMenu, this);
         getServer().getPluginManager().registerEvents(upgradeMenu, this);
         getServer().getPluginManager().registerEvents(islandBankMenu, this);
+        getServer().getPluginManager().registerEvents(essenceInfoMenu, this);
         getServer().getPluginManager().registerEvents(
                 new IslandUpgradeListener(islandService, islandUpgradeService), this);
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
@@ -455,6 +466,7 @@ public final class TheCorePlugin extends JavaPlugin {
         sounds.reload();
         menus.reload();
         topMenu.reload();
+        essenceInfoMenu.reload();
         coreService.reloadConfiguration();
         pylonService.reloadConfiguration();
         condenserService.reloadConfiguration();

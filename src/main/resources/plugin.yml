@@ -9,7 +9,7 @@ softdepend: [PlaceholderAPI]
 commands:
   is:
     description: Create and manage your Corebound island
-    usage: /is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename|bank>
+    usage: /is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename|bank|essences>
     permission: thecore.island
   core:
     description: Reload Corebound configuration and manage the economy

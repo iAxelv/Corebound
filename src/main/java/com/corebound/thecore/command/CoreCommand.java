@@ -10,6 +10,7 @@ import com.corebound.thecore.gui.IslandTopMenu;
 import com.corebound.thecore.gui.IslandMenuManager;
 import com.corebound.thecore.gui.IslandUpgradeMenu;
 import com.corebound.thecore.gui.IslandBankMenu;
+import com.corebound.thecore.gui.EssenceInfoMenu;
 import com.corebound.thecore.island.IslandData;
 import com.corebound.thecore.island.IslandPermission;
 import com.corebound.thecore.island.IslandRepository;
@@ -35,7 +36,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
     private static final List<String> SUBCOMMANDS = List.of(
             "create", "home", "visit", "invite", "accept", "open", "close",
             "settings", "members", "upgrades", "top", "delete", "leave", "kick", "ban", "unban", "bypass",
-            "chat", "perms", "transfer", "promote", "demote", "setspawn", "rename", "bank");
+            "chat", "perms", "transfer", "promote", "demote", "setspawn", "rename", "bank", "essences");
     private final TheCorePlugin plugin;
     private final IslandService islandService;
     private final IslandRepository repository;
@@ -44,6 +45,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
     private final IslandTopMenu topMenu;
     private final IslandUpgradeMenu upgradeMenu;
     private final IslandBankMenu bankMenu;
+    private final EssenceInfoMenu essenceInfoMenu;
     private final EconomyService economy;
 
     public CoreCommand(
@@ -55,6 +57,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             IslandTopMenu topMenu,
             IslandUpgradeMenu upgradeMenu,
             IslandBankMenu bankMenu,
+            EssenceInfoMenu essenceInfoMenu,
             EconomyService economy) {
         this.plugin = plugin;
         this.islandService = islandService;
@@ -64,6 +67,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
         this.topMenu = topMenu;
         this.upgradeMenu = upgradeMenu;
         this.bankMenu = bankMenu;
+        this.essenceInfoMenu = essenceInfoMenu;
         this.economy = economy;
     }
 
@@ -131,6 +135,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             case "setspawn" -> setSpawn(player, args);
             case "rename" -> rename(player, args);
             case "bank" -> openBank(player, args);
+            case "essences" -> openEssences(player, args);
             default -> messages.send(player, "usage");
         }
         return true;
@@ -233,6 +238,19 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             return;
         }
         bankMenu.open(player, island);
+    }
+
+    private void openEssences(Player player, String[] args) {
+        if (args.length != 1) {
+            messages.send(player, "usage");
+            return;
+        }
+        IslandData island = islandService.islandForMember(player.getUniqueId()).orElse(null);
+        if (island == null) {
+            messages.send(player, "essence-island-required");
+            return;
+        }
+        essenceInfoMenu.open(player, island);
     }
 
     private void home(Player player, String[] args) {

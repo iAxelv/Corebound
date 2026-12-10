@@ -27,7 +27,7 @@ Los importes aceptan `1000`, `1000.50`, `1.000,50` y `400,32`. La presentación 
 `plugin.yml` declara el árbol general:
 
 ```text
-/is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename|bank>
+/is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename|bank|essences>
 ```
 
 | Comando | Argumentos | Permiso interno o condición notable | Resultado |
@@ -55,6 +55,7 @@ Los importes aceptan `1000`, `1000.50`, `1.000,50` y `400,32`. La presentación 
 | `/is setspawn` | Ninguno | `set-spawn` | Guarda la posición actual como spawn de isla. |
 | `/is rename <nombre>` | Nuevo nombre | `rename` | Cambia nombre si es válido y único. |
 | `/is bank` | Ninguno | Dueño o miembro; depósito usa `bank-deposit`, retiro usa `bank-withdraw` | Abre el banco compartido de la isla. |
+| `/is essences` | Ninguno | Dueño o miembro registrado, sin permiso de construcción | Consulta los cuatro tipos de esencia y los precios de sacrificio actuales de la isla. |
 
 Los nombres de permisos internos se representan en `IslandPermission` como `INVITE`, `DELETE`, `RENAME`, `KICK_USERS`, `OPEN_CLOSE`, `PROMOTE`, `SET_SPAWN`, `MANAGE_PERMS`, `SETTINGS`, `MANAGE_UPGRADES`, `BANK_DEPOSIT` y `BANK_WITHDRAW`; las claves visibles/configurables incluyen `manage-perms`, `bank-deposit` y `bank-withdraw`. Los permisos bancarios requieren Administrador por defecto. El propietario conserva controles propios adicionales. La definición de acceso se puede personalizar por rango y override.
 

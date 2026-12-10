@@ -10,6 +10,9 @@ flowchart TD
     IS --> TOP[Island Top]
     IS --> UP[Island Upgrades]
     IS --> BANK[Island Bank]
+    IS --> ESS[Essence sacrifice values]
+    ESS --> ET[Choose essence type]
+    ET --> EV[Island-specific material values]
     SHOP[/shop] --> SS[Shop Sections]
     SS --> SI[Section Items]
     SI --> SQ[Quantity]
@@ -46,6 +49,7 @@ No hay evidencia de un menú general único `/is`: sus subcomandos abren vistas 
 | Clasificación | `gui/IslandTopMenu.java`; `is/is_top.yml` | `/is top` | Ordena por estadística configurada y muestra posiciones; la caché evita recomputar en cada apertura. |
 | Mejoras de isla | `gui/IslandUpgradeMenu.java`; `config.yml` | `/is upgrades` | Compra niveles de radio, capacidad de miembros o hoppers con esencias; requiere `manage-upgrades`. |
 | Banco de isla | `gui/IslandBankMenu.java`; `is/bank.yml` | `/is bank` | Marco exterior de vidrio gris y espacios interiores vacíos; libros en 19–21 y 23–25, lingote de oro en 22 y botón de cierre en 40. Ofrece depósitos/retiros completos, mitad o cantidad personalizada mediante diálogo (muestra el saldo actual); el interés se acredita por ciclos. Requiere `bank-deposit` o `bank-withdraw` para la operación correspondiente. |
+| Valores de sacrificio | `gui/EssenceInfoMenu.java`; `gui/essences/*.yml` | `/is essences` | Permite a cualquier dueño o miembro, independientemente de su rango/permisos, consultar los cuatro tipos y los materiales aceptados. La vista paginada muestra valores base, estado oferta/demanda de esa isla, precio actual y fluctuación. |
 
 ## Tienda
 

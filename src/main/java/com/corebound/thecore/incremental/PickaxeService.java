@@ -28,17 +28,14 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockDropItemEvent;
-import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
-import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ItemFlag;
-import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -88,6 +85,7 @@ public final class PickaxeService implements Listener {
         try (InputStreamReader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
             loaded.setDefaults(YamlConfiguration.loadConfiguration(reader));
             loaded.options().copyDefaults(true);
+            PickaxeMasteryMath.enforceSingleLevelRepair(loaded);
             loaded.save(configFile);
         } catch (IOException exception) {
             throw new IllegalArgumentException("Could not load core/pickaxes.yml defaults.", exception);
@@ -173,41 +171,6 @@ public final class PickaxeService implements Listener {
                 return;
             }
         }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void onNetheritePickaxeUpgrade(InventoryClickEvent event) {
-        if (!(event.getWhoClicked() instanceof Player player)
-                || !(event.getClickedInventory() instanceof PlayerInventory inventory)
-                || event.getView().getTopInventory().getType() != InventoryType.CRAFTING
-                || (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT)) {
-            return;
-        }
-        ItemStack ingot = event.getCursor();
-        ItemStack target = event.getCurrentItem();
-        if (ingot == null || ingot.getType() != Material.NETHERITE_INGOT
-                || target == null || target.getType() != Material.DIAMOND_PICKAXE) {
-            return;
-        }
-
-        ItemMeta meta = target.getItemMeta();
-        ItemStack upgraded = target.clone();
-        upgraded.setType(Material.NETHERITE_PICKAXE);
-        if (meta != null) {
-            upgraded.setItemMeta(meta);
-        }
-
-        event.setCancelled(true);
-        inventory.setItem(event.getSlot(), upgraded);
-        if (ingot.getAmount() == 1) {
-            event.getView().setCursor(null);
-        } else {
-            ItemStack remaining = ingot.clone();
-            remaining.setAmount(ingot.getAmount() - 1);
-            event.getView().setCursor(remaining);
-        }
-        player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, 0.8f, 1.0f);
-        messages.send(player, "pickaxe-netherite-upgraded");
     }
 
     @EventHandler
@@ -412,7 +375,7 @@ public final class PickaxeService implements Listener {
         int value = stored == null && upgrade.isEnchantment()
                 ? meta.getEnchantLevel(upgrade.enchantment())
                 : stored == null ? 0 : stored;
-        return Math.max(0, Math.min(itemConfig(upgrade).getInt("max-level"), value));
+        return PickaxeMasteryMath.effectiveLevel(value, itemConfig(upgrade).getInt("max-level"));
     }
 
     private boolean isPickaxe(ItemStack item) {
@@ -467,9 +430,7 @@ public final class PickaxeService implements Listener {
             double vegetal = item == null ? 0 : item.getDouble("base-vegetal-cost", Double.NaN);
             double multiplier = item == null ? 0 : item.getDouble("cost-multiplier", Double.NaN);
             int slot = item == null ? -1 : item.getInt("slot", -1);
-            boolean correctMax = upgrade == PickaxeUpgrade.TELEKINESIS
-                    ? max == 1
-                    : upgrade == PickaxeUpgrade.EXTRA_DROP ? max == 3 : max == 10;
+            boolean correctMax = max == PickaxeMasteryMath.maxLevel(upgrade);
             if (item == null || material == null || !material.isItem()
                     || slot < 0 || slot >= rows * 9 || slot == backSlot || !slots.add(slot)
                     || !correctMax || !Double.isFinite(mineral) || mineral <= 0
