@@ -451,21 +451,3 @@ items:
     price: "6.00"
     stack-size: 64
     sales: 0
-  coal_block:
-    material: COAL_BLOCK
-    slot: 75
-    price: "30.00"
-    stack-size: 64
-    sales: 0
-  iron_block:
-    material: IRON_BLOCK
-    slot: 76
-    price: "90.00"
-    stack-size: 64
-    sales: 0
-  copper_block:
-    material: COPPER_BLOCK
-    slot: 77
-    price: "45.00"
-    stack-size: 64
-    sales: 0
