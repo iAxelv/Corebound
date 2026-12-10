@@ -55,7 +55,7 @@ Los importes aceptan `1000`, `1000.50`, `1.000,50` y `400,32`. La presentación 
 | `/is setspawn` | Ninguno | `set-spawn` | Guarda la posición actual como spawn de isla. |
 | `/is rename <nombre>` | Nuevo nombre | `rename` | Cambia nombre si es válido y único. |
 | `/is bank` | Ninguno | Dueño o miembro; depósito usa `bank-deposit`, retiro usa `bank-withdraw` | Abre el banco compartido de la isla. |
-| `/is essences` | Ninguno | Dueño o miembro registrado, sin permiso de construcción | Consulta los cuatro tipos de esencia y los precios de sacrificio actuales de la isla. |
+| `/is essences` | Ninguno | Dueño o miembro registrado, sin permiso de construcción | Consulta los cuatro tipos de esencia y los precios de sacrificio actuales de la isla. La Esencia Vegetal también se concede al cosechar drops elegibles de bloques naturales en islas; los bloques colocados por jugadores y las herramientas con Toque de Seda no cuentan. |
 
 Los nombres de permisos internos se representan en `IslandPermission` como `INVITE`, `DELETE`, `RENAME`, `KICK_USERS`, `OPEN_CLOSE`, `PROMOTE`, `SET_SPAWN`, `MANAGE_PERMS`, `SETTINGS`, `MANAGE_UPGRADES`, `BANK_DEPOSIT` y `BANK_WITHDRAW`; las claves visibles/configurables incluyen `manage-perms`, `bank-deposit` y `bank-withdraw`. Los permisos bancarios requieren Administrador por defecto. El propietario conserva controles propios adicionales. La definición de acceso se puede personalizar por rango y override.
 

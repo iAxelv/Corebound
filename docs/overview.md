@@ -13,7 +13,7 @@ El mundo se crea con `src/main/java/com/corebound/thecore/world/VoidChunkGenerat
 3. Se entrega al dueño un ítem **Resonance Core**. El dueño lo coloca sobre un bloque sólido de su isla; aparecen entidades visuales e interactivas asociadas al estado persistente.
 4. Los jugadores con permiso de construcción golpean el núcleo. El núcleo produce energía y acumula combo; el propietario puede mejorarlo y aumentar su capacidad.
 5. Se compran y colocan estructuras: los pylons producen energía pasiva, el Matter Condenser modifica resultados de formación de piedra y los Crop Generators aceleran el crecimiento. Las baterías almacenan excedentes y participan en producción fuera de línea.
-6. Se sacrifican materiales para obtener esencia mineral o vegetal. La esencia sirve para mejoras de isla y de maestría de pico y azada; la maestría de azada cosecha y replanta cultivos maduros.
+6. Se sacrifican materiales para obtener esencia mineral o vegetal; además, las cosechas naturales elegibles en islas pueden otorgar Esencia Vegetal según sus drops reales. La esencia sirve para mejoras de isla y de maestría de pico y azada; la maestría de azada cosecha y replanta cultivos maduros.
 7. Al alcanzar el nivel máximo del núcleo, el dueño puede realizar una **Dimensional Fracture**: se reinician progresos definidos por el sistema, se destruyen estructuras asociadas y se obtienen prestigio/fragmentos.
 8. Los **Core Fragments** permiten comprar habilidades permanentes del árbol astral, que refuerzan la producción del siguiente ciclo.
 

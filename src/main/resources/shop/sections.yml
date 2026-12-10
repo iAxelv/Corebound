@@ -33,12 +33,12 @@ sections:
     lore:
       - "<gray>Seeds and farming supplies."
       - "<yellow>Click to browse."
-  decoration:
+  mobs:
     slot: 23
-    material: FLOWER_POT
-    display-name: "<light_purple>Decoration"
+    material: ROTTEN_FLESH
+    display-name: "<dark_red>Mobs"
     lore:
-      - "<gray>Make your island your own."
+      - "<gray>Mob drops and rare materials."
       - "<yellow>Click to browse."
   miscellaneous:
     slot: 24

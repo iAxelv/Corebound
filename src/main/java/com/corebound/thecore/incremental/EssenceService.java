@@ -226,6 +226,14 @@ public final class EssenceService {
                 minimumPriceMultiplier, maximumPriceMultiplier, hoursSinceLastSale, lastSaleMillis > 0);
     }
 
+    /** Returns the current island-specific unit price for a configured Vegetal material. */
+    public java.util.Optional<BigDecimal> vegetalUnitPrice(Material material, long islandIndex) {
+        Value value = values.get(material);
+        return value == null || value.type() != Type.VEGETALS
+                ? java.util.Optional.empty()
+                : java.util.Optional.of(currentPrice(islandIndex, material, value));
+    }
+
     public boolean sell(Player player, long islandIndex) {
         Quote quote = quote(player, islandIndex);
         if (quote.isEmpty()) {

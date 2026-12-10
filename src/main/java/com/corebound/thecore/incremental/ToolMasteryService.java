@@ -103,6 +103,7 @@ public final class ToolMasteryService implements Listener {
     private final NamespacedKey lumberjackEnabledKey;
     private final ThreadLocal<Boolean> dispatchingTree = ThreadLocal.withInitial(() -> false);
     private EconomyRewardService economyRewards;
+    private VegetalHarvestService vegetalHarvests;
     private YamlConfiguration config;
     private List<ToolUpgrade> upgrades = List.of();
 
@@ -124,6 +125,12 @@ public final class ToolMasteryService implements Listener {
     public void attachEconomyRewards(EconomyRewardService economyRewards) {
         if (type == ToolType.AXE) {
             this.economyRewards = economyRewards;
+        }
+    }
+
+    public void attachVegetalHarvests(VegetalHarvestService vegetalHarvests) {
+        if (type == ToolType.AXE) {
+            this.vegetalHarvests = vegetalHarvests;
         }
     }
 
@@ -302,6 +309,9 @@ public final class ToolMasteryService implements Listener {
                 List<ItemStack> drops = new ArrayList<>();
                 if (check.isDropItems()) {
                     leaf.getDrops(tool, player).forEach(drop -> drops.add(drop.clone()));
+                }
+                if (vegetalHarvests != null) {
+                    vegetalHarvests.awardCustomBlockBreak(player, leaf, drops, tool);
                 }
                 leaf.setType(Material.AIR, false);
                 deliverDrops(player, leaf, tool, drops);

@@ -1,0 +1,117 @@
+# Mob drops and materials. Every item can be bought and sold at the configured dynamic price.
+# Minecraft has one ink item, INK_SAC (also commonly called squid ink), so it is listed once.
+items:
+  gunpowder:
+    material: GUNPOWDER
+    slot: 0
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  feather:
+    material: FEATHER
+    slot: 1
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  ender_pearl:
+    material: ENDER_PEARL
+    slot: 2
+    price: "20.00"
+    stack-size: 64
+    sales: 0
+  rotten_flesh:
+    material: ROTTEN_FLESH
+    slot: 3
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  arrow:
+    material: ARROW
+    slot: 4
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  bone:
+    material: BONE
+    slot: 5
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  blaze_rod:
+    material: BLAZE_ROD
+    slot: 6
+    price: "12.00"
+    stack-size: 64
+    sales: 0
+  breeze_rod:
+    material: BREEZE_ROD
+    slot: 7
+    price: "20.00"
+    stack-size: 64
+    sales: 0
+  leather:
+    material: LEATHER
+    slot: 8
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  rabbit_hide:
+    material: RABBIT_HIDE
+    slot: 9
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  egg:
+    material: EGG
+    slot: 10
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  ink_sac:
+    material: INK_SAC
+    slot: 11
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  slime_ball:
+    material: SLIME_BALL
+    slot: 12
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  magma_cream:
+    material: MAGMA_CREAM
+    slot: 13
+    price: "10.00"
+    stack-size: 64
+    sales: 0
+  ghast_tear:
+    material: GHAST_TEAR
+    slot: 14
+    price: "25.00"
+    stack-size: 64
+    sales: 0
+  spider_eye:
+    material: SPIDER_EYE
+    slot: 15
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  phantom_membrane:
+    material: PHANTOM_MEMBRANE
+    slot: 16
+    price: "20.00"
+    stack-size: 64
+    sales: 0
+  nether_star:
+    material: NETHER_STAR
+    slot: 17
+    price: "500.00"
+    stack-size: 64
+    sales: 0
+  shulker_shell:
+    material: SHULKER_SHELL
+    slot: 18
+    price: "100.00"
+    stack-size: 64
+    sales: 0

@@ -66,6 +66,7 @@ public final class IslandListener implements Listener {
     private final Messages messages;
     private final NamespacedKey mobIslandKey;
     private final Set<UUID> joinFallProtection = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> pendingVoidRescues = ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> nextStormStrike = new ConcurrentHashMap<>();
     private final Map<UUID, EnvironmentSnapshot> playerEnvironments = new ConcurrentHashMap<>();
     private long environmentTick;
@@ -248,9 +249,11 @@ public final class IslandListener implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        islandService.clearBypass(event.getPlayer().getUniqueId());
-        islandService.clearIslandChat(event.getPlayer().getUniqueId());
-        playerEnvironments.remove(event.getPlayer().getUniqueId());
+        UUID playerId = event.getPlayer().getUniqueId();
+        islandService.clearBypass(playerId);
+        islandService.clearIslandChat(playerId);
+        playerEnvironments.remove(playerId);
+        pendingVoidRescues.remove(playerId);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -278,6 +281,48 @@ public final class IslandListener implements Listener {
                 && joinFallProtection.contains(player.getUniqueId())) {
             event.setCancelled(true);
         }
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onVoidDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+        IslandData island = islandService.islandAt(player.getLocation()).orElse(null);
+        if (!shouldRescueFromVoid(
+                event.getCause(), player.getWorld().getUID(), islandService.islandWorld().getUID(), island != null)) {
+            return;
+        }
+
+        // Cancel before scheduling so the void damage cannot kill the player while the teleport is queued.
+        event.setCancelled(true);
+        UUID playerId = player.getUniqueId();
+        if (island == null || !pendingVoidRescues.add(playerId)) {
+            return;
+        }
+        var scheduled = player.getScheduler().run(plugin, task -> {
+            pendingVoidRescues.remove(playerId);
+            if (!player.isOnline()
+                    || !player.getWorld().getUID().equals(islandService.islandWorld().getUID())) {
+                return;
+            }
+            IslandData currentIsland = islandService.islandAt(player.getLocation()).orElse(null);
+            if (currentIsland == null || currentIsland.index() != island.index()) {
+                return;
+            }
+            islandService.teleportHome(player, currentIsland);
+        }, () -> pendingVoidRescues.remove(playerId));
+        if (scheduled == null) {
+            pendingVoidRescues.remove(playerId);
+        }
+    }
+
+    static boolean shouldRescueFromVoid(
+            EntityDamageEvent.DamageCause cause, UUID playerWorldId, UUID islandWorldId, boolean hasIsland) {
+        return cause == EntityDamageEvent.DamageCause.VOID
+                && playerWorldId != null
+                && playerWorldId.equals(islandWorldId)
+                && hasIsland;
     }
 
     @EventHandler(ignoreCancelled = true)

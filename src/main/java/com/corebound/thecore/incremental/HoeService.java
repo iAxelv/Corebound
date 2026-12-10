@@ -73,6 +73,7 @@ public final class HoeService implements Listener {
     private final ThreadLocal<Boolean> dispatchingBerryArea = ThreadLocal.withInitial(() -> false);
     private final ThreadLocal<Integer> harvestedInAction = ThreadLocal.withInitial(() -> 0);
     private EconomyRewardService economyRewards;
+    private VegetalHarvestService vegetalHarvests;
     private YamlConfiguration config;
     private double cropHarvestExhaustionChance;
     private float actionExhaustionCost;
@@ -91,6 +92,10 @@ public final class HoeService implements Listener {
 
     public void attachEconomyRewards(EconomyRewardService economyRewards) {
         this.economyRewards = economyRewards;
+    }
+
+    public void attachVegetalHarvests(VegetalHarvestService vegetalHarvests) {
+        this.vegetalHarvests = vegetalHarvests;
     }
 
     public void reload() {
@@ -232,6 +237,9 @@ public final class HoeService implements Listener {
         List<ItemStack> drops = new ArrayList<>();
         block.getDrops(tool, player).forEach(drop -> drops.add(drop.clone()));
         addEfficiencyDrops(drops, level(tool, HoeUpgrade.EFFICIENCY));
+        if (vegetalHarvests != null) {
+            vegetalHarvests.awardCustomHarvest(player, block, drops, tool);
+        }
         Ageable ageable = (Ageable) block.getBlockData();
         ageable.setAge(0);
         block.setBlockData(ageable, false);
@@ -290,6 +298,9 @@ public final class HoeService implements Listener {
         List<ItemStack> drops = new ArrayList<>();
         block.getDrops(tool, player).forEach(drop -> drops.add(drop.clone()));
         addEfficiencyDrops(drops, level(tool, HoeUpgrade.EFFICIENCY));
+        if (vegetalHarvests != null) {
+            vegetalHarvests.awardCustomHarvest(player, block, drops, tool);
+        }
         Ageable ageable = (Ageable) block.getBlockData();
         ageable.setAge(Math.min(1, ageable.getMaximumAge()));
         block.setBlockData(ageable, false);

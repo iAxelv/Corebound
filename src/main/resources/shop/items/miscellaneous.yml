@@ -126,12 +126,6 @@ items:
     price: "8.00"
     stack-size: 64
     sales: 0
-  feather:
-    material: FEATHER
-    slot: 25
-    price: "3.00"
-    stack-size: 64
-    sales: 0
   paper:
     material: PAPER
     slot: 27

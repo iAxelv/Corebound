@@ -89,6 +89,86 @@ items:
     type: vegetals
     name: "Beetroot"
     value: 0.7
+  nether_wart:
+    material: NETHER_WART
+    type: vegetals
+    name: "Nether Wart"
+    value: 0.7
+  melon_slice:
+    material: MELON_SLICE
+    type: vegetals
+    name: "Melon Slice"
+    value: 0.05
+  pumpkin:
+    material: PUMPKIN
+    type: vegetals
+    name: "Pumpkin"
+    value: 0.5
+  sweet_berries:
+    material: SWEET_BERRIES
+    type: vegetals
+    name: "Sweet Berries"
+    value: 0.3
+  glow_berries:
+    material: GLOW_BERRIES
+    type: vegetals
+    name: "Glow Berries"
+    value: 0.3
+  brown_mushroom:
+    material: BROWN_MUSHROOM
+    type: vegetals
+    name: "Brown Mushroom"
+    value: 0.25
+  red_mushroom:
+    material: RED_MUSHROOM
+    type: vegetals
+    name: "Red Mushroom"
+    value: 0.25
+  oak_sapling:
+    material: OAK_SAPLING
+    type: vegetals
+    name: "Oak Sapling"
+    value: 0.25
+  spruce_sapling:
+    material: SPRUCE_SAPLING
+    type: vegetals
+    name: "Spruce Sapling"
+    value: 0.25
+  birch_sapling:
+    material: BIRCH_SAPLING
+    type: vegetals
+    name: "Birch Sapling"
+    value: 0.25
+  jungle_sapling:
+    material: JUNGLE_SAPLING
+    type: vegetals
+    name: "Jungle Sapling"
+    value: 0.25
+  acacia_sapling:
+    material: ACACIA_SAPLING
+    type: vegetals
+    name: "Acacia Sapling"
+    value: 0.25
+  dark_oak_sapling:
+    material: DARK_OAK_SAPLING
+    type: vegetals
+    name: "Dark Oak Sapling"
+    value: 0.25
+  mangrove_propagule:
+    material: MANGROVE_PROPAGULE
+    type: vegetals
+    name: "Mangrove Propagule"
+    value: 0.25
+  cherry_sapling:
+    material: CHERRY_SAPLING
+    type: vegetals
+    name: "Cherry Sapling"
+    value: 0.25
+  pale_oak_sapling:
+    material: PALE_OAK_SAPLING
+    type: vegetals
+    name: "Pale Oak Sapling"
+    value: 0.25
   rotten_flesh:
     material: ROTTEN_FLESH
     type: hostiles

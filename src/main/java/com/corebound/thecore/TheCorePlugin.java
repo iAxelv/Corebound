@@ -29,6 +29,7 @@ import com.corebound.thecore.incremental.PylonRepository;
 import com.corebound.thecore.incremental.PylonService;
 import com.corebound.thecore.incremental.PickaxeService;
 import com.corebound.thecore.incremental.HoeService;
+import com.corebound.thecore.incremental.VegetalHarvestService;
 import com.corebound.thecore.incremental.ToolMasteryService;
 import com.corebound.thecore.incremental.SwordService;
 import com.corebound.thecore.incremental.NetheriteToolUpgradeListener;
@@ -68,6 +69,7 @@ public final class TheCorePlugin extends JavaPlugin {
     private CropGeneratorService cropGeneratorService;
     private BatteryService batteryService;
     private EssenceService essenceService;
+    private VegetalHarvestService vegetalHarvestService;
     private PickaxeService pickaxeService;
     private HoeService hoeService;
     private ToolMasteryService axeMasteryService;
@@ -113,7 +115,7 @@ public final class TheCorePlugin extends JavaPlugin {
         saveResourceIfMissing("shop/items/blocks.yml");
         saveResourceIfMissing("shop/items/food.yml");
         saveResourceIfMissing("shop/items/agriculture.yml");
-        saveResourceIfMissing("shop/items/decoration.yml");
+        saveResourceIfMissing("shop/items/mobs.yml");
         saveResourceIfMissing("shop/items/miscellaneous.yml");
         saveResourceIfMissing("economy/rewards.yml");
         saveResourceIfMissing("economy/config.yml");
@@ -210,15 +212,20 @@ public final class TheCorePlugin extends JavaPlugin {
                     new EssenceRepository(new File(getDataFolder(), "data/essences.yml")),
                     new SacrificePriceRepository(new File(getDataFolder(), "data/sacrifice_prices.yml")),
                     new File(getDataFolder(), "values.yml"));
+            vegetalHarvestService = new VegetalHarvestService(
+                    this, islandService, essenceService,
+                    new File(getDataFolder(), "data/vegetal_harvest_placements.yml"));
             pickaxeService = new PickaxeService(
                     this, messages, essenceService, new File(getDataFolder(), "core/pickaxes.yml"));
             hoeService = new HoeService(
                     this, messages, essenceService, new File(getDataFolder(), "core/hoes.yml"));
             hoeService.attachEconomyRewards(economyRewardService);
+            hoeService.attachVegetalHarvests(vegetalHarvestService);
             axeMasteryService = new ToolMasteryService(
                     this, messages, essenceService, new File(getDataFolder(), "core/axes.yml"),
                     ToolMasteryService.ToolType.AXE);
             axeMasteryService.attachEconomyRewards(economyRewardService);
+            axeMasteryService.attachVegetalHarvests(vegetalHarvestService);
             shovelMasteryService = new ToolMasteryService(
                     this, messages, essenceService, new File(getDataFolder(), "core/shovels.yml"),
                     ToolMasteryService.ToolType.SHOVEL);
@@ -333,6 +340,7 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(batteryService.menuListener(), this);
         getServer().getPluginManager().registerEvents(pickaxeService, this);
         getServer().getPluginManager().registerEvents(hoeService, this);
+        getServer().getPluginManager().registerEvents(vegetalHarvestService, this);
         getServer().getPluginManager().registerEvents(new NetheriteToolUpgradeListener(messages), this);
         getServer().getPluginManager().registerEvents(axeMasteryService, this);
         getServer().getPluginManager().registerEvents(shovelMasteryService, this);

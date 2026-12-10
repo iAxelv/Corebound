@@ -25,7 +25,7 @@
 | Battery | Batería | Almacena energía y participa en transferencia/excedentes y producción offline. |
 | Essence | Esencia | Recurso obtenido al sacrificar materiales y usado por mejoras. |
 | Mineral Essence | Esencia mineral | Balance asociado a los materiales configurados en la categoría `ores`. |
-| Vegetal Essence | Esencia vegetal | Balance asociado a los materiales configurados en `vegetals`. |
+| Vegetal Essence | Esencia vegetal | Balance asociado a los materiales configurados en `vegetals`; también puede otorgarse por drops elegibles de cosechas naturales en islas. |
 | Pickaxe Mastery | Maestría de pico | Mejoras del pico compradas con esencia y ligadas al ítem. |
 | Hoe Mastery | Maestría de azada | Mejoras de cosecha ligadas por PDC a cualquier azada; cosecha cultivos maduros, replanta y puede ampliar el área. [`HoeService.java`](../src/main/java/com/corebound/thecore/incremental/HoeService.java), [`HoeUpgrade.java`](../src/main/java/com/corebound/thecore/incremental/HoeUpgrade.java), [`core/hoes.yml`](../src/main/resources/core/hoes.yml). |
 | Fracture / Dimensional Fracture | Fractura / fractura dimensional | Reinicio de progreso del Core al nivel requerido, que concede progreso de prestigio. |
