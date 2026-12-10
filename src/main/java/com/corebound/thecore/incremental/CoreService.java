@@ -66,6 +66,8 @@ public final class CoreService {
     private int rotationSpeedTicks;
     private long comboWindowMillis;
     private long minimumHitIntervalMillis;
+    private double coreHitExhaustionChance;
+    private float actionExhaustionCost;
     private Sound hitSound;
     private float hitSoundVolume;
     private boolean shepardSoundEnabled;
@@ -180,6 +182,14 @@ public final class CoreService {
         int loadedRotationSpeedTicks = loaded.getInt("display.rotation-speed-ticks", 20);
         long loadedComboWindowMillis = loaded.getLong("combo.window-ms", 3000L);
         long loadedMinimumHitIntervalMillis = loaded.getLong("combo.minimum-hit-interval-ms", 250L);
+        double loadedCoreHitExhaustionChance = plugin.getConfig().getDouble("exhaustion.core-hit-chance", 0.20);
+        double loadedActionExhaustionCost = plugin.getConfig().getDouble("exhaustion.cost", 0.5);
+        if (!validProbability(loadedCoreHitExhaustionChance)
+                || !Double.isFinite(loadedActionExhaustionCost) || loadedActionExhaustionCost < 0.0
+                || loadedActionExhaustionCost > Float.MAX_VALUE) {
+            throw new IllegalArgumentException(
+                    "config.yml exhaustion.core-hit-chance must be between 0 and 1 and exhaustion.cost must be finite and non-negative.");
+        }
         if (loadedTextLineWidth <= 0 || loadedRotationSpeedTicks <= 0 || loadedComboWindowMillis <= 0
                 || loadedMinimumHitIntervalMillis <= 0) {
             throw new IllegalArgumentException(
@@ -211,10 +221,16 @@ public final class CoreService {
         rotationSpeedTicks = loadedRotationSpeedTicks;
         comboWindowMillis = loadedComboWindowMillis;
         minimumHitIntervalMillis = loadedMinimumHitIntervalMillis;
+        coreHitExhaustionChance = loadedCoreHitExhaustionChance;
+        actionExhaustionCost = (float) loadedActionExhaustionCost;
         hitSound = loadedHitSound;
         hitSoundVolume = (float) configuredVolume;
         shepardSoundEnabled = loadedShepardEnabled;
         shepardSoundSteps = loadedShepardSteps;
+    }
+
+    private boolean validProbability(double probability) {
+        return Double.isFinite(probability) && probability >= 0.0 && probability <= 1.0;
     }
 
     public void onIslandCreated(IslandCreatedEvent event) {
@@ -732,6 +748,7 @@ public final class CoreService {
         if (hitResult == null) {
             return;
         }
+        applyCoreHitExhaustion(player);
         if (economyRewards != null) {
             economyRewards.tryReward(RewardActivity.CORE, player);
         }
@@ -760,6 +777,13 @@ public final class CoreService {
         }
         updateCoreVisuals(updated, now);
         scheduleComboExpiration(entity, updated);
+    }
+
+    private void applyCoreHitExhaustion(Player player) {
+        if (ExhaustionMath.roll(coreHitExhaustionChance, ThreadLocalRandom.current().nextDouble())) {
+            player.getScheduler().run(plugin, task -> player.setExhaustion(
+                    ExhaustionMath.addCost(player.getExhaustion(), actionExhaustionCost)), null);
+        }
     }
 
     private void playHitSound(org.bukkit.entity.Entity entity, long islandIndex, CoreRecord updated) {

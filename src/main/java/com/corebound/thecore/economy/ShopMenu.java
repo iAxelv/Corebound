@@ -202,7 +202,7 @@ public final class ShopMenu implements Listener {
 
     private void openQuantity(Player player, EconomyService.ShopItem item, int amount, boolean selling) {
         YamlConfiguration layout = economy.layoutConfig();
-        int selectedAmount = selling ? Math.max(0, amount) : clamp(amount, item);
+        int selectedAmount = selling ? Math.max(0, amount) : clampPurchaseQuantity(amount);
         Holder holder = new Holder(View.QUANTITY, item.section(), item.id(), selectedAmount, selling, 0);
         holder.inventory = Bukkit.createInventory(holder, layout.getInt("quantity.size", 54),
                 component(layout.getString("quantity.title", "Choose quantity")));
@@ -264,7 +264,7 @@ public final class ShopMenu implements Listener {
 
     private void openStacks(Player player, EconomyService.ShopItem item, int returnAmount) {
         YamlConfiguration layout = economy.layoutConfig();
-        Holder holder = new Holder(View.STACKS, item.section(), item.id(), clamp(returnAmount, item), false, 0);
+        Holder holder = new Holder(View.STACKS, item.section(), item.id(), clampPurchaseQuantity(returnAmount), false, 0);
         holder.inventory = Bukkit.createInventory(holder, layout.getInt("stacks.size", 18),
                 component(layout.getString("stacks.title", "Choose stacks")));
         setPanels(holder.inventory, layout.getConfigurationSection("stacks.panels"));
@@ -492,7 +492,7 @@ public final class ShopMenu implements Listener {
         Material material = Material.matchMaterial(name);
         return material == null || !material.isItem() ? Material.BARRIER : material;
     }
-    private int clamp(int amount, EconomyService.ShopItem item) {
-        return Math.max(1, Math.min(item.stackSize() * 9, amount));
+    static int clampPurchaseQuantity(int amount) {
+        return Math.max(1, Math.min(64, amount));
     }
 }

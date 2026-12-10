@@ -74,6 +74,8 @@ public final class HoeService implements Listener {
     private final ThreadLocal<Integer> harvestedInAction = ThreadLocal.withInitial(() -> 0);
     private EconomyRewardService economyRewards;
     private YamlConfiguration config;
+    private double cropHarvestExhaustionChance;
+    private float actionExhaustionCost;
 
     public HoeService(JavaPlugin plugin, Messages messages, EssenceService essence, File configFile) {
         this.plugin = plugin;
@@ -106,6 +108,16 @@ public final class HoeService implements Listener {
         }
         messages.localize(loaded);
         validate(loaded);
+        double loadedHarvestChance = plugin.getConfig().getDouble("exhaustion.crop-harvest-chance", 0.10);
+        double loadedExhaustionCost = plugin.getConfig().getDouble("exhaustion.cost", 0.5);
+        if (!Double.isFinite(loadedHarvestChance) || loadedHarvestChance < 0.0 || loadedHarvestChance > 1.0
+                || !Double.isFinite(loadedExhaustionCost) || loadedExhaustionCost < 0.0
+                || loadedExhaustionCost > Float.MAX_VALUE) {
+            throw new IllegalArgumentException(
+                    "config.yml exhaustion.crop-harvest-chance must be between 0 and 1 and exhaustion.cost must be finite and non-negative.");
+        }
+        cropHarvestExhaustionChance = loadedHarvestChance;
+        actionExhaustionCost = (float) loadedExhaustionCost;
         config = loaded;
     }
 
@@ -225,6 +237,7 @@ public final class HoeService implements Listener {
         block.setBlockData(ageable, false);
         deliverDrops(player, block, tool, drops);
         damageHoe(player, tool);
+        applyHarvestExhaustion(player);
         harvestedInAction.set(harvestedInAction.get() + 1);
     }
 
@@ -282,7 +295,15 @@ public final class HoeService implements Listener {
         block.setBlockData(ageable, false);
         deliverDrops(player, block, tool, drops);
         damageHoe(player, tool);
+        applyHarvestExhaustion(player);
         harvestedInAction.set(harvestedInAction.get() + 1);
+    }
+
+    private void applyHarvestExhaustion(Player player) {
+        if (ExhaustionMath.roll(cropHarvestExhaustionChance, ThreadLocalRandom.current().nextDouble())) {
+            player.getScheduler().run(plugin, task -> player.setExhaustion(
+                    ExhaustionMath.addCost(player.getExhaustion(), actionExhaustionCost)), null);
+        }
     }
 
     private void rewardHoeHarvest(Player player) {

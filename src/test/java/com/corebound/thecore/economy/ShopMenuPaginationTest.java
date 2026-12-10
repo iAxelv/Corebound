@@ -13,4 +13,12 @@ class ShopMenuPaginationTest {
         assertEquals(2, ShopMenu.pageCount(46, contentSlots));
         assertEquals(3, ShopMenu.pageCount(91, contentSlots));
     }
+
+    @Test
+    void regularPurchaseQuantityIsLimitedToOneStack() {
+        assertEquals(1, ShopMenu.clampPurchaseQuantity(-5));
+        assertEquals(1, ShopMenu.clampPurchaseQuantity(1));
+        assertEquals(64, ShopMenu.clampPurchaseQuantity(64));
+        assertEquals(64, ShopMenu.clampPurchaseQuantity(128));
+    }
 }
