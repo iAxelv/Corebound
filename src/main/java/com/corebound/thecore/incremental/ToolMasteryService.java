@@ -1,6 +1,7 @@
 package com.corebound.thecore.incremental;
 
 import com.corebound.thecore.config.ConfigFiles;
+import com.corebound.thecore.economy.EconomyRewardService;
 import com.corebound.thecore.message.Messages;
 import java.io.File;
 import java.io.IOException;
@@ -101,6 +102,7 @@ public final class ToolMasteryService implements Listener {
     private final NamespacedKey loreSizeKey;
     private final NamespacedKey lumberjackEnabledKey;
     private final ThreadLocal<Boolean> dispatchingTree = ThreadLocal.withInitial(() -> false);
+    private EconomyRewardService economyRewards;
     private YamlConfiguration config;
     private List<ToolUpgrade> upgrades = List.of();
 
@@ -117,6 +119,12 @@ public final class ToolMasteryService implements Listener {
         loreSizeKey = new NamespacedKey(plugin, type.key + "_lore_size");
         lumberjackEnabledKey = new NamespacedKey(plugin, "axe_lumberjack_enabled");
         reload();
+    }
+
+    public void attachEconomyRewards(EconomyRewardService economyRewards) {
+        if (type == ToolType.AXE) {
+            this.economyRewards = economyRewards;
+        }
     }
 
     public void reload() {
@@ -275,6 +283,9 @@ public final class ToolMasteryService implements Listener {
                     log.getDrops(tool, player).forEach(drop -> drops.add(drop.clone()));
                 }
                 addExtraWood(drops, tool);
+                if (log.equals(origin) && economyRewards != null) {
+                    economyRewards.onTreeLogBreak(log, player);
+                }
                 log.setType(Material.AIR, false);
                 deliverDrops(player, log, tool, drops);
                 damageTool(player, tool);

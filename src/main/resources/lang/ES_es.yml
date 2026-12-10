@@ -270,6 +270,8 @@ economy-activity:
   core: "golpe al Núcleo"
   mining: "minería"
   hoe: "cosecha con azada"
+  logging: "tala de troncos"
+  mob-kill: "eliminación de mobs"
 hoe-ui:
   upgrade-efficiency: "Eficiencia"
   upgrade-repair: "Reparación"

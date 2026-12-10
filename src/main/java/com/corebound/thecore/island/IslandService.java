@@ -321,11 +321,41 @@ public final class IslandService {
             return Optional.empty();
         }
         return repository.byIndex(index)
-                .filter(island -> {
-                    double radius = islandRadius(island);
-                    return Math.abs(location.getBlockX() - island.centerX()) <= radius
-                            && Math.abs(location.getBlockZ() - island.centerZ()) <= radius;
-                });
+                .filter(island -> IslandSpawnArea.containsBlock(
+                        location.getBlockX(), location.getBlockZ(), island.centerX(), island.centerZ(),
+                        islandRadius(island)));
+    }
+
+    /**
+     * Returns the island whose play area intersects the location's chunk, if any.
+     * This is intentionally broader than {@link #islandAt(Location)} and is only for
+     * spawn checks that must also reject mobs appearing just beyond an island border.
+     */
+    public Optional<IslandData> islandIntersectingChunk(Location location) {
+        if (location.getWorld() == null || !location.getWorld().getUID().equals(world.getUID())
+                || gridDistance <= 0) {
+            return Optional.empty();
+        }
+
+        int chunkX = Math.floorDiv(location.getBlockX(), 16);
+        int chunkZ = Math.floorDiv(location.getBlockZ(), 16);
+        long nearestGridX = Math.round((chunkX * 16.0 + 7.5) / gridDistance);
+        long nearestGridZ = Math.round((chunkZ * 16.0 + 7.5) / gridDistance);
+        for (long gridX = nearestGridX - 1; gridX <= nearestGridX + 1; gridX++) {
+            for (long gridZ = nearestGridZ - 1; gridZ <= nearestGridZ + 1; gridZ++) {
+                try {
+                    Optional<IslandData> candidate = repository.byIndex(IslandGrid.indexAt(gridX, gridZ))
+                            .filter(island -> IslandSpawnArea.intersectsChunk(
+                                    chunkX, chunkZ, island.centerX(), island.centerZ(), islandRadius(island)));
+                    if (candidate.isPresent()) {
+                        return candidate;
+                    }
+                } catch (IllegalArgumentException | ArithmeticException ignored) {
+                    // A candidate outside the spiral's representable grid cannot contain an island.
+                }
+            }
+        }
+        return Optional.empty();
     }
 
     public double islandRadius() {

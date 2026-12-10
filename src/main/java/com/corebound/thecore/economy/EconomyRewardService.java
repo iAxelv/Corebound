@@ -14,15 +14,19 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
+import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /** Pays configured small rewards through the registered currency-account API. */
@@ -31,6 +35,7 @@ public final class EconomyRewardService implements Listener {
     private final Messages messages;
     private final File configFile;
     private final MiningPlacementStore miningPlacements;
+    private final NamespacedKey mobDeathRewardedKey;
     private final AtomicBoolean missingAccountWarningLogged = new AtomicBoolean();
     private Map<RewardActivity, EconomyRewardMath.RewardRange> rewards = Map.of();
 
@@ -39,6 +44,7 @@ public final class EconomyRewardService implements Listener {
         this.messages = messages;
         this.configFile = configFile;
         miningPlacements = new MiningPlacementStore(miningPlacementsFile);
+        mobDeathRewardedKey = new NamespacedKey(plugin, "mob_death_rewarded");
         reload();
     }
 
@@ -103,35 +109,64 @@ public final class EconomyRewardService implements Listener {
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onMiningBlockPlace(BlockPlaceEvent event) {
+    public void onRewardBlockPlace(BlockPlaceEvent event) {
         Block block = event.getBlockPlaced();
-        if (!EconomyRewardMath.isOreBlock(block.getType())) {
+        if (!EconomyRewardMath.isOreBlock(block.getType()) && !EconomyRewardMath.isLogBlock(block.getType())) {
             return;
         }
         try {
             miningPlacements.mark(block);
         } catch (IOException exception) {
             plugin.getLogger().log(Level.WARNING,
-                    "Could not persist player-placed mining block at " + describe(block) + ".", exception);
+                    "Could not persist player-placed reward block at " + describe(block) + ".", exception);
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onMiningBlockBreak(BlockBreakEvent event) {
+    public void onRewardBlockBreak(BlockBreakEvent event) {
         Block block = event.getBlock();
-        if (!EconomyRewardMath.isOreBlock(block.getType())) {
+        if (EconomyRewardMath.isOreBlock(block.getType())) {
+            boolean playerPlaced = removePlacement(block);
+            if (EconomyRewardMath.isRewardEligibleMiningBlock(block.getType(), playerPlaced)) {
+                tryReward(RewardActivity.MINING, event.getPlayer());
+            }
+        } else if (EconomyRewardMath.isLogBlock(block.getType())) {
+            onTreeLogBreak(block, event.getPlayer());
+        }
+    }
+
+    /** Handles the origin log, whose synthetic lumberjack break event is intentionally cancelled. */
+    public void onTreeLogBreak(Block block, Player player) {
+        boolean playerPlaced = removePlacement(block);
+        if (EconomyRewardMath.isRewardEligibleLogBlock(block.getType(), playerPlaced)) {
+            tryReward(RewardActivity.LOGGING, player);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMobDeath(EntityDeathEvent event) {
+        LivingEntity entity = event.getEntity();
+        Player killer = entity.getKiller();
+        boolean eligible = EconomyRewardMath.isEligibleMobKill(
+                killer != null, entity instanceof Player, entity.getEntitySpawnReason());
+        boolean alreadyRewarded = entity.getPersistentDataContainer()
+                .has(mobDeathRewardedKey, PersistentDataType.BYTE);
+        if (!EconomyRewardMath.shouldClaimMobKillReward(eligible, alreadyRewarded)) {
             return;
         }
+        entity.getPersistentDataContainer().set(mobDeathRewardedKey, PersistentDataType.BYTE, (byte) 1);
+        tryReward(RewardActivity.MOB_KILL, killer);
+    }
+
+    private boolean removePlacement(Block block) {
         boolean playerPlaced = miningPlacements.contains(block);
         try {
             miningPlacements.remove(block);
         } catch (IOException exception) {
             plugin.getLogger().log(Level.WARNING,
-                    "Could not update mining placement data at " + describe(block) + ".", exception);
+                    "Could not update reward placement data at " + describe(block) + ".", exception);
         }
-        if (EconomyRewardMath.isRewardEligibleMiningBlock(block.getType(), playerPlaced)) {
-            tryReward(RewardActivity.MINING, event.getPlayer());
-        }
+        return playerPlaced;
     }
 
     private BigDecimal decimal(ConfigurationSection section, String key) {

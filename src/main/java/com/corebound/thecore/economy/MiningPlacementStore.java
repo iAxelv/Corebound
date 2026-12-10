@@ -9,7 +9,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.configuration.file.YamlConfiguration;
 
-/** Persists ore/mineral block placements so they cannot be mined repeatedly for rewards. */
+/** Persists player-placed ore and log blocks so they cannot be harvested for rewards. */
 final class MiningPlacementStore {
     private final File file;
     private final Set<String> playerPlacedBlocks = new HashSet<>();

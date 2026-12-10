@@ -56,6 +56,38 @@ public final class EconomyRewardMath {
         return !playerPlaced && isOreBlock(material);
     }
 
+    public static boolean isRewardEligibleLogBlock(org.bukkit.Material material, boolean playerPlaced) {
+        return !playerPlaced && isLogBlock(material);
+    }
+
+    public static boolean shouldClaimMobKillReward(boolean eligible, boolean alreadyRewarded) {
+        return eligible && !alreadyRewarded;
+    }
+
+    public static boolean isEligibleMobKill(
+            boolean playerKiller,
+            boolean playerVictim,
+            org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason spawnReason) {
+        return playerKiller && !playerVictim && spawnReason != null
+                && (spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL
+                        || spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.JOCKEY
+                        || spawnReason == org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.PATROL);
+    }
+
+    public static boolean isLogBlock(org.bukkit.Material material) {
+        return material != null && isLogBlockName(material.name());
+    }
+
+    /** Pure material-name check for rewardable tree trunks. */
+    public static boolean isLogBlockName(String name) {
+        if (name == null || name.isBlank()) {
+            return false;
+        }
+        return name.endsWith("_LOG") || name.endsWith("_WOOD") || name.endsWith("_STEM")
+                || name.endsWith("_HYPHAE") || name.equals("BAMBOO_BLOCK")
+                || name.equals("STRIPPED_BAMBOO_BLOCK");
+    }
+
     public static boolean isOreBlock(org.bukkit.Material material) {
         if (material == null || !material.isBlock()) {
             return false;

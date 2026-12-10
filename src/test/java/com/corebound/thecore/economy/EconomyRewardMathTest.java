@@ -48,6 +48,33 @@ class EconomyRewardMathTest {
         assertFalse(EconomyRewardMath.isOreBlockName(null));
     }
 
+    @Test
+    void logRewardsExcludePlayerPlacedBlocksAndNonLogs() {
+        assertTrue(EconomyRewardMath.isLogBlockName("OAK_LOG"));
+        assertTrue(EconomyRewardMath.isLogBlockName("STRIPPED_CRIMSON_HYPHAE"));
+        assertTrue(EconomyRewardMath.isLogBlockName("BAMBOO_BLOCK"));
+        assertTrue(EconomyRewardMath.isRewardEligibleLogBlock(org.bukkit.Material.OAK_LOG, false));
+        assertFalse(EconomyRewardMath.isRewardEligibleLogBlock(org.bukkit.Material.OAK_LOG, true));
+        assertFalse(EconomyRewardMath.isLogBlockName("OAK_PLANKS"));
+        assertFalse(EconomyRewardMath.isLogBlockName(null));
+    }
+
+    @Test
+    void mobRewardsRequirePlayerKillsOfNaturallyGeneratedNonPlayers() {
+        var natural = org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.NATURAL;
+        assertTrue(EconomyRewardMath.isEligibleMobKill(true, false, natural));
+        assertTrue(EconomyRewardMath.shouldClaimMobKillReward(true, false));
+        assertFalse(EconomyRewardMath.shouldClaimMobKillReward(true, true));
+        assertFalse(EconomyRewardMath.shouldClaimMobKillReward(false, false));
+        assertFalse(EconomyRewardMath.isEligibleMobKill(false, false, natural));
+        assertFalse(EconomyRewardMath.isEligibleMobKill(true, true, natural));
+        assertFalse(EconomyRewardMath.isEligibleMobKill(true, false,
+                org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.SPAWNER));
+        assertFalse(EconomyRewardMath.isEligibleMobKill(true, false,
+                org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.BREEDING));
+        assertFalse(EconomyRewardMath.isEligibleMobKill(true, false, null));
+    }
+
     private EconomyRewardMath.RewardRange range(double chance, String minimum, String maximum) {
         return new EconomyRewardMath.RewardRange(
                 chance, new BigDecimal(minimum), new BigDecimal(maximum));

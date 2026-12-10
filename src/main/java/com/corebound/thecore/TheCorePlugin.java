@@ -218,6 +218,7 @@ public final class TheCorePlugin extends JavaPlugin {
             axeMasteryService = new ToolMasteryService(
                     this, messages, essenceService, new File(getDataFolder(), "core/axes.yml"),
                     ToolMasteryService.ToolType.AXE);
+            axeMasteryService.attachEconomyRewards(economyRewardService);
             shovelMasteryService = new ToolMasteryService(
                     this, messages, essenceService, new File(getDataFolder(), "core/shovels.yml"),
                     ToolMasteryService.ToolType.SHOVEL);

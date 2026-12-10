@@ -270,6 +270,8 @@ economy-activity:
   core: "Core hit"
   mining: "mining"
   hoe: "hoe harvest"
+  logging: "log harvesting"
+  mob-kill: "mob kill"
 hoe-ui:
   upgrade-efficiency: "Efficiency"
   upgrade-repair: "Repair"

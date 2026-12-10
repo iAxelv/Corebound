@@ -13,3 +13,11 @@ rewards:
     chance-percent: 12.0
     minimum: 0.25
     maximum: 2.50
+  logging:
+    chance-percent: 5.0
+    minimum: 0.10
+    maximum: 0.50
+  mob-kill:
+    chance-percent: 8.0
+    minimum: 0.25
+    maximum: 1.50

@@ -337,25 +337,34 @@ public final class IslandListener implements Listener {
                 .ifPresent(island -> event.setNewCurrent(event.getOldCurrent()));
     }
 
-    @EventHandler(ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onCreatureSpawn(CreatureSpawnEvent event) {
-        islandService.islandAt(event.getLocation()).ifPresent(island -> {
-            IslandSettings settings = island.settings();
-            if (event.getSpawnReason() == CreatureSpawnEvent.SpawnReason.SPAWNER && !settings.spawners()
-                    || event.getEntity() instanceof Enemy && !settings.hostileMobs()
-                    || !(event.getEntity() instanceof Enemy) && !settings.passiveMobs()) {
-                event.setCancelled(true);
-            }
-        });
+        boolean hostile = event.getEntity() instanceof Enemy;
+        IslandData island = islandService.islandAt(event.getLocation()).orElse(null);
+        IslandData chunkIsland = hostile && island == null
+                ? islandService.islandIntersectingChunk(event.getLocation()).orElse(null)
+                : null;
+        IslandData settingsIsland = island != null ? island : chunkIsland;
+        if (settingsIsland != null && IslandMobSpawnPolicy.shouldCancel(
+                event.getSpawnReason(), hostile, island != null, island != null || chunkIsland != null,
+                settingsIsland.settings())) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler
     public void onEntitiesLoad(EntitiesLoadEvent event) {
         event.getEntities().stream()
                 .filter(entity -> entity instanceof Enemy)
-                .filter(entity -> islandService.islandAt(entity.getLocation())
-                        .map(island -> !island.settings().hostileMobs())
-                        .orElse(false))
+                .filter(entity -> {
+                    IslandData island = islandService.islandAt(entity.getLocation()).orElse(null);
+                    boolean insideIsland = island != null;
+                    if (island == null) {
+                        island = islandService.islandIntersectingChunk(entity.getLocation()).orElse(null);
+                    }
+                    return island != null && IslandMobSpawnPolicy.shouldRemoveLoadedHostile(
+                            entity.getEntitySpawnReason(), insideIsland, true, island.settings().hostileMobs());
+                })
                 .forEach(org.bukkit.entity.Entity::remove);
     }
 

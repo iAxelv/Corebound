@@ -3,7 +3,9 @@ package com.corebound.thecore.economy;
 public enum RewardActivity {
     CORE("core"),
     MINING("mining"),
-    HOE("hoe");
+    HOE("hoe"),
+    LOGGING("logging"),
+    MOB_KILL("mob-kill");
 
     private final String path;
 
