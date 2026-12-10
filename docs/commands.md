@@ -7,15 +7,27 @@ Las declaraciones oficiales están en `src/main/resources/plugin.yml`; el despac
 | Sintaxis | Requisito | Función |
 |---|---|---|
 | `/core reload` | `thecore.admin` | Valida y recarga configuración/idioma/menús/servicios recargables. No recarga `plugins/Corebound/data/*.yml`; cambiar `world.name` exige reinicio. |
+| `/core eco <give\|take\|set\|remove> <jugador> <cantidad>` | `thecore.admin` | Modifica el saldo de un jugador. `remove` deja el saldo en cero; `set` acepta cero. |
 
-El comando de consola puede ejecutar `/core reload`, sujeto al permiso admin; `/is` requiere jugador. Un uso inválido produce el mensaje de uso. Los errores se registran en log y se comunican al emisor.
+El comando de consola puede ejecutar `/core reload` y `/core eco`, sujeto al permiso admin; `/is`, `/pay`, `/balance` y `/shop` requieren jugador. Un uso inválido produce el mensaje de uso. Los errores se registran en log y se comunican al emisor.
+
+## `/shop`, `/pay` y `/balance`
+
+| Sintaxis | Requisito | Función |
+|---|---|---|
+| `/shop` | Ninguno | Abre la tienda por secciones. El flujo es sección → artículo → cantidad (`-64/-32/-16/-1`, `+1/+16/+32/+64`, compra y cancelar) → compra por stacks de 1 a 9. |
+| `/pay <jugador> <cantidad>` | Ninguno | Transfiere puntos de tu saldo a otro jugador conocido. Rechaza autopagos, saldo insuficiente e importes inválidos. |
+| `/balance` | Ninguno | Muestra tu propio saldo. |
+| `/balance <jugador>` | `thecore.economy.balance.others` o `thecore.admin` | Muestra el saldo de otro jugador. |
+
+Los importes aceptan `1000`, `1000.50`, `1.000,50` y `400,32`. La presentación usa punto para miles y coma para decimales (`1.000,00`); los placeholders compactos usan `1k` y `1M`.
 
 ## `/is`
 
 `plugin.yml` declara el árbol general:
 
 ```text
-/is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename>
+/is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename|bank>
 ```
 
 | Comando | Argumentos | Permiso interno o condición notable | Resultado |
@@ -42,8 +54,9 @@ El comando de consola puede ejecutar `/core reload`, sujeto al permiso admin; `/
 | `/is promote <jugador>` / `/is demote <jugador>` | Miembro | `promote` | Cambia rango según jerarquía. |
 | `/is setspawn` | Ninguno | `set-spawn` | Guarda la posición actual como spawn de isla. |
 | `/is rename <nombre>` | Nuevo nombre | `rename` | Cambia nombre si es válido y único. |
+| `/is bank` | Ninguno | Dueño o miembro; depósito usa `bank-deposit`, retiro usa `bank-withdraw` | Abre el banco compartido de la isla. |
 
-Los nombres de permisos internos se representan en `IslandPermission` como `INVITE`, `DELETE`, `RENAME`, `KICK_USERS`, `OPEN_CLOSE`, `PROMOTE`, `SET_SPAWN`, `MANAGE_PERMS`, `SETTINGS` y `MANAGE_UPGRADES`; las claves visibles/configurables usan formato como `manage-perms`. El propietario conserva controles propios adicionales. La definición de acceso se puede personalizar por rango y override.
+Los nombres de permisos internos se representan en `IslandPermission` como `INVITE`, `DELETE`, `RENAME`, `KICK_USERS`, `OPEN_CLOSE`, `PROMOTE`, `SET_SPAWN`, `MANAGE_PERMS`, `SETTINGS`, `MANAGE_UPGRADES`, `BANK_DEPOSIT` y `BANK_WITHDRAW`; las claves visibles/configurables incluyen `manage-perms`, `bank-deposit` y `bank-withdraw`. Los permisos bancarios requieren Administrador por defecto. El propietario conserva controles propios adicionales. La definición de acceso se puede personalizar por rango y override.
 
 ## Permisos Bukkit
 
@@ -53,13 +66,14 @@ Los nombres de permisos internos se representan en `IslandPermission` como `INVI
 | `thecore.admin` | `op` | Acceso administrativo y `/core reload`. |
 | `thecore.build` | `false` | Bypass de parte de la protección de construcción/interacción. |
 | `thecore.bypass` | `op` | Acceso de visita a islas cerradas cuando el modo bypass está activo. |
+| `thecore.economy.balance.others` | `op` | Permite `/balance <jugador>`. |
 | `thecore.*` | `false` | Agrupa los permisos hijos declarados en `plugin.yml`. |
 
 Estos permisos no reemplazan `IslandPermission`: el permiso Bukkit habilita la entrada al comando/función global, mientras que los permisos internos determinan qué puede hacer un jugador en una isla concreta.
 
 ## Autocompletado y ejemplos
 
-`CoreCommand` sugiere subcomandos de `/is`; jugadores en línea para `invite`, `kick`, `ban` y `unban`; invitadores pendientes para `accept`; y miembros para `transfer`, `promote`, `demote` y `perms`. Para `/core` sugiere `reload` a quien tenga permiso.
+`CoreCommand` sugiere subcomandos de `/is`; jugadores en línea para `invite`, `kick`, `ban` y `unban`; invitadores pendientes para `accept`; y miembros para `transfer`, `promote`, `demote` y `perms`. Para `/core` sugiere `reload`/`eco` a quien tenga permiso; `EconomyCommand` completa `/pay` y `/balance <jugador>`.
 
 ```text
 /is create MiIsla

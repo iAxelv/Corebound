@@ -1,0 +1,219 @@
+# Buy-only building blocks. Display names stay in the client's language when
+# omitted; add "display-name" and "lore" to customize an entry.
+items:
+  stone:
+    material: STONE
+    slot: 0
+    price: "2.50"
+    stack-size: 64
+    sales: 0
+  cobblestone:
+    material: COBBLESTONE
+    slot: 1
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  stone_bricks:
+    material: STONE_BRICKS
+    slot: 2
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  smooth_stone:
+    material: SMOOTH_STONE
+    slot: 3
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  deepslate:
+    material: DEEPSLATE
+    slot: 4
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  cobbled_deepslate:
+    material: COBBLED_DEEPSLATE
+    slot: 5
+    price: "2.50"
+    stack-size: 64
+    sales: 0
+  deepslate_bricks:
+    material: DEEPSLATE_BRICKS
+    slot: 6
+    price: "4.50"
+    stack-size: 64
+    sales: 0
+  andesite:
+    material: ANDESITE
+    slot: 7
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  diorite:
+    material: DIORITE
+    slot: 8
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  granite:
+    material: GRANITE
+    slot: 9
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  tuff:
+    material: TUFF
+    slot: 10
+    price: "2.50"
+    stack-size: 64
+    sales: 0
+  calcite:
+    material: CALCITE
+    slot: 11
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  dirt:
+    material: DIRT
+    slot: 12
+    price: "1.50"
+    stack-size: 64
+    sales: 0
+  grass_block:
+    material: GRASS_BLOCK
+    slot: 13
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  sand:
+    material: SAND
+    slot: 14
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  gravel:
+    material: GRAVEL
+    slot: 15
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  clay:
+    material: CLAY
+    slot: 16
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  bricks:
+    material: BRICKS
+    slot: 17
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  nether_bricks:
+    material: NETHER_BRICKS
+    slot: 18
+    price: "7.00"
+    stack-size: 64
+    sales: 0
+  netherrack:
+    material: NETHERRACK
+    slot: 19
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  obsidian:
+    material: OBSIDIAN
+    slot: 20
+    price: "12.00"
+    stack-size: 64
+    sales: 0
+  quartz_block:
+    material: QUARTZ_BLOCK
+    slot: 21
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  oak_log:
+    material: OAK_LOG
+    slot: 22
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  spruce_log:
+    material: SPRUCE_LOG
+    slot: 23
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  birch_log:
+    material: BIRCH_LOG
+    slot: 24
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  jungle_log:
+    material: JUNGLE_LOG
+    slot: 25
+    price: "5.50"
+    stack-size: 64
+    sales: 0
+  acacia_log:
+    material: ACACIA_LOG
+    slot: 26
+    price: "5.50"
+    stack-size: 64
+    sales: 0
+  dark_oak_log:
+    material: DARK_OAK_LOG
+    slot: 27
+    price: "5.50"
+    stack-size: 64
+    sales: 0
+  mangrove_log:
+    material: MANGROVE_LOG
+    slot: 28
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  cherry_log:
+    material: CHERRY_LOG
+    slot: 29
+    price: "6.50"
+    stack-size: 64
+    sales: 0
+  oak_planks:
+    material: OAK_PLANKS
+    slot: 30
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  spruce_planks:
+    material: SPRUCE_PLANKS
+    slot: 31
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  birch_planks:
+    material: BIRCH_PLANKS
+    slot: 32
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  jungle_planks:
+    material: JUNGLE_PLANKS
+    slot: 33
+    price: "3.50"
+    stack-size: 64
+    sales: 0
+  acacia_planks:
+    material: ACACIA_PLANKS
+    slot: 34
+    price: "3.50"
+    stack-size: 64
+    sales: 0
+  dark_oak_planks:
+    material: DARK_OAK_PLANKS
+    slot: 35
+    price: "3.50"
+    stack-size: 64
+    sales: 0

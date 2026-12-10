@@ -1,0 +1,88 @@
+menu:
+  title: "<dark_gray>Hoes Mastery"
+  rows: 6
+  panel: LIME_STAINED_GLASS_PANE
+  back-slot: 49
+  back-material: ARROW
+  back-name: "<red>Close"
+  active-header: "<dark_gray><strikethrough>--------------------"
+  active-line: "<gray>%name%: <green>%level%<gray>/<green>%max%"
+  active-chance-line: "<gray>Extra crop drop chance: <yellow>%chance%%"
+  active-area-line: "<gray>Harvest area: <yellow>%area%x%area%"
+  status:
+    available: "<yellow>Click to upgrade."
+    max-level: "<green>Maximum level reached."
+    cost: "<gray>Cost: <aqua>%mineral% Mineral Essence <gray>+ <green>%vegetal% Vegetal Essence"
+items:
+  efficiency:
+    material: GOLDEN_HOE
+    slot: 20
+    display-name: "<aqua>Efficiency <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Chance to duplicate crop drops."
+      - "<gray>Current chance: <yellow>%chance%%"
+      - "<dark_gray>This is custom mastery, not vanilla Efficiency."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 100.0
+    base-vegetal-cost: 50.0
+    cost-multiplier: 1.65
+    max-level: 10
+  repair:
+    material: EXPERIENCE_BOTTLE
+    slot: 22
+    display-name: "<light_purple>Repair <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Mends this hoe with collected XP."
+      - "<gray>Uses the Mending enchantment."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 200.0
+    base-vegetal-cost: 150.0
+    cost-multiplier: 1.75
+    max-level: 1
+  durability:
+    material: ANVIL
+    slot: 24
+    display-name: "<gold>Durability <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Reduces the chance of losing durability."
+      - "<gray>Uses the Unbreaking enchantment."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 125.0
+    base-vegetal-cost: 100.0
+    cost-multiplier: 1.65
+    max-level: 10
+  telekinesis:
+    material: HOPPER
+    slot: 30
+    display-name: "<yellow>Telekinesis <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Harvest drops go straight"
+      - "<gray>into your inventory."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 250.0
+    base-vegetal-cost: 250.0
+    cost-multiplier: 1.8
+    max-level: 1
+  area:
+    material: CRAFTING_TABLE
+    slot: 32
+    display-name: "<green>Area <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Harvest mature crops in an area."
+      - "<gray>Current area: <yellow>%area%x%area%"
+      - "<gray>Level 0: 1x1; level 4: 5x5."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 300.0
+    base-vegetal-cost: 300.0
+    cost-multiplier: 2.0
+    max-level: 4

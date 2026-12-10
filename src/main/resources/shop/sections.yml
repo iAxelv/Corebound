@@ -1,0 +1,38 @@
+title: "<dark_green>Corebound Shop"
+size: 54
+sections:
+  blocks:
+    slot: 19
+    material: BRICKS
+    display-name: "<gold>Blocks"
+    lore:
+      - "<gray>Building blocks and materials."
+      - "<yellow>Click to browse."
+  food:
+    slot: 21
+    material: COOKED_BEEF
+    display-name: "<red>Food"
+    lore:
+      - "<gray>Food to keep you going."
+      - "<yellow>Click to browse."
+  agriculture:
+    slot: 23
+    material: WHEAT
+    display-name: "<green>Agriculture"
+    lore:
+      - "<gray>Seeds and farming supplies."
+      - "<yellow>Click to browse."
+  decoration:
+    slot: 25
+    material: FLOWER_POT
+    display-name: "<light_purple>Decoration"
+    lore:
+      - "<gray>Make your island your own."
+      - "<yellow>Click to browse."
+  miscellaneous:
+    slot: 31
+    material: ENDER_PEARL
+    display-name: "<aqua>Miscellaneous"
+    lore:
+      - "<gray>Useful odds and ends."
+      - "<yellow>Click to browse."

@@ -96,6 +96,17 @@ weather and time are refreshed only on island entry or settings changes.
   `plugins/Corebound/lang/ES_es.yml`
 - Per-island combat, damage, weather/time visuals, explosions, fluids,
   redstone, mob and spawner controls
+- Player economy with `/balance`, `/pay`, and `/core eco <give|take|set|remove>`,
+  decimal point balances formatted as `1.000,00` (compact `1k`/`1M`), and the
+  `%thecore_balance%` / `%thecore_balance_compact%` placeholders.
+- `/shop` with configurable sections (blocks, food, agriculture, decoration,
+  miscellaneous), quantity and stack pickers, dynamic buy prices driven by
+  demand and server-wide balance health, plus a shared island bank at
+  `/is bank` with compound interest and deposit/withdraw permissions.
+- Economy reward rolls for valid Core hits, natural ore mining, and hoe-harvest
+  area actions. Probabilities and capped currency ranges are configured in
+  `plugins/Corebound/economy/rewards.yml`; deposits use the `CurrencyAccount`
+  service integration contract. Player-placed ore blocks do not pay mining rewards.
 - Island Core with persistent animation, combo-reactive scaling, hit feedback,
   combo actionbar, and an upgrade menu; configured in `plugins/Corebound/core/`.
   The Astral Fracture Tree lets island owners spend rebirth fragments on

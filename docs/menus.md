@@ -9,6 +9,11 @@ flowchart TD
     IS[/is ...] --> ST[Settings / Members / Permissions]
     IS --> TOP[Island Top]
     IS --> UP[Island Upgrades]
+    IS --> BANK[Island Bank]
+    SHOP[/shop] --> SS[Shop Sections]
+    SS --> SI[Section Items]
+    SI --> SQ[Quantity]
+    SQ --> STK[Stacks 1-9]
     CORE[Interacción con Resonance Core] --> CM[Core Menu]
     CM --> CU[Core Upgrades]
     CM --> AT[Astral Tree]
@@ -23,7 +28,8 @@ flowchart TD
     GM --> GR[Crop Generator Runes]
     BA --> BM[Battery Menu]
     BM --> BR[Battery Runes]
-    PK[PickaxeService.openMenu] --> PKM[Pickaxe Mastery]
+    PK[PickaxeService: right-click with pickaxe] --> PKM[Pickaxe Mastery]
+    HO[HoeService: right-click with hoe] --> HOM[Hoes Mastery]
 ```
 
 No hay evidencia de un menú general único `/is`: sus subcomandos abren vistas concretas. El `CoreMenu` es el centro de navegación de la progresión incremental.
@@ -39,6 +45,16 @@ No hay evidencia de un menú general único `/is`: sus subcomandos abren vistas 
 | Confirmación de transferencia | `gui/IslandMenuManager.java` y Dialog API | `/is transfer <jugador>` | Confirma el cambio de dueño a un miembro válido. |
 | Clasificación | `gui/IslandTopMenu.java`; `is/is_top.yml` | `/is top` | Ordena por estadística configurada y muestra posiciones; la caché evita recomputar en cada apertura. |
 | Mejoras de isla | `gui/IslandUpgradeMenu.java`; `config.yml` | `/is upgrades` | Compra niveles de radio, capacidad de miembros o hoppers con esencias; requiere `manage-upgrades`. |
+| Banco de isla | `gui/IslandBankMenu.java`; `is/bank.yml` | `/is bank` | Saldo compartido de puntos, depósitos/retiros completos, mitad o cantidad personalizada mediante diálogo (muestra el saldo actual); el interés se acredita por ciclos. Requiere `bank-deposit` o `bank-withdraw` para la operación correspondiente. |
+
+## Tienda
+
+| Interfaz | Clase / recurso | Cómo se abre | Acciones |
+|---|---|---|---|
+| Secciones | `economy/ShopMenu.java`; `shop/sections.yml` | `/shop` | Muestra bloques, comida, agricultura, decoración y misceláneos con slot/icono/textos configurables. |
+| Artículos | `economy/ShopMenu.java`; `shop/items/<sección>.yml` | Clic en una sección | Lista artículos comprables con precio dinámico; solo permite comprar, no vender. |
+| Cantidad | `economy/ShopMenu.java`; `shop/layout.yml` | Clic en un artículo | Botones `-64/-32/-16/-1` y `+1/+16/+32/+64`, compra, cancelar y acceso a stacks. El lore de compra muestra el total. |
+| Stacks | `economy/ShopMenu.java`; `shop/layout.yml` | Botón de stacks | Selecciona de 1 a 9 stacks del artículo; cada opción muestra el total antes de comprar. |
 
 ## Menús incrementales
 
@@ -53,7 +69,8 @@ No hay evidencia de un menú general único `/is`: sus subcomandos abren vistas 
 | Crop Generator | `incremental/CropGeneratorMenu.java`; `core/crop_generator.yml` | Clic derecho; estado `ACTIVE`/`IDLE`/`DISABLED`, mejora y acceso a runas. |
 | Runas del Crop Generator | `incremental/CropGeneratorRuneMenu.java`; `core/crop_generator.yml` | Inserta/retira runas de cosecha o eficiencia energética. |
 | Battery | `incremental/BatteryMenu.java`; textos localizados y `core/battery.yml` | Clic derecho; muestra capacidad y energía, permite transferir energía al Core, mejorar tier y gestionar runas. Tiene vista de runas integrada en `BatteryMenu`. |
-| Maestría de pico | `incremental/PickaxeService.java`; `core/pickaxes.yml` | Menú interno abierto mediante `PickaxeService.openMenu(player)`; ofrece mejoras compradas con esencia. **Por verificar:** no hay comando `/is` documentado para abrirlo; la ruta de apertura es interna al servicio. |
+| Maestría de pico | `incremental/PickaxeService.java`; `core/pickaxes.yml` | Clic derecho con un pico; ofrece mejoras compradas con esencia. |
+| Maestría de azada | `incremental/HoeService.java`, `incremental/HoeUpgrade.java`; `core/hoes.yml` | Clic derecho con cualquier azada; configura eficiencia de cosecha, reparación, durabilidad, telequinesis y cosecha en área. Cosechar a la izquierda un cultivo maduro lo replanta incluso sin mejoras. |
 
 ## Detalles útiles
 

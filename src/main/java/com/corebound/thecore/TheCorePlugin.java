@@ -1,9 +1,17 @@
 package com.corebound.thecore;
 
 import com.corebound.thecore.command.CoreCommand;
+import com.corebound.thecore.economy.CurrencyAccount;
+import com.corebound.thecore.economy.EconomyCommand;
+import com.corebound.thecore.economy.EconomyRepository;
+import com.corebound.thecore.economy.EconomyRewardAccount;
+import com.corebound.thecore.economy.EconomyService;
+import com.corebound.thecore.economy.EconomyFormat;
+import com.corebound.thecore.economy.ShopMenu;
 import com.corebound.thecore.gui.IslandMenuManager;
 import com.corebound.thecore.gui.IslandTopMenu;
 import com.corebound.thecore.gui.IslandUpgradeMenu;
+import com.corebound.thecore.gui.IslandBankMenu;
 import com.corebound.thecore.incremental.CorePlaceListener;
 import com.corebound.thecore.incremental.CoreRepository;
 import com.corebound.thecore.incremental.CoreService;
@@ -18,7 +26,11 @@ import com.corebound.thecore.incremental.CropGeneratorService;
 import com.corebound.thecore.incremental.PylonRepository;
 import com.corebound.thecore.incremental.PylonService;
 import com.corebound.thecore.incremental.PickaxeService;
+import com.corebound.thecore.incremental.HoeService;
+import com.corebound.thecore.economy.EconomyRewardService;
 import com.corebound.thecore.island.IslandRepository;
+import com.corebound.thecore.island.IslandBankRepository;
+import com.corebound.thecore.island.IslandBankService;
 import com.corebound.thecore.island.IslandSounds;
 import com.corebound.thecore.island.IslandService;
 import com.corebound.thecore.island.IslandUpgradeService;
@@ -34,11 +46,15 @@ import java.nio.file.StandardCopyOption;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class TheCorePlugin extends JavaPlugin {
     private IslandRepository islandRepository;
     private CoreRepository coreRepository;
+    private EconomyService economyService;
+    private IslandBankService islandBankService;
+    private IslandBankMenu islandBankMenu;
     private IslandService islandService;
     private IslandUpgradeService islandUpgradeService;
     private CoreService coreService;
@@ -48,6 +64,8 @@ public final class TheCorePlugin extends JavaPlugin {
     private BatteryService batteryService;
     private EssenceService essenceService;
     private PickaxeService pickaxeService;
+    private HoeService hoeService;
+    private EconomyRewardService economyRewardService;
     private Messages messages;
     private IslandSounds sounds;
     private IslandMenuManager menus;
@@ -65,6 +83,7 @@ public final class TheCorePlugin extends JavaPlugin {
         saveResourceIfMissing("is/is_members.yml");
         saveResourceIfMissing("is/is_perms.yml");
         saveResourceIfMissing("is/is_top.yml");
+        saveResourceIfMissing("is/bank.yml");
         saveResourceIfMissing("core/core.yml");
         saveResourceIfMissing("core/core_menu.yml");
         saveResourceIfMissing("core/core_upgrades.yml");
@@ -74,6 +93,16 @@ public final class TheCorePlugin extends JavaPlugin {
         saveResourceIfMissing("core/crop_generator.yml");
         saveResourceIfMissing("core/battery.yml");
         saveResourceIfMissing("core/pickaxes.yml");
+        saveResourceIfMissing("core/hoes.yml");
+        saveResourceIfMissing("shop/sections.yml");
+        saveResourceIfMissing("shop/layout.yml");
+        saveResourceIfMissing("shop/items/blocks.yml");
+        saveResourceIfMissing("shop/items/food.yml");
+        saveResourceIfMissing("shop/items/agriculture.yml");
+        saveResourceIfMissing("shop/items/decoration.yml");
+        saveResourceIfMissing("shop/items/miscellaneous.yml");
+        saveResourceIfMissing("economy/rewards.yml");
+        saveResourceIfMissing("economy/config.yml");
         saveResourceIfMissing("values.yml");
         saveResourceIfMissing("schematics/default.schem");
 
@@ -93,6 +122,19 @@ public final class TheCorePlugin extends JavaPlugin {
                 new File(getDataFolder(), "lang"),
                 this,
                 getConfig().getString("lang", "EN_en"));
+        try {
+            economyService = new EconomyService(
+                    this, new EconomyRepository(new File(getDataFolder(), "data/economies.yml")), messages);
+        } catch (IOException | IllegalArgumentException exception) {
+            getLogger().severe("Could not initialize the player economy: " + exception.getMessage());
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        getServer().getServicesManager().register(
+                CurrencyAccount.class,
+                new EconomyRewardAccount(economyService),
+                this,
+                ServicePriority.Normal);
         islandRepository = new IslandRepository(new File(getDataFolder(), "data/islands.yml"), this);
 
         String worldName = getConfig().getString("world.name", "core_void_world");
@@ -108,7 +150,46 @@ public final class TheCorePlugin extends JavaPlugin {
 
         sounds = new IslandSounds(this, messages);
         islandService = new IslandService(this, islandWorld, islandRepository, messages, sounds);
+        islandBankService = new IslandBankService(
+                this,
+                new IslandBankRepository(new File(getDataFolder(), "data/banks.yml")),
+                islandService,
+                messages,
+                new IslandBankService.PointsWallet() {
+                    @Override
+                    public java.math.BigDecimal balance(java.util.UUID playerId) throws IOException {
+                        return economyService.balance(playerId);
+                    }
+
+                    @Override
+                    public boolean withdraw(java.util.UUID playerId, java.math.BigDecimal amount) throws IOException {
+                        if (economyService.balance(playerId).compareTo(amount) < 0) {
+                            return false;
+                        }
+                        economyService.repository().change(playerId, amount,
+                                EconomyRepository.Change.TAKE, economyService.startingBalance());
+                        return true;
+                    }
+
+                    @Override
+                    public void deposit(java.util.UUID playerId, java.math.BigDecimal amount) throws IOException {
+                        economyService.repository().change(playerId, amount,
+                                EconomyRepository.Change.GIVE, economyService.startingBalance());
+                    }
+
+                    @Override
+                    public String format(java.math.BigDecimal amount) {
+                        return EconomyFormat.format(amount);
+                    }
+                },
+                new File(getDataFolder(), "is/bank.yml"));
+        islandBankMenu = new IslandBankMenu(this, islandService, islandBankService, messages);
         try {
+            economyRewardService = new EconomyRewardService(
+                    this,
+                    messages,
+                    new File(getDataFolder(), "economy/rewards.yml"),
+                    new File(getDataFolder(), "data/player_placed_mining_blocks.yml"));
             essenceService = new EssenceService(
                     this,
                     messages,
@@ -116,6 +197,9 @@ public final class TheCorePlugin extends JavaPlugin {
                     new File(getDataFolder(), "values.yml"));
             pickaxeService = new PickaxeService(
                     this, messages, essenceService, new File(getDataFolder(), "core/pickaxes.yml"));
+            hoeService = new HoeService(
+                    this, messages, essenceService, new File(getDataFolder(), "core/hoes.yml"));
+            hoeService.attachEconomyRewards(economyRewardService);
             islandUpgradeService = new IslandUpgradeService(
                     this, islandRepository, islandService, essenceService, messages);
             coreRepository = new CoreRepository(new File(getDataFolder(), "data/cores.yml"), this);
@@ -125,6 +209,7 @@ public final class TheCorePlugin extends JavaPlugin {
                     coreRepository,
                     messages,
                     new File(getDataFolder(), "core/core.yml"));
+            coreService.attachEconomyRewards(economyRewardService);
             pylonService = new PylonService(
                     this,
                     islandService,
@@ -175,8 +260,11 @@ public final class TheCorePlugin extends JavaPlugin {
         menus = new IslandMenuManager(this, islandRepository, islandService, messages, sounds);
         topMenu = new IslandTopMenu(this, islandRepository, coreRepository, messages);
         upgradeMenu = new IslandUpgradeMenu(this, islandRepository, islandUpgradeService, messages);
+        ShopMenu shopMenu = new ShopMenu(economyService, messages);
+        EconomyCommand economyCommand = new EconomyCommand(economyService, messages, shopMenu);
         CoreCommand coreCommand = new CoreCommand(
-                this, islandService, islandRepository, messages, menus, topMenu, upgradeMenu);
+                this, islandService, islandRepository, messages, menus, topMenu, upgradeMenu,
+                islandBankMenu, economyService);
         if (getCommand("is") == null) {
             getLogger().severe("The /is command is missing from plugin.yml.");
             getServer().getPluginManager().disablePlugin(this);
@@ -187,10 +275,21 @@ public final class TheCorePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        if (getCommand("pay") == null || getCommand("balance") == null || getCommand("shop") == null) {
+            getLogger().severe("One or more economy commands are missing from plugin.yml.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         getCommand("is").setExecutor(coreCommand);
         getCommand("is").setTabCompleter(coreCommand);
         getCommand("core").setExecutor(coreCommand);
         getCommand("core").setTabCompleter(coreCommand);
+        for (String commandName : java.util.List.of("pay", "balance", "shop")) {
+            getCommand(commandName).setExecutor(economyCommand);
+            getCommand(commandName).setTabCompleter(economyCommand);
+        }
+        getServer().getPluginManager().registerEvents(shopMenu, this);
+        getServer().getPluginManager().registerEvents(economyService, this);
         getServer().getPluginManager().registerEvents(
                 new IslandListener(this, islandService, messages), this);
         getServer().getPluginManager().registerEvents(
@@ -205,17 +304,20 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(cropGeneratorService.runeMenuListener(), this);
         getServer().getPluginManager().registerEvents(batteryService.menuListener(), this);
         getServer().getPluginManager().registerEvents(pickaxeService, this);
+        getServer().getPluginManager().registerEvents(hoeService, this);
+        getServer().getPluginManager().registerEvents(economyRewardService, this);
         getServer().getPluginManager().registerEvents(coreService.menuListener(), this);
         getServer().getPluginManager().registerEvents(coreService.upgradesMenuListener(), this);
         getServer().getPluginManager().registerEvents(coreService.astralTreeMenuListener(), this);
         getServer().getPluginManager().registerEvents(menus, this);
         getServer().getPluginManager().registerEvents(topMenu, this);
         getServer().getPluginManager().registerEvents(upgradeMenu, this);
+        getServer().getPluginManager().registerEvents(islandBankMenu, this);
         getServer().getPluginManager().registerEvents(
                 new IslandUpgradeListener(islandService, islandUpgradeService), this);
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             placeholderExpansion = new CoreboundPlaceholderExpansion(
-                    this, islandRepository, coreRepository, batteryService, essenceService);
+                    this, islandRepository, coreRepository, batteryService, essenceService, economyService);
             if (placeholderExpansion.register()) {
                 getLogger().info("Registered PlaceholderAPI expansion.");
             } else {
@@ -245,6 +347,13 @@ public final class TheCorePlugin extends JavaPlugin {
                 islandRepository.flush();
             } catch (IOException exception) {
                 getLogger().severe("Could not save island data: " + exception.getMessage());
+            }
+        }
+        if (islandBankService != null) {
+            try {
+                islandBankService.flush();
+            } catch (IOException exception) {
+                getLogger().severe("Could not save island bank data: " + exception.getMessage());
             }
         }
         if (coreService != null) {
@@ -289,6 +398,13 @@ public final class TheCorePlugin extends JavaPlugin {
                 }
             }
         }
+        if (economyService != null) {
+            try {
+                economyService.flush();
+            } catch (IOException exception) {
+                getLogger().severe("Could not save economy data: " + exception.getMessage());
+            }
+        }
     }
 
 
@@ -311,6 +427,9 @@ public final class TheCorePlugin extends JavaPlugin {
         islandService.reloadConfiguration();
         islandUpgradeService.reloadConfiguration();
         messages.reload(getConfig().getString("lang", "EN_en"));
+        economyService.reload();
+        islandBankService.reloadConfiguration();
+        islandBankMenu.reload();
         sounds.reload();
         menus.reload();
         topMenu.reload();
@@ -321,6 +440,8 @@ public final class TheCorePlugin extends JavaPlugin {
         batteryService.reloadConfiguration();
         essenceService.reload();
         pickaxeService.reload();
+        hoeService.reload();
+        economyRewardService.reload();
     }
 
     private void validateIslandSpacing() throws IOException {

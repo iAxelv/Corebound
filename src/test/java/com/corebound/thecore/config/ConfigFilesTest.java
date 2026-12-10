@@ -42,6 +42,7 @@ class ConfigFilesTest {
             "/core/crop_generator.yml",
             "/core/pickaxes.yml",
             "/core/pylons.yml",
+            "/is/bank.yml",
             "/is/is_members.yml",
             "/is/is_perms.yml",
             "/is/is_settings.yml"

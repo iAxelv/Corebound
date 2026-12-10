@@ -1,0 +1,43 @@
+title: "<dark_gray>Island Bank"
+rows: 3
+interest-percent: 2.5
+cycle-minutes: 60
+items:
+  balance:
+    material: GOLD_INGOT
+    slot: 13
+    display-name: "<gold>Island Bank"
+    lore:
+      - "<gray>Balance: <gold>%balance% points"
+      - "<gray>Interest: <green>%interest%% every cycle"
+      - "<gray>Next interest in: <yellow>%time%"
+  deposit-custom:
+    material: HOPPER
+    slot: 10
+    display-name: "<green>Deposit custom amount"
+    lore: ["<gray>Enter an amount in the dialog."]
+  deposit-all:
+    material: EMERALD_BLOCK
+    slot: 11
+    display-name: "<green>Deposit all points"
+    lore: ["<gray>Deposit your entire wallet balance."]
+  deposit-half:
+    material: EMERALD
+    slot: 12
+    display-name: "<green>Deposit half"
+    lore: ["<gray>Deposit half of your wallet balance."]
+  withdraw-custom:
+    material: CHEST
+    slot: 14
+    display-name: "<gold>Withdraw custom amount"
+    lore: ["<gray>Enter an amount in the dialog."]
+  withdraw-all:
+    material: GOLD_BLOCK
+    slot: 15
+    display-name: "<gold>Withdraw all points"
+    lore: ["<gray>Withdraw the entire bank balance."]
+  withdraw-half:
+    material: GOLD_INGOT
+    slot: 16
+    display-name: "<gold>Withdraw half"
+    lore: ["<gray>Withdraw half of the bank balance."]

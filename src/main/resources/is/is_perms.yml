@@ -29,6 +29,8 @@ defaults:
   manage-perms: administrator
   settings: administrator
   manage-upgrades: administrator
+  bank-deposit: administrator
+  bank-withdraw: administrator
 items:
   invite:
     material: WRITABLE_BOOK
@@ -79,6 +81,16 @@ items:
     material: EMERALD
     slot: 24
     display-name: "<green>Manage island upgrades"
+    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+  bank-deposit:
+    material: EMERALD
+    slot: 25
+    display-name: "<green>Deposit into bank"
+    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+  bank-withdraw:
+    material: GOLD_INGOT
+    slot: 26
+    display-name: "<gold>Withdraw from bank"
     lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
 user-items:
   invite:
@@ -139,6 +151,18 @@ user-items:
     material: EMERALD
     slot: 24
     display-name: "<green>Manage island upgrades"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+  bank-deposit:
+    material: EMERALD
+    slot: 25
+    display-name: "<green>Deposit into bank"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+  bank-withdraw:
+    material: GOLD_INGOT
+    slot: 26
+    display-name: "<gold>Withdraw from bank"
     lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
     lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   all-permissions:

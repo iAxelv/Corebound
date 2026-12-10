@@ -1,0 +1,152 @@
+# Crops, seeds and farming supplies. The shop only sells these; it does not buy them.
+items:
+  wheat_seeds:
+    material: WHEAT_SEEDS
+    slot: 0
+    price: "1.50"
+    stack-size: 64
+    sales: 0
+  beetroot_seeds:
+    material: BEETROOT_SEEDS
+    slot: 1
+    price: "1.50"
+    stack-size: 64
+    sales: 0
+  melon_seeds:
+    material: MELON_SEEDS
+    slot: 2
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  pumpkin_seeds:
+    material: PUMPKIN_SEEDS
+    slot: 3
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  carrot:
+    material: CARROT
+    slot: 4
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  potato:
+    material: POTATO
+    slot: 5
+    price: "2.00"
+    stack-size: 64
+    sales: 0
+  beetroot:
+    material: BEETROOT
+    slot: 6
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  sugar_cane:
+    material: SUGAR_CANE
+    slot: 7
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  bamboo:
+    material: BAMBOO
+    slot: 8
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  cactus:
+    material: CACTUS
+    slot: 9
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  kelp:
+    material: KELP
+    slot: 10
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  sea_pickle:
+    material: SEA_PICKLE
+    slot: 11
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  cocoa_beans:
+    material: COCOA_BEANS
+    slot: 12
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  nether_wart:
+    material: NETHER_WART
+    slot: 13
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  oak_sapling:
+    material: OAK_SAPLING
+    slot: 14
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  spruce_sapling:
+    material: SPRUCE_SAPLING
+    slot: 15
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  birch_sapling:
+    material: BIRCH_SAPLING
+    slot: 16
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  jungle_sapling:
+    material: JUNGLE_SAPLING
+    slot: 17
+    price: "10.00"
+    stack-size: 64
+    sales: 0
+  acacia_sapling:
+    material: ACACIA_SAPLING
+    slot: 18
+    price: "10.00"
+    stack-size: 64
+    sales: 0
+  dark_oak_sapling:
+    material: DARK_OAK_SAPLING
+    slot: 19
+    price: "10.00"
+    stack-size: 64
+    sales: 0
+  cherry_sapling:
+    material: CHERRY_SAPLING
+    slot: 20
+    price: "12.00"
+    stack-size: 64
+    sales: 0
+  mangrove_propagule:
+    material: MANGROVE_PROPAGULE
+    slot: 21
+    price: "10.00"
+    stack-size: 64
+    sales: 0
+  bone_meal:
+    material: BONE_MEAL
+    slot: 22
+    price: "3.00"
+    stack-size: 64
+    sales: 0
+  pumpkin:
+    material: PUMPKIN
+    slot: 23
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  melon:
+    material: MELON
+    slot: 24
+    price: "8.00"
+    stack-size: 64
+    sales: 0

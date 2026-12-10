@@ -1,6 +1,8 @@
 package com.corebound.thecore.placeholder;
 
 import com.corebound.thecore.TheCorePlugin;
+import com.corebound.thecore.economy.EconomyFormat;
+import com.corebound.thecore.economy.EconomyService;
 import com.corebound.thecore.incremental.BatteryService;
 import com.corebound.thecore.incremental.CoreRepository;
 import com.corebound.thecore.incremental.EssenceService;
@@ -19,18 +21,21 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
     private final CoreRepository cores;
     private final BatteryService batteries;
     private final EssenceService essences;
+    private final EconomyService economy;
 
     public CoreboundPlaceholderExpansion(
             TheCorePlugin plugin,
             IslandRepository islands,
             CoreRepository cores,
             BatteryService batteries,
-            EssenceService essences) {
+            EssenceService essences,
+            EconomyService economy) {
         this.plugin = plugin;
         this.islands = islands;
         this.cores = cores;
         this.batteries = batteries;
         this.essences = essences;
+        this.economy = economy;
     }
 
     @Override
@@ -86,10 +91,21 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
                     .vegetal()
                     .stripTrailingZeros()
                     .toPlainString();
+            case "balance" -> EconomyFormat.format(economyBalance(player));
+            case "balance_compact" -> EconomyFormat.compact(economyBalance(player));
             case "core_hits" -> island
                     .map(data -> Long.toString(cores.topHits(data.index())))
                     .orElse("0");
             default -> null;
         };
+    }
+
+    private java.math.BigDecimal economyBalance(OfflinePlayer player) {
+        try {
+            return economy.balance(player.getUniqueId());
+        } catch (java.io.IOException exception) {
+            plugin.getLogger().warning("Could not load balance placeholder for " + player.getUniqueId() + ".");
+            return java.math.BigDecimal.ZERO;
+        }
     }
 }

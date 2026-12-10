@@ -53,6 +53,12 @@ class IslandDataTest {
         assertTrue(island.hasPermission(moderator, IslandPermission.INVITE));
         assertFalse(island.hasPermission(member, IslandPermission.INVITE));
         assertTrue(island.hasPermission(member, IslandPermission.OPEN_CLOSE));
+        assertFalse(island.hasPermission(member, IslandPermission.BANK_DEPOSIT));
+        assertFalse(island.hasPermission(member, IslandPermission.BANK_WITHDRAW));
+        assertEquals(IslandRank.ADMINISTRATOR,
+                island.permissionMinimums().get(IslandPermission.BANK_DEPOSIT));
+        assertEquals(IslandRank.ADMINISTRATOR,
+                island.permissionMinimums().get(IslandPermission.BANK_WITHDRAW));
 
         island = island.withPermissionOverride(member, IslandPermission.INVITE, true);
         assertTrue(island.hasPermission(member, IslandPermission.INVITE));

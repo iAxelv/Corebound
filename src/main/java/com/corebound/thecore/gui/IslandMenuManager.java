@@ -115,9 +115,15 @@ public final class IslandMenuManager implements Listener {
         permissionsConfig = ConfigFiles.load(
                 plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile(),
                 plugin.getResource("is/is_perms.yml"));
-        if (!permissionsConfig.isSet("defaults.manage-upgrades")
-                || !permissionsConfig.isSet("items.manage-upgrades")
-                || !permissionsConfig.isSet("user-items.manage-upgrades")) {
+        if (!permissionsConfig.contains("defaults.manage-upgrades", true)
+                || !permissionsConfig.contains("items.manage-upgrades", true)
+                || !permissionsConfig.contains("user-items.manage-upgrades", true)
+                || !permissionsConfig.contains("defaults.bank-deposit", true)
+                || !permissionsConfig.contains("defaults.bank-withdraw", true)
+                || !permissionsConfig.contains("items.bank-deposit", true)
+                || !permissionsConfig.contains("items.bank-withdraw", true)
+                || !permissionsConfig.contains("user-items.bank-deposit", true)
+                || !permissionsConfig.contains("user-items.bank-withdraw", true)) {
             permissionsConfig.options().copyDefaults(true);
             try {
                 permissionsConfig.save(plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile());

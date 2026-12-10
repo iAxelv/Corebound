@@ -1,0 +1,272 @@
+# Leaves, glass, wool, concrete and glazed terracotta for island decoration.
+items:
+  oak_leaves:
+    material: OAK_LEAVES
+    slot: 0
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  spruce_leaves:
+    material: SPRUCE_LEAVES
+    slot: 1
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  birch_leaves:
+    material: BIRCH_LEAVES
+    slot: 2
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  jungle_leaves:
+    material: JUNGLE_LEAVES
+    slot: 3
+    price: "4.50"
+    stack-size: 64
+    sales: 0
+  acacia_leaves:
+    material: ACACIA_LEAVES
+    slot: 4
+    price: "4.50"
+    stack-size: 64
+    sales: 0
+  dark_oak_leaves:
+    material: DARK_OAK_LEAVES
+    slot: 5
+    price: "4.50"
+    stack-size: 64
+    sales: 0
+  mangrove_leaves:
+    material: MANGROVE_LEAVES
+    slot: 6
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  cherry_leaves:
+    material: CHERRY_LEAVES
+    slot: 7
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  azalea_leaves:
+    material: AZALEA_LEAVES
+    slot: 8
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  glass:
+    material: GLASS
+    slot: 9
+    price: "5.00"
+    stack-size: 64
+    sales: 0
+  white_stained_glass:
+    material: WHITE_STAINED_GLASS
+    slot: 10
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  light_gray_stained_glass:
+    material: LIGHT_GRAY_STAINED_GLASS
+    slot: 11
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  gray_stained_glass:
+    material: GRAY_STAINED_GLASS
+    slot: 12
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  black_stained_glass:
+    material: BLACK_STAINED_GLASS
+    slot: 13
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  red_stained_glass:
+    material: RED_STAINED_GLASS
+    slot: 14
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  orange_stained_glass:
+    material: ORANGE_STAINED_GLASS
+    slot: 15
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  yellow_stained_glass:
+    material: YELLOW_STAINED_GLASS
+    slot: 16
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  lime_stained_glass:
+    material: LIME_STAINED_GLASS
+    slot: 17
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  green_stained_glass:
+    material: GREEN_STAINED_GLASS
+    slot: 18
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  cyan_stained_glass:
+    material: CYAN_STAINED_GLASS
+    slot: 19
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  light_blue_stained_glass:
+    material: LIGHT_BLUE_STAINED_GLASS
+    slot: 20
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  blue_stained_glass:
+    material: BLUE_STAINED_GLASS
+    slot: 21
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  purple_stained_glass:
+    material: PURPLE_STAINED_GLASS
+    slot: 22
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  magenta_stained_glass:
+    material: MAGENTA_STAINED_GLASS
+    slot: 23
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  pink_stained_glass:
+    material: PINK_STAINED_GLASS
+    slot: 24
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  brown_stained_glass:
+    material: BROWN_STAINED_GLASS
+    slot: 25
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  glass_pane:
+    material: GLASS_PANE
+    slot: 26
+    price: "4.00"
+    stack-size: 64
+    sales: 0
+  white_wool:
+    material: WHITE_WOOL
+    slot: 27
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  red_wool:
+    material: RED_WOOL
+    slot: 28
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  orange_wool:
+    material: ORANGE_WOOL
+    slot: 29
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  yellow_wool:
+    material: YELLOW_WOOL
+    slot: 30
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  lime_wool:
+    material: LIME_WOOL
+    slot: 31
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  green_wool:
+    material: GREEN_WOOL
+    slot: 32
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  cyan_wool:
+    material: CYAN_WOOL
+    slot: 33
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  blue_wool:
+    material: BLUE_WOOL
+    slot: 34
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  purple_wool:
+    material: PURPLE_WOOL
+    slot: 35
+    price: "8.00"
+    stack-size: 64
+    sales: 0
+  white_concrete:
+    material: WHITE_CONCRETE
+    slot: 36
+    price: "7.00"
+    stack-size: 64
+    sales: 0
+  black_concrete:
+    material: BLACK_CONCRETE
+    slot: 37
+    price: "7.00"
+    stack-size: 64
+    sales: 0
+  red_concrete:
+    material: RED_CONCRETE
+    slot: 38
+    price: "7.00"
+    stack-size: 64
+    sales: 0
+  blue_concrete:
+    material: BLUE_CONCRETE
+    slot: 39
+    price: "7.00"
+    stack-size: 64
+    sales: 0
+  green_concrete:
+    material: GREEN_CONCRETE
+    slot: 40
+    price: "7.00"
+    stack-size: 64
+    sales: 0
+  yellow_concrete:
+    material: YELLOW_CONCRETE
+    slot: 41
+    price: "7.00"
+    stack-size: 64
+    sales: 0
+  white_glazed_terracotta:
+    material: WHITE_GLAZED_TERRACOTTA
+    slot: 42
+    price: "12.00"
+    stack-size: 64
+    sales: 0
+  orange_glazed_terracotta:
+    material: ORANGE_GLAZED_TERRACOTTA
+    slot: 43
+    price: "12.00"
+    stack-size: 64
+    sales: 0
+  light_blue_glazed_terracotta:
+    material: LIGHT_BLUE_GLAZED_TERRACOTTA
+    slot: 44
+    price: "12.00"
+    stack-size: 64
+    sales: 0

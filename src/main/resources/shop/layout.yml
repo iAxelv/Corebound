@@ -1,0 +1,37 @@
+section:
+  size: 54
+  title: "<dark_green>Shop: <section>"
+  back-slot: 49
+  back-material: ARROW
+  back-name: "<yellow>Back to sections"
+quantity:
+  size: 54
+  title: "<dark_green>Choose quantity"
+  item-slot: 22
+  decrease-64-slot: 10
+  decrease-32-slot: 11
+  decrease-16-slot: 12
+  decrease-1-slot: 13
+  increase-1-slot: 15
+  increase-16-slot: 16
+  increase-32-slot: 17
+  increase-64-slot: 18
+  stacks-slot: 31
+  buy-slot: 39
+  cancel-slot: 41
+  amount-name: "<yellow>Quantity: <white><amount>"
+  price-lore: "<gray>Total: <gold><price>"
+  buy-name: "<green>Buy"
+  buy-lore: "<gray>Total: <gold><price>"
+  cancel-name: "<red>Cancel"
+  stacks-name: "<aqua>Choose stacks"
+  decrease-name: "<red>-<amount>"
+  increase-name: "<green>+<amount>"
+stacks:
+  size: 54
+  title: "<dark_green>Choose stacks - selected: <amount>"
+  slots: [10, 11, 12, 13, 14, 15, 16, 17, 18]
+  stack-name: "<yellow><stacks> stack(s) - <amount> items"
+  buy-name: "<green>Buy"
+  buy-lore: "<gray>Total: <gold><price>"
+  cancel-name: "<red>Cancel"

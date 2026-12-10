@@ -9,12 +9,21 @@ softdepend: [PlaceholderAPI]
 commands:
   is:
     description: Create and manage your Corebound island
-    usage: /is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename>
+    usage: /is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename|bank>
     permission: thecore.island
   core:
-    description: Reload Corebound configuration
-    usage: /core reload
+    description: Reload Corebound configuration and manage the economy
+    usage: /core <reload|eco>
     permission: thecore.admin
+  pay:
+    description: Send money to another player
+    usage: /pay <player> <amount>
+  balance:
+    description: View your balance or another player's balance
+    usage: /balance [player]
+  shop:
+    description: Open the Corebound shop
+    usage: /shop
 permissions:
   thecore.*:
     description: Allows staff to bypass island protection and closed-island access
@@ -24,12 +33,16 @@ permissions:
       thecore.build: true
       thecore.bypass: true
       thecore.island: true
+      thecore.economy.balance.others: true
   thecore.admin:
     description: Allows administrative access to Corebound
     default: op
   thecore.island:
     description: Allows use of island commands
     default: true
+  thecore.economy.balance.others:
+    description: Allows viewing another player's balance
+    default: op
   thecore.build:
     description: Allows building and interacting on any island
     default: false

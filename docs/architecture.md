@@ -6,9 +6,10 @@
 |---|---|---|
 | raíz | Composición de dependencias y ciclo de vida Bukkit | `TheCorePlugin` |
 | `command` | Despacho y autocompletado de comandos | `CoreCommand` |
-| `island` | Modelo, grid, repositorio, permisos, settings, upgrades y servicios de isla | `IslandService`, `IslandRepository`, `IslandGrid`, `IslandData`, `IslandUpgradeService` |
-| `incremental` | Estado y lógica del Core, estructuras, economía, ítems y GUI incremental | `CoreService`, `PylonService`, `CondenserService`, `CropGeneratorService`, `BatteryService`, `EssenceService`, `PickaxeService`, repositorios y menús |
-| `gui` | Interfaces de administración de islas | `IslandMenuManager`, `IslandTopMenu`, `IslandUpgradeMenu` |
+| `island` | Modelo, grid, repositorio, permisos, settings, upgrades y servicios de isla | `IslandService`, `IslandRepository`, `IslandGrid`, `IslandData`, `IslandUpgradeService`, `IslandBankService`, `IslandBankRepository` |
+| `incremental` | Estado y lógica del Core, estructuras, ítems y GUI incremental | `CoreService`, `PylonService`, `CondenserService`, `CropGeneratorService`, `BatteryService`, `EssenceService`, `PickaxeService`, `HoeService`, repositorios y menús |
+| `economy` | Saldos, comandos económicos, recompensas, precios dinámicos y tienda | `EconomyService`, `EconomyRepository`, `EconomyCommand`, `ShopMenu`, `EconomyRewardService`, `CurrencyAccount` |
+| `gui` | Interfaces de administración de islas | `IslandMenuManager`, `IslandTopMenu`, `IslandUpgradeMenu`, `IslandBankMenu` |
 | `listener` | Protección/islas y eventos de upgrades | `IslandListener`, `IslandUpgradeListener` |
 | `message` | Carga de idioma, formato y traducciones | `Messages` |
 | `config` | Carga de YAML | `ConfigFiles` |
@@ -22,7 +23,7 @@
 1. Copia `config.yml` por defecto y llama a `saveResourceIfMissing(...)` para los recursos de idioma, islas, Core y esquema inicial. Los archivos ya existentes no se reemplazan.
 2. Migra el archivo histórico `lang/messages_es.yml` a `lang/ES_es.yml` si este último aún no existe y valida spacing de isla.
 3. Crea `Messages`, `IslandRepository` y el mundo configurado con `VoidChunkGenerator`.
-4. Construye servicios/repositorios: esencias, pickaxes, upgrades de isla, Core, pylons, condenser, crop generators y batteries.
+4. Construye servicios/repositorios: recompensas de economía, esencias, maestrías de pico y azada, upgrades de isla, Core, pylons, condenser, crop generators y batteries.
 5. Conecta dependencias cruzadas (por ejemplo, `CoreService` con servicios incrementales y `CoreRepository` con `BatteryService`).
 6. Construye menús, registra comandos, listeners y, si está activa, la expansión PlaceholderAPI.
 7. Inicializa entidades persistentes ya cargadas, tareas de entidades y guías de alcance de pylons.
@@ -40,10 +41,15 @@ flowchart LR
     C --> B[BatteryService + Repository]
     C --> E[EssenceService + Repository]
     E --> K[PickaxeService]
+    E --> H[HoeService]
+    P --> ER[EconomyRewardService]
+    ER --> CA[CurrencyAccount service API]
+    ER --> C
+    ER --> H
     I --> U[IslandUpgradeService]
     P --> CMD[CoreCommand]
     P --> L[Listeners]
-    P -. opcional .-> H[PlaceholderAPI]
+    P -. opcional .-> PA[PlaceholderAPI]
 ```
 
 ## Persistencia y repositorios
@@ -59,10 +65,13 @@ Los repositorios representan snapshots YAML en `plugins/Corebound/data/`. El est
 | `data/crop_generators.yml` | `CropGeneratorRepository` |
 | `data/batteries.yml` | `BatteryRepository` |
 | `data/essences.yml` | `EssenceRepository` |
+| `data/economies.yml` | `EconomyRepository`: saldos de puntos, demanda de compra y último precio de los artículos de `/shop` |
+| `data/banks.yml` | `IslandBankRepository`: saldo por índice estable de isla y ventana/último momento de interés |
+| `data/player_placed_mining_blocks.yml` | Posiciones de minerales colocados por jugadores, excluidos de recompensas. |
 
 Los snapshots se escriben reemplazando el archivo temporal de forma atómica cuando el sistema de archivos lo permite. `IslandRepository` lleva versiones de escritura para evitar que una escritura antigua reemplace una más reciente y ofrece `flush()` síncrono. Cada repositorio tiene detalles propios: compruébese su implementación antes de cambiar su semántica. Los ítems especiales también llevan PDC (Persistent Data Container) para conservar identidad/progreso al transportarlos.
 
-> `PickaxeService` conserva mejoras en la metadata/PDC del pico y no tiene un archivo `data/pickaxes.yml` en la lista de repositorios del plugin.
+> `PickaxeService` y `HoeService` conservan mejoras en metadata/PDC de sus herramientas; no hay archivos de repositorio `data/pickaxes.yml` ni `data/hoes.yml`. La azada usa claves PDC separadas para niveles y tamaño de lore.
 
 ## Hilos y schedulers
 
@@ -74,9 +83,9 @@ Las entidades visuales/interactivas se identifican con PDC y UUID almacenados en
 
 `CoreCommand` requiere `thecore.admin` y delega a `TheCorePlugin.reloadConfigurations()`.
 
-Antes de aplicar la recarga se lee el `config.yml` candidato y se valida YAML, idioma (`EN_en`/`ES_es`), límites de spacing y el nombre del mundo. Cambiar `world.name` exige reiniciar. Luego se recarga configuración global, servicio/upgrades de isla, idioma, sonidos, menús y configuración de los subsistemas Core, pylons, condenser, cultivos, baterías, esencia y pico.
+Antes de aplicar la recarga se lee el `config.yml` candidato y se valida YAML, idioma (`EN_en`/`ES_es`), límites de spacing y el nombre del mundo. Cambiar `world.name` exige reiniciar. Luego se recarga configuración global, servicio/upgrades de isla, idioma, sonidos, menús y configuración de los subsistemas Core, pylons, condenser, cultivos, baterías, esencia, maestrías de pico/azada y `economy/rewards.yml`.
 
-La recarga no carga de nuevo los archivos de estado `data/*.yml`, no cambia el mundo ya creado ni equivale a migrar datos. **Por verificar:** los servicios aplican sus configuraciones en secuencia; no se documenta como una transacción atómica frente a un error en mitad de las recargas.
+La recarga no carga de nuevo los archivos de estado `data/*.yml`, no cambia el mundo ya creado ni equivale a migrar datos. El depósito de recompensas usa el contrato `CurrencyAccount` registrado en Bukkit; el adaptador actual delega al repositorio de economía, y la recompensa solo se anuncia cuando el depósito termina correctamente. **Por verificar:** los servicios aplican sus configuraciones en secuencia; no se documenta como una transacción atómica frente a un error en mitad de las recargas.
 
 ## Grid y creación de islas
 

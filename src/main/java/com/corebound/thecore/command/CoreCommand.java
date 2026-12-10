@@ -1,9 +1,15 @@
 package com.corebound.thecore.command;
 
 import com.corebound.thecore.TheCorePlugin;
+import com.corebound.thecore.economy.EconomyCommandParser;
+import com.corebound.thecore.economy.EconomyFormat;
+import com.corebound.thecore.economy.EconomyRepository;
+import com.corebound.thecore.economy.EconomyService;
+import java.math.BigDecimal;
 import com.corebound.thecore.gui.IslandTopMenu;
 import com.corebound.thecore.gui.IslandMenuManager;
 import com.corebound.thecore.gui.IslandUpgradeMenu;
+import com.corebound.thecore.gui.IslandBankMenu;
 import com.corebound.thecore.island.IslandData;
 import com.corebound.thecore.island.IslandPermission;
 import com.corebound.thecore.island.IslandRepository;
@@ -29,7 +35,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
     private static final List<String> SUBCOMMANDS = List.of(
             "create", "home", "visit", "invite", "accept", "open", "close",
             "settings", "members", "upgrades", "top", "delete", "leave", "kick", "ban", "unban", "bypass",
-            "chat", "perms", "transfer", "promote", "demote", "setspawn", "rename");
+            "chat", "perms", "transfer", "promote", "demote", "setspawn", "rename", "bank");
     private final TheCorePlugin plugin;
     private final IslandService islandService;
     private final IslandRepository repository;
@@ -37,6 +43,8 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
     private final IslandMenuManager menus;
     private final IslandTopMenu topMenu;
     private final IslandUpgradeMenu upgradeMenu;
+    private final IslandBankMenu bankMenu;
+    private final EconomyService economy;
 
     public CoreCommand(
             TheCorePlugin plugin,
@@ -45,7 +53,9 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             Messages messages,
             IslandMenuManager menus,
             IslandTopMenu topMenu,
-            IslandUpgradeMenu upgradeMenu) {
+            IslandUpgradeMenu upgradeMenu,
+            IslandBankMenu bankMenu,
+            EconomyService economy) {
         this.plugin = plugin;
         this.islandService = islandService;
         this.repository = repository;
@@ -53,6 +63,8 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
         this.menus = menus;
         this.topMenu = topMenu;
         this.upgradeMenu = upgradeMenu;
+        this.bankMenu = bankMenu;
+        this.economy = economy;
     }
 
     @Override
@@ -60,6 +72,10 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
         if (command.getName().equalsIgnoreCase("core")) {
             if (!sender.hasPermission("thecore.admin")) {
                 messages.send(sender, "core-no-permission");
+                return true;
+            }
+            if (args.length > 0 && args[0].equalsIgnoreCase("eco")) {
+                adminEconomy(sender, args);
                 return true;
             }
             if (args.length != 1 || !args[0].equalsIgnoreCase("reload")) {
@@ -114,18 +130,66 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             case "demote" -> changeRank(player, args, false);
             case "setspawn" -> setSpawn(player, args);
             case "rename" -> rename(player, args);
+            case "bank" -> openBank(player, args);
             default -> messages.send(player, "usage");
         }
         return true;
     }
 
+    private void adminEconomy(CommandSender sender, String[] args) {
+        if (args.length != 4) {
+            messages.send(sender, "core-eco-usage");
+            return;
+        }
+        OfflinePlayer target = Bukkit.getPlayerExact(args[2]);
+        if (target == null) target = Bukkit.getOfflinePlayerIfCached(args[2]);
+        if (target == null) {
+            messages.send(sender, "economy-player-not-found");
+            return;
+        }
+        final EconomyRepository.Change change;
+        try {
+            change = EconomyCommandParser.change(args[1]);
+        } catch (IllegalArgumentException exception) {
+            messages.send(sender, "core-eco-usage");
+            return;
+        }
+        try {
+            BigDecimal amount = change == EconomyRepository.Change.SET
+                    ? EconomyCommandParser.nonNegativeAmount(args[3])
+                    : EconomyCommandParser.amount(args[3]);
+            if (change == EconomyRepository.Change.TAKE
+                    && economy.balance(target.getUniqueId()).compareTo(amount) < 0) {
+                messages.send(sender, "economy-insufficient");
+                return;
+            }
+            economy.repository().change(target.getUniqueId(), amount, change, economy.startingBalance());
+            messages.send(sender, "core-eco-success", Map.of("action", args[1].toLowerCase(Locale.ROOT),
+                    "name", target.getName() == null ? args[2] : target.getName(),
+                    "balance", EconomyFormat.format(economy.balance(target.getUniqueId()))));
+        } catch (IllegalArgumentException exception) {
+            messages.send(sender, "economy-invalid-amount");
+        } catch (IOException exception) {
+            plugin.getLogger().log(Level.SEVERE, "Could not save player economy data.", exception);
+            messages.send(sender, "economy-save-failed");
+        }
+    }
+
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (command.getName().equalsIgnoreCase("core")) {
-            if (args.length == 1 && sender.hasPermission("thecore.admin")) {
-                return List.of("reload").stream()
-                        .filter(option -> option.startsWith(args[0].toLowerCase(Locale.ROOT)))
-                        .toList();
+            if (!sender.hasPermission("thecore.admin")) return List.of();
+            if (args.length == 1) {
+                return List.of("reload", "eco").stream()
+                        .filter(option -> option.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (args.length == 2 && args[0].equalsIgnoreCase("eco")) {
+                return List.of("give", "take", "set", "remove").stream()
+                        .filter(option -> option.startsWith(args[1].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (args.length == 3 && args[0].equalsIgnoreCase("eco")) {
+                return Bukkit.getOnlinePlayers().stream().map(Player::getName)
+                        .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT))).toList();
             }
             return List.of();
         }
@@ -156,6 +220,19 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
                     .toList();
         }
         return List.of();
+    }
+
+    private void openBank(Player player, String[] args) {
+        if (args.length != 1) {
+            messages.send(player, "usage");
+            return;
+        }
+        IslandData island = islandService.islandForMember(player.getUniqueId()).orElse(null);
+        if (island == null) {
+            messages.send(player, "island-not-created");
+            return;
+        }
+        bankMenu.open(player, island);
     }
 
     private void home(Player player, String[] args) {

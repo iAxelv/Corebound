@@ -1,0 +1,15 @@
+# Small per-action reward chances. Amounts are currency points, rounded to cents.
+# Maximum permitted configured reward is 10.00 per successful activity.
+rewards:
+  core:
+    chance-percent: 12.0
+    minimum: 0.50
+    maximum: 3.00
+  mining:
+    chance-percent: 8.0
+    minimum: 0.25
+    maximum: 2.00
+  hoe:
+    chance-percent: 12.0
+    minimum: 0.25
+    maximum: 2.50

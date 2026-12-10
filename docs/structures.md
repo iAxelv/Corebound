@@ -68,6 +68,14 @@ Produce intentos/pulsos de crecimiento con demora y coste de energía variables 
 
 Una batería almacena energía que no cabe en el Core y puede acumular producción offline, con eficiencia/intervalo y límite ligados a la configuración y mejoras de horas offline del Core. El menú informa capacidad y energía, permite transferir energía a este Core, subir tier y gestionar runas. `BATTERY_CAPACITY` y `BATTERY_OFFLINE` son runas distintas; no son las celdas elementales de pylon. Estado en `data/batteries.yml`.
 
+## Maestría de azada
+
+**Clases:** [`HoeService.java`](../src/main/java/com/corebound/thecore/incremental/HoeService.java), [`HoeUpgrade.java`](../src/main/java/com/corebound/thecore/incremental/HoeUpgrade.java), [`HoeMasteryMath.java`](../src/main/java/com/corebound/thecore/incremental/HoeMasteryMath.java). **Configuración:** [`core/hoes.yml`](../src/main/resources/core/hoes.yml). **Mensajes:** [`EN_en.yml`](../src/main/resources/lang/EN_en.yml) y [`ES_es.yml`](../src/main/resources/lang/ES_es.yml), claves `hoe-*`/`hoe-ui`.
+
+Cualquier herramienta cuyo material termine en `_HOE` abre Hoes Mastery con clic derecho. Romper con clic izquierdo trigo, zanahorias, patatas, remolacha, verruga del Nether, cacao, bayas dulces, tallos de calabaza o sandía, cultivo de flor de antorcha y cultivo de planta jarra solo procesa cultivos maduros; los restablece a edad cero y entrega sus drops. Las bayas maduras conservan la cosecha de clic derecho de Minecraft y vuelven a edad uno. El área amplía la cosecha hasta 5x5 y dispara eventos de rotura para los bloques vecinos, respetando listeners de protección. Eficiencia duplica drops con probabilidad 10–55% (10 niveles); no aplica el encantamiento vanilla Eficiencia. Reparación añade Mending (máximo 1), Durabilidad añade Unbreaking (máximo 10) y Telequinesis entrega los drops al inventario con overflow al suelo. Los niveles y el tamaño de lore usan PDC exclusivo de azadas.
+
+La configuración se copia si falta a `plugins/Corebound/core/hoes.yml`; cambios admitidos se recargan con `/core reload`. Los datos de mejoras no están en un YAML: acompañan a cada herramienta mediante PDC.
+
 ## Runas y celdas
 
 `CellType` distingue cuatro celdas de pylon y seis runas de dispositivos:

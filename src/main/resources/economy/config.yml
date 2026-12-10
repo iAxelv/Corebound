@@ -1,0 +1,16 @@
+# Player economy settings for Corebound.
+# Balances are stored as decimal points with two decimal places.
+starting-balance: "1000.00"
+
+dynamic:
+  # Each purchased item raises the demand multiplier by this fraction
+  # (0.002 = 0.2% per item).
+  purchase-step: 0.002
+  minimum-multiplier: 0.50
+  maximum-multiplier: 3.00
+  # Average balance the economy considers "healthy". Prices rise slowly when
+  # the server average is below this value and fall when it is above.
+  target-average-balance: 1000.00
+  balance-health-weight: 0.10
+  # Demand cools down by this fraction every hour, so prices can recover.
+  decay-per-hour: 0.05

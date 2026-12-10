@@ -10,7 +10,9 @@ public enum IslandPermission {
     SET_SPAWN("set-spawn"),
     MANAGE_PERMS("manage-perms"),
     SETTINGS("settings"),
-    MANAGE_UPGRADES("manage-upgrades");
+    MANAGE_UPGRADES("manage-upgrades"),
+    BANK_DEPOSIT("bank-deposit"),
+    BANK_WITHDRAW("bank-withdraw");
 
     private final String configKey;
 

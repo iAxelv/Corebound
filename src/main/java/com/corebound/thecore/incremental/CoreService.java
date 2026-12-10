@@ -2,6 +2,8 @@ package com.corebound.thecore.incremental;
 
 import com.corebound.thecore.TheCorePlugin;
 import com.corebound.thecore.config.ConfigFiles;
+import com.corebound.thecore.economy.EconomyRewardService;
+import com.corebound.thecore.economy.RewardActivity;
 import com.corebound.thecore.island.IslandData;
 import com.corebound.thecore.island.IslandService;
 import com.corebound.thecore.message.Messages;
@@ -78,6 +80,7 @@ public final class CoreService {
     private CondenserService condenserService;
     private CropGeneratorService cropGeneratorService;
     private BatteryService batteryService;
+    private EconomyRewardService economyRewards;
 
     private static final class DisplayAnimation {
         private float yaw;
@@ -130,6 +133,10 @@ public final class CoreService {
                 messages,
                 this,
                 new File(plugin.getDataFolder(), "core/astral_tree.yml"));
+    }
+
+    public void attachEconomyRewards(EconomyRewardService economyRewards) {
+        this.economyRewards = economyRewards;
     }
 
     public void reloadConfiguration() {
@@ -721,6 +728,9 @@ public final class CoreService {
                 island.owner().equals(player.getUniqueId()) || island.members().containsKey(player.getUniqueId()));
         if (hitResult == null) {
             return;
+        }
+        if (economyRewards != null) {
+            economyRewards.tryReward(RewardActivity.CORE, player);
         }
         CoreRecord updated = hitResult.core();
         if (batteryService != null && hitResult.overflowEnergy() > 0) {

@@ -13,7 +13,7 @@ El mundo se crea con `src/main/java/com/corebound/thecore/world/VoidChunkGenerat
 3. Se entrega al dueño un ítem **Resonance Core**. El dueño lo coloca sobre un bloque sólido de su isla; aparecen entidades visuales e interactivas asociadas al estado persistente.
 4. Los jugadores con permiso de construcción golpean el núcleo. El núcleo produce energía y acumula combo; el propietario puede mejorarlo y aumentar su capacidad.
 5. Se compran y colocan estructuras: los pylons producen energía pasiva, el Matter Condenser modifica resultados de formación de piedra y los Crop Generators aceleran el crecimiento. Las baterías almacenan excedentes y participan en producción fuera de línea.
-6. Se sacrifican materiales para obtener esencia mineral o vegetal. La esencia sirve para mejoras de isla y de maestría de pico.
+6. Se sacrifican materiales para obtener esencia mineral o vegetal. La esencia sirve para mejoras de isla y de maestría de pico y azada; la maestría de azada cosecha y replanta cultivos maduros.
 7. Al alcanzar el nivel máximo del núcleo, el dueño puede realizar una **Dimensional Fracture**: se reinician progresos definidos por el sistema, se destruyen estructuras asociadas y se obtienen prestigio/fragmentos.
 8. Los **Core Fragments** permiten comprar habilidades permanentes del árbol astral, que refuerzan la producción del siguiente ciclo.
 
@@ -27,7 +27,9 @@ El mundo se crea con `src/main/java/com/corebound/thecore/world/VoidChunkGenerat
 | Matter Condenser | Conversión de resultados de piedra a mineral con coste de energía | `incremental/CondenserService.java`, `core/condenser.yml` |
 | Crop Generator | Pulsos de crecimiento y runas | `incremental/CropGeneratorService.java`, `core/crop_generator.yml` |
 | Battery | Almacenamiento, transferencia y generación offline | `incremental/BatteryService.java`, `core/battery.yml` |
-| Esencia y pico | Sacrificio de materiales y mejoras de maestría | `incremental/EssenceService.java`, `incremental/PickaxeService.java`, `values.yml`, `core/pickaxes.yml` |
+| Esencia y maestrías | Sacrificio de materiales y mejoras de pico/azada | `incremental/EssenceService.java`, `incremental/PickaxeService.java`, `incremental/HoeService.java`, `values.yml`, `core/pickaxes.yml`, `core/hoes.yml` |
+| Banco de isla | Puntos compartidos con interés compuesto por ciclo, administrados desde `/is bank` | `island/IslandBankService.java`, `island/IslandBankRepository.java`, `is/bank.yml` |
+| Economía y tienda | Saldo por jugador, `/pay`, `/balance`, `/core eco`, recompensas por actividad y `/shop` con precios dinámicos | `economy/EconomyService.java`, `economy/ShopMenu.java`, `economy/rewards.yml`, `shop/` |
 | Fractura y árbol astral | Prestigio, fragmentos y mejoras permanentes | `CoreService#fractureCore`, `incremental/AstralTreeMenu.java`, `core/astral_tree.yml` |
 
 > Los términos que aparecen en la interfaz pueden variar con el idioma. En código el árbol se identifica como `AstralTree`/`Astral Fracture Tree`; no se encontró un identificador «AJA».
@@ -47,7 +49,7 @@ flowchart TD
     G --> E
     H --> E
     I[Materiales sacrificados] --> J[Esencias]
-    J --> K[Mejoras de isla y de pico]
+    J --> K[Mejoras de isla, pico y azada]
     K --> D
     E --> L[Dimensional Fracture al nivel máximo]
     L --> M[Prestigio y Core Fragments]

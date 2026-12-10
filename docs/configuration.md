@@ -14,6 +14,7 @@ Los recursos de plantilla están en `src/main/resources/`. En el primer inicio, 
 | `is/is_members.yml` | Diseño de lista de miembros | Sí. |
 | `is/is_perms.yml` | Diseño de permisos | Sí. |
 | `is/is_top.yml` | Diseño de clasificación | Sí. |
+| [`is/bank.yml`](../src/main/resources/is/bank.yml) | Menú del banco, interés por ciclo y espacios/textos de acciones | Sí (`/core reload`). |
 | `core/core.yml` | Ítem, entidades, holograma, combo, sonido del Core | Sí. |
 | `core/core_menu.yml` | Diseño del menú del Core | Sí. |
 | `core/core_upgrades.yml` | Mejoras del Core | Sí. |
@@ -23,9 +24,21 @@ Los recursos de plantilla están en `src/main/resources/`. En el primer inicio, 
 | `core/crop_generator.yml` | Generador de cultivos, costes, cadencia, menús y runas | Sí. |
 | `core/battery.yml` | Baterías, tiers, capacidad, operación offline y runas | Sí. |
 | `core/pickaxes.yml` | Maestría de pico | Sí. |
+| [`core/hoes.yml`](../src/main/resources/core/hoes.yml) | Menú, costes, niveles y lore de maestría de azada | Sí. |
+| [`economy/config.yml`](../src/main/resources/economy/config.yml) | Saldo inicial y parámetros de precios dinámicos | Sí (`/core reload`). |
+| [`economy/rewards.yml`](../src/main/resources/economy/rewards.yml) | Probabilidad y rango de recompensa por golpe al Core, minería y cosecha con azada | Sí (`/core reload`). Cada recompensa está limitada a 10.00 y los importes usan centavos. |
+| [`shop/sections.yml`](../src/main/resources/shop/sections.yml) | Título, tamaño, iconos, slots y textos de las secciones de `/shop` | Sí (`/core reload`). |
+| [`shop/layout.yml`](../src/main/resources/shop/layout.yml) | Diseño de las vistas de cantidad y stacks (slots, botones y textos) | Sí (`/core reload`). |
+| [`shop/items/*.yml`](../src/main/resources/shop/items) | Material, slot, precio y lore de cada artículo; la compra es solo de ida | Sí (`/core reload`). |
 | `values.yml` | Materiales y valores para esencia | Sí (`EssenceService.reload()`). |
 | `schematics/default.schem` | Plantilla inicial de isla | No es una opción de reload; se usa al crear islas. |
 | `plugin.yml` | Metadatos, comandos y permisos de Bukkit | No; forma parte del JAR. |
+
+`is/bank.yml` define `interest-percent` (porcentaje compuesto por ciclo), `cycle-minutes`, filas/título y el material, slot, nombre y lore de los siete ítems del menú. El banco es común a toda la isla y permanece asociado al índice estable de la isla al transferir su propiedad; los permisos de depósito y retiro se configuran independientemente en `is/is_perms.yml` y por defecto requieren Administrador.
+
+`economy/config.yml` define `starting-balance` y el bloque `dynamic`: `purchase-step`, `minimum-multiplier`, `maximum-multiplier`, `target-average-balance`, `balance-health-weight` y `decay-per-hour`. Cada compra suma demanda al artículo; el multiplicador sube con la demanda y se ajusta según el saldo medio del servidor. La demanda decae cada cinco minutos para que los precios puedan recuperarse. `/shop` lee `shop/sections.yml` para el menú principal, `shop/layout.yml` para las vistas de cantidad/stacks y `shop/items/<sección>.yml` para los artículos. Si un artículo omite `display-name` o `lore`, el cliente muestra el nombre vanilla localizado y solo se añade el precio.
+
+Las recompensas se configuran en `rewards.<core|mining|hoe>.chance-percent`, `minimum` y `maximum`. Se hace una sola tirada por golpe válido al Core, bloque de mineral natural o ciclo de cosecha con azada (no por cada bloque de un área). Los límites son 0–100% y hasta 10.00 por transacción. Los depósitos usan la interfaz `economy.CurrencyAccount`, registrada en el `ServicesManager` de Bukkit mediante un adaptador de la economía actual. El mensaje de transacción solo aparece después de acreditar el saldo. La minería solo recompensa minerales no colocados por jugadores; esa protección se conserva en `data/player_placed_mining_blocks.yml`.
 
 ## Claves globales
 
@@ -66,12 +79,15 @@ Los YAML de `plugins/Corebound/data/` guardan estado de juego. `/core reload` no
 | `data/crop_generators.yml` | Generadores, estado y runas. |
 | `data/batteries.yml` | Baterías, energía, tier y runas. |
 | `data/essences.yml` | Saldos de esencia por jugador. |
+| `data/economies.yml` | Saldos de puntos y demanda/precio guardado de los artículos de `/shop`. |
+| `data/banks.yml` | Saldo compartido por índice estable de isla y marcas de tiempo de interés. |
+| `data/player_placed_mining_blocks.yml` | Posiciones de minerales colocados por jugadores, excluidos de recompensas de minería. |
 
-Los upgrades de pico se asocian al ítem/PDC; no se debe inferir la existencia de un archivo `data/pickaxes.yml`.
+Las mejoras de pico y azada se asocian al ítem mediante PDC; no existen archivos `data/pickaxes.yml` o `data/hoes.yml`. La azada guarda sus niveles y la cantidad de lore original en claves PDC independientes. Véanse [`HoeService.java`](../src/main/java/com/corebound/thecore/incremental/HoeService.java), [`HoeUpgrade.java`](../src/main/java/com/corebound/thecore/incremental/HoeUpgrade.java) y [`HoeMasteryMath.java`](../src/main/java/com/corebound/thecore/incremental/HoeMasteryMath.java).
 
 ## Recarga y límites
 
-`/core reload` valida el YAML candidato, idioma y spacing, y no acepta cambio del nombre del mundo. Después aplica las configuraciones recargables de islas, upgrades, mensajes, sonidos, menús, Core, pylons, condenser, cultivos, baterías, esencia y pico. No es un comando para recargar datos persistidos, reemplazar schematics ya usados ni crear de nuevo el mundo.
+`/core reload` valida el YAML candidato, idioma y spacing, y no acepta cambio del nombre del mundo. Después aplica las configuraciones recargables de islas, upgrades, mensajes, sonidos, menús (incluido el banco), interés de banco, economía/shop, Core, pylons, condenser, cultivos, baterías, esencia y maestrías de pico y azada. No es un comando para recargar datos persistidos, reemplazar schematics ya usados ni crear de nuevo el mundo.
 
 Los permisos Bukkit de `plugin.yml` son distintos de `IslandPermission` (permisos por rango/override dentro de una isla). Detalle en [Comandos](commands.md).
 
