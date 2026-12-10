@@ -3,17 +3,17 @@
 starting-balance: "100.00"
 
 dynamic:
-  # Each purchased item raises the demand multiplier by this fraction
-  # (0.002 = 0.2% per item).
+  # Per-unit price movement for each independent side (0.002 = 0.2% per item).
+  # Purchases raise only the player-buy quote; player sales lower only the player-sell quote.
   purchase-step: 0.002
   minimum-multiplier: 0.50
   maximum-multiplier: 3.00
   # Symmetric trading spread. Keep it above (max-min)/(max+min) so the
   # highest possible sell quote remains below the lowest possible buy quote.
   trade-spread: 0.75
-  # Average balance the economy considers "healthy". Prices rise slowly when
-  # the server average is below this value and fall when it is above.
+  # Legacy settings retained for config compatibility; balance health no longer
+  # influences quotes because it would couple unrelated buy/sell activity.
   target-average-balance: 1000.00
   balance-health-weight: 0.10
-  # Demand cools down by this fraction every hour, so prices can recover.
+  # Both purchase demand and sale supply cool down by this fraction per hour.
   decay-per-hour: 0.05

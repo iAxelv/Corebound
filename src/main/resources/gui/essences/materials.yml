@@ -28,5 +28,4 @@ menu:
     name: "<white>%name%"
     lore:
       - "<gray>Base price: <yellow>%base% essence"
-      - "%market%"
       - "<gray>Current price: <gold>%current% essence <dark_gray>(%fluctuation%)"

@@ -91,10 +91,9 @@ public final class EconomyService implements Listener {
         shopSections = List.copyOf(loadedSections);
         Map<String, BigDecimal> prices = new java.util.LinkedHashMap<>();
         for (ShopItem item : items.values()) {
-            BigDecimal marketPrice = price(item);
-            DynamicPriceMath.tradePrices(item.basePrice(), marketPrice,
-                    minimumMultiplier(), maximumMultiplier(), tradeSpread());
-            prices.put(item.id(), marketPrice);
+            repository.seedSales(item.id(), item.sales());
+            DynamicPriceMath.TradePrices quotes = tradePrices(item);
+            prices.put(item.id(), quotes.buyMarket());
         }
         repository.savePrices(prices);
         scheduleDecay();
@@ -111,22 +110,16 @@ public final class EconomyService implements Listener {
     public YamlConfiguration sectionConfig() { return sections; }
     public YamlConfiguration layoutConfig() { return layout; }
 
+    /** Returns the player-buy market midpoint for compatibility with callers expecting one price. */
     public synchronized BigDecimal price(ShopItem item) {
-        double target = Math.max(1.0, economyConfig.getDouble("dynamic.target-average-balance", 1000.0));
-        int accounts = repository.accountCount();
-        double average = accounts == 0
-                ? target
-                : repository.totalBalance().doubleValue() / accounts;
-        return DynamicPriceMath.price(item.basePrice(), repository.purchases(item.id()),
-                item.sales() + repository.sales(item.id()), average, target,
-                economyConfig.getDouble("dynamic.purchase-step", 0.002),
-                economyConfig.getDouble("dynamic.minimum-multiplier", 0.5),
-                economyConfig.getDouble("dynamic.maximum-multiplier", 3.0),
-                economyConfig.getDouble("dynamic.balance-health-weight", 0.1));
+        return DynamicPriceMath.buyMarketPrice(item.basePrice(), repository.purchases(item.id()),
+                economyConfig.getDouble("dynamic.purchase-step", 0.002), minimumMultiplier(), maximumMultiplier());
     }
 
     public synchronized DynamicPriceMath.TradePrices tradePrices(ShopItem item) {
-        return DynamicPriceMath.tradePrices(item.basePrice(), price(item), minimumMultiplier(), maximumMultiplier(), tradeSpread());
+        return DynamicPriceMath.tradePrices(item.basePrice(), repository.purchases(item.id()),
+                repository.sales(item.id()), economyConfig.getDouble("dynamic.purchase-step", 0.002),
+                minimumMultiplier(), maximumMultiplier(), tradeSpread());
     }
 
     public synchronized double minimumMultiplier() {
@@ -157,7 +150,7 @@ public final class EconomyService implements Listener {
         if (amount < 1 || amount > 64 * 9) throw new IllegalArgumentException("Invalid purchase quantity.");
         DynamicPriceMath.TradePrices prices = tradePrices(item);
         BigDecimal total = prices.buy().multiply(BigDecimal.valueOf(amount)).setScale(2, RoundingMode.HALF_UP);
-        return repository.purchase(player, total, startingBalance, item.id(), prices.market(), amount);
+        return repository.purchase(player, total, startingBalance, item.id(), prices.buyMarket(), amount);
     }
 
     public synchronized boolean sell(UUID player, ShopItem item, int amount) throws IOException {
@@ -165,7 +158,7 @@ public final class EconomyService implements Listener {
         DynamicPriceMath.TradePrices prices = tradePrices(item);
         BigDecimal total = prices.sell().multiply(BigDecimal.valueOf(amount)).setScale(2, RoundingMode.HALF_UP);
         if (total.signum() <= 0) return false;
-        return repository.sell(player, total, startingBalance, item.id(), prices.market(), amount);
+        return repository.sell(player, total, startingBalance, item.id(), prices.buyMarket(), amount);
     }
 
     public void flush() throws IOException { repository.flush(); }
@@ -184,7 +177,12 @@ public final class EconomyService implements Listener {
             try {
                 repository.decayPurchases(factor);
             } catch (IOException exception) {
-                plugin.getLogger().warning("Could not persist shop demand decay: " + exception.getMessage());
+                plugin.getLogger().warning("Could not persist shop purchase decay: " + exception.getMessage());
+            }
+            try {
+                repository.decaySales(factor);
+            } catch (IOException exception) {
+                plugin.getLogger().warning("Could not persist shop sales decay: " + exception.getMessage());
             }
         }, DECAY_INTERVAL_TICKS, DECAY_INTERVAL_TICKS);
     }

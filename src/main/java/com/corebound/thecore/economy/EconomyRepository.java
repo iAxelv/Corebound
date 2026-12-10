@@ -147,6 +147,18 @@ public final class EconomyRepository {
     public synchronized long purchases(String itemId) { return purchases.getOrDefault(itemId, 0L); }
     public synchronized long sales(String itemId) { return sales.getOrDefault(itemId, 0L); }
 
+    /** Seeds legacy catalog sales once so the imported supply also decays normally. */
+    public synchronized void seedSales(String itemId, long initialSales) throws IOException {
+        if (initialSales <= 0 || sales.containsKey(itemId)) return;
+        sales.put(itemId, initialSales);
+        try {
+            save();
+        } catch (IOException | RuntimeException exception) {
+            sales.remove(itemId);
+            throw exception;
+        }
+    }
+
     /** Persists all dynamic prices in a single write. */
     public synchronized void savePrices(Map<String, BigDecimal> prices) throws IOException {
         Map<String, BigDecimal> previous = new HashMap<>(savedPrices);
@@ -160,20 +172,25 @@ public final class EconomyRepository {
         }
     }
 
-    /** Reduces accumulated demand so prices can recover over time. */
+    /** Reduces accumulated demand so the player-buy quote can recover over time. */
     public synchronized void decayPurchases(double factor) throws IOException {
-        if (factor <= 0 || factor >= 1 || purchases.isEmpty()) {
-            return;
-        }
-        Map<String, Long> previous = new HashMap<>(purchases);
-        for (Map.Entry<String, Long> entry : purchases.entrySet()) {
-            purchases.put(entry.getKey(), Math.max(0L, Math.round(entry.getValue() * factor)));
-        }
+        decay(purchases, factor);
+    }
+
+    /** Reduces accumulated supply so the player-sell quote can recover over time. */
+    public synchronized void decaySales(double factor) throws IOException {
+        decay(sales, factor);
+    }
+
+    private void decay(Map<String, Long> history, double factor) throws IOException {
+        if (!Double.isFinite(factor) || factor <= 0 || factor >= 1 || history.isEmpty()) return;
+        Map<String, Long> previous = new HashMap<>(history);
+        history.replaceAll((id, amount) -> Math.max(0L, (long) Math.floor(amount * factor)));
         try {
             save();
-        } catch (IOException exception) {
-            purchases.clear();
-            purchases.putAll(previous);
+        } catch (IOException | RuntimeException exception) {
+            history.clear();
+            history.putAll(previous);
             throw exception;
         }
     }
@@ -260,7 +277,7 @@ public final class EconomyRepository {
                 String id = item.getString("id");
                 if (id == null) continue;
                 purchases.put(id, Math.max(0, item.getLong("purchases", 0)));
-                sales.put(id, Math.max(0, item.getLong("sales", 0)));
+                if (item.contains("sales")) sales.put(id, Math.max(0, item.getLong("sales", 0)));
                 try { savedPrices.put(id, money(new BigDecimal(item.getString("last-price", "0")))); }
                 catch (IllegalArgumentException ignored) { }
             }

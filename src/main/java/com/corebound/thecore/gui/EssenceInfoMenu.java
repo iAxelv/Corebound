@@ -207,18 +207,16 @@ public final class EssenceInfoMenu implements Listener {
             EssenceService.SacrificeValue value = values.get(index);
             BigDecimal percent = SacrificePriceMath.percentageChange(value.basePrice(), value.currentPrice());
             String fluctuation = (percent.signum() > 0 ? "+" : "") + percent.toPlainString() + "%";
-            String market = messages.legacy(marketMessageKey(percent));
             Map<String, String> placeholders = Map.of(
                     "%name%", value.name(),
                     "%base%", essences.format(value.basePrice()),
                     "%current%", essences.format(value.currentPrice()),
-                    "%market%", market,
                     "%fluctuation%", fluctuation);
             ItemStack item = new ItemStack(value.material());
             ItemMeta meta = item.getItemMeta();
             meta.displayName(component(materialsConfig.getString("menu.item.name"), placeholders));
             meta.lore(materialsConfig.getStringList("menu.item.lore").stream()
-                    .map(this::normalizeLegacyLoreLine)
+                    .map(EssenceInfoMenu::normalizeLegacyLoreLine)
                     .filter(line -> line != null)
                     .map(line -> component(line, placeholders)).toList());
             item.setItemMeta(meta);
@@ -280,16 +278,14 @@ public final class EssenceInfoMenu implements Listener {
         }
     }
 
-    static String marketMessageKey(BigDecimal percent) {
-        return percent.signum() > 0 ? "essence-market-demand"
-                : percent.signum() < 0 ? "essence-market-offer" : "essence-market-balanced";
-    }
-
-    private String normalizeLegacyLoreLine(String line) {
-        String normalized = line.replace("Island market:", "")
-                .replace("Mercado de la isla:", "").stripLeading();
+    static String normalizeLegacyLoreLine(String line) {
+        String normalized = line.replaceAll("(?i)(Island market:|Mercado de la isla:|Mercado:)\\s*", "")
+                .stripLeading();
         String plain = normalized.replaceAll("<[^>]+>", "").stripLeading().toLowerCase(Locale.ROOT);
-        if (plain.startsWith("fluctuation:") || plain.startsWith("fluctuación:")) {
+        if (plain.startsWith("fluctuation:") || plain.startsWith("fluctuación:")
+                || plain.startsWith("offer:") || plain.startsWith("demand:")
+                || plain.startsWith("oferta:") || plain.startsWith("demanda:")
+                || normalized.contains("%market%")) {
             return null;
         }
         if (normalized.contains("%current%") && !normalized.contains("%fluctuation%")) {

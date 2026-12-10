@@ -35,6 +35,51 @@ class EconomyRepositoryTest {
     }
 
     @Test
+    void purchaseAndSalesHistoriesPersistAndDecayIndependently() throws Exception {
+        Path file = temp.resolve("data/decay.yml");
+        UUID player = UUID.randomUUID();
+        EconomyRepository repository = new EconomyRepository(file.toFile());
+        assertTrue(repository.purchase(player, new BigDecimal("10.00"), new BigDecimal("100.00"),
+                "blocks.stone", new BigDecimal("1.00"), 10));
+        assertTrue(repository.sell(player, new BigDecimal("20.00"), new BigDecimal("100.00"),
+                "blocks.stone", new BigDecimal("1.00"), 20));
+
+        repository.decayPurchases(0.5);
+        assertEquals(5L, repository.purchases("blocks.stone"));
+        assertEquals(20L, repository.sales("blocks.stone"));
+        repository.decaySales(0.5);
+        assertEquals(5L, repository.purchases("blocks.stone"));
+        assertEquals(10L, repository.sales("blocks.stone"));
+
+        EconomyRepository reloaded = new EconomyRepository(file.toFile());
+        assertEquals(5L, reloaded.purchases("blocks.stone"));
+        assertEquals(10L, reloaded.sales("blocks.stone"));
+    }
+
+    @Test
+    void oneUnitHistoryCanRecoverInsteadOfStickingAtOneForever() throws Exception {
+        EconomyRepository repository = new EconomyRepository(temp.resolve("data/low-activity.yml").toFile());
+        repository.seedSales("blocks.stone", 1);
+        repository.decaySales(0.99);
+
+        assertEquals(0L, repository.sales("blocks.stone"));
+    }
+
+    @Test
+    void seedsLegacyCatalogSalesOnlyOnceAndSeedDecays() throws Exception {
+        Path file = temp.resolve("data/seed.yml");
+        EconomyRepository repository = new EconomyRepository(file.toFile());
+        repository.seedSales("blocks.stone", 20);
+        repository.seedSales("blocks.stone", 50);
+        repository.decaySales(0.5);
+
+        assertEquals(10L, repository.sales("blocks.stone"));
+        EconomyRepository reloaded = new EconomyRepository(file.toFile());
+        reloaded.seedSales("blocks.stone", 20);
+        assertEquals(10L, reloaded.sales("blocks.stone"));
+    }
+
+    @Test
     void sellingCreditsAndUpdatesSupplyExactlyOnceAtomically() throws Exception {
         Path file = temp.resolve("data/sales.yml");
         UUID player = UUID.randomUUID();

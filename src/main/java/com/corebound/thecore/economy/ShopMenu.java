@@ -177,7 +177,6 @@ public final class ShopMenu implements Listener {
         DynamicPriceMath.TradePrices current = economy.tradePrices(item);
         DynamicPriceMath.TradePrices baseline = DynamicPriceMath.tradePrices(item.basePrice(), item.basePrice(),
                 economy.minimumMultiplier(), economy.maximumMultiplier(), economy.tradeSpread());
-        BigDecimal marketChange = DynamicPriceMath.percentageChange(item.basePrice(), current.market());
         Map<String, String> values = Map.of(
                 "base_buy", EconomyFormat.format(baseline.buy()),
                 "base_sell", EconomyFormat.format(baseline.sell()),
@@ -185,17 +184,11 @@ public final class ShopMenu implements Listener {
                 "buy_fluctuation", fluctuation(DynamicPriceMath.percentageChange(baseline.buy(), current.buy())),
                 "sell", EconomyFormat.format(current.sell()),
                 "sell_fluctuation", fluctuation(DynamicPriceMath.percentageChange(baseline.sell(), current.sell())));
-        List<Component> lore = new ArrayList<>(List.of(
+        return List.of(
                 Messages.parse(messages.formatText("shop-item-base-buy-lore", values)),
                 Messages.parse(messages.formatText("shop-item-base-sell-lore", values)),
                 Messages.parse(messages.formatText("shop-item-buy-price-lore", values)),
-                Messages.parse(messages.formatText("shop-item-sell-price-lore", values))));
-        if (marketChange.signum() > 0) {
-            lore.add(Messages.parse(messages.legacy("shop-market-demand")));
-        } else if (marketChange.signum() < 0) {
-            lore.add(Messages.parse(messages.legacy("shop-market-offer")));
-        }
-        return lore;
+                Messages.parse(messages.formatText("shop-item-sell-price-lore", values)));
     }
 
     private String fluctuation(BigDecimal percentage) {

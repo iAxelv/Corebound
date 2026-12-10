@@ -7,31 +7,59 @@ import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
 class DynamicPriceMathTest {
+    private static final BigDecimal BASE = new BigDecimal("100.00");
+    private static final double STEP = 0.002;
+    private static final double MINIMUM = 0.5;
+    private static final double MAXIMUM = 3.0;
+    private static final double SPREAD = 0.75;
+
     @Test
-    void keepsDynamicPricesWithinConfiguredBounds() {
-        BigDecimal base = new BigDecimal("100.00");
-        BigDecimal floor = DynamicPriceMath.price(base, 0, 1000, 1000, 1000, 0.02, 0.5, 3.0, 0.1);
-        BigDecimal ceiling = DynamicPriceMath.price(base, 1000, 0, 1000, 1000, 0.02, 0.5, 3.0, 0.1);
-        assertEquals(new BigDecimal("50.00"), floor);
-        assertEquals(new BigDecimal("300.00"), ceiling);
+    void purchaseCountChangesOnlyPlayerBuyQuote() {
+        DynamicPriceMath.TradePrices quiet = prices(0, 0);
+        DynamicPriceMath.TradePrices morePurchases = prices(10, 0);
+
+        assertTrue(morePurchases.buy().compareTo(quiet.buy()) > 0);
+        assertEquals(quiet.sell(), morePurchases.sell());
+        assertEquals(quiet.sellMarket(), morePurchases.sellMarket());
     }
 
     @Test
-    void spreadPreventsImmediateResaleProfitAcrossFullPriceRange() {
-        BigDecimal base = new BigDecimal("100.00");
-        DynamicPriceMath.TradePrices cheapestBuy = DynamicPriceMath.tradePrices(
-                base, new BigDecimal("50.00"), 0.5, 3.0, 0.75);
-        DynamicPriceMath.TradePrices mostExpensiveSell = DynamicPriceMath.tradePrices(
-                base, new BigDecimal("300.00"), 0.5, 3.0, 0.75);
+    void salesCountChangesOnlyPlayerSellQuote() {
+        DynamicPriceMath.TradePrices quiet = prices(0, 0);
+        DynamicPriceMath.TradePrices moreSales = prices(0, 10);
 
-        assertTrue(mostExpensiveSell.sell().compareTo(cheapestBuy.buy()) < 0);
-        assertTrue(mostExpensiveSell.sell().compareTo(cheapestBuy.buy().subtract(new BigDecimal("0.01"))) <= 0);
+        assertTrue(moreSales.sell().compareTo(quiet.sell()) < 0);
+        assertEquals(quiet.buy(), moreSales.buy());
+        assertEquals(quiet.buyMarket(), moreSales.buyMarket());
+    }
+
+    @Test
+    void independentCurvesStayWithinConfiguredBounds() {
+        DynamicPriceMath.TradePrices prices = prices(1000, 1000);
+
+        assertEquals(new BigDecimal("300.00"), prices.buyMarket());
+        assertEquals(new BigDecimal("50.00"), prices.sellMarket());
+    }
+
+    @Test
+    void spreadPreventsImmediateResaleProfitAcrossIndependentExtremes() {
+        BigDecimal cheapestBuy = DynamicPriceMath.tradePrices(BASE,
+                new BigDecimal("50.00"), new BigDecimal("300.00"), MINIMUM, MAXIMUM, SPREAD).buy();
+        BigDecimal mostExpensiveSell = DynamicPriceMath.tradePrices(BASE,
+                new BigDecimal("300.00"), new BigDecimal("300.00"), MINIMUM, MAXIMUM, SPREAD).sell();
+
+        assertTrue(mostExpensiveSell.compareTo(cheapestBuy) < 0);
+        assertTrue(mostExpensiveSell.compareTo(cheapestBuy.subtract(new BigDecimal("0.01"))) <= 0);
     }
 
     @Test
     void spreadKeepsMinimumCentQuotesStrictlyOrdered() {
         DynamicPriceMath.TradePrices prices = DynamicPriceMath.tradePrices(
-                new BigDecimal("0.01"), new BigDecimal("0.01"), 0.5, 3.0, 0.75);
+                new BigDecimal("0.01"), new BigDecimal("0.01"), MINIMUM, MAXIMUM, SPREAD);
         assertTrue(prices.sell().compareTo(prices.buy()) < 0);
+    }
+
+    private DynamicPriceMath.TradePrices prices(long purchases, long sales) {
+        return DynamicPriceMath.tradePrices(BASE, purchases, sales, STEP, MINIMUM, MAXIMUM, SPREAD);
     }
 }
