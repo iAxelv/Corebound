@@ -757,11 +757,8 @@ public final class CoreService {
             entity.getWorld().playSound(entity.getLocation(), hitSound, hitSoundVolume, pitch);
             return;
         }
-        int step = shepardSteps.merge(
-                islandIndex,
-                1,
-                (previous, one) -> previous >= shepardSoundSteps ? 1 : previous + 1) - 1;
-        for (ShepardTone.Voice voice : ShepardTone.voices(step, shepardSoundSteps, hitSoundVolume)) {
+        int step = shepardSteps.merge(islandIndex, 1, (previous, one) -> previous + 1);
+        for (ShepardTone.Voice voice : ShepardTone.voices(step - 1, shepardSoundSteps, hitSoundVolume)) {
             entity.getWorld().playSound(entity.getLocation(), hitSound, voice.volume(), voice.pitch());
         }
     }
