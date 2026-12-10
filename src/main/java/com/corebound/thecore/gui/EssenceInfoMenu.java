@@ -279,10 +279,9 @@ public final class EssenceInfoMenu implements Listener {
         }
     }
 
-    static List<EssenceService.SacrificeValue> sortByFluctuation(List<EssenceService.SacrificeValue> values) {
+    static List<EssenceService.SacrificeValue> sortByCurrentPrice(List<EssenceService.SacrificeValue> values) {
         return values.stream()
-                .sorted(Comparator.comparing((EssenceService.SacrificeValue value) ->
-                        SacrificePriceMath.percentageChange(value.basePrice(), value.currentPrice())).reversed())
+                .sorted(Comparator.comparing(EssenceService.SacrificeValue::currentPrice).reversed())
                 .toList();
     }
 

@@ -11,13 +11,13 @@ import org.junit.jupiter.api.Test;
 
 class EssenceInfoMenuTest {
     @Test
-    void sortsSacrificeValuesByDescendingFluctuation() {
-        EssenceService.SacrificeValue negative = sacrificeValue(Material.COAL, "100", "98");
-        EssenceService.SacrificeValue lowerPositive = sacrificeValue(Material.IRON_INGOT, "100", "104");
-        EssenceService.SacrificeValue higherPositive = sacrificeValue(Material.DIAMOND, "100", "105");
+    void sortsSacrificeValuesByDescendingCurrentPrice() {
+        EssenceService.SacrificeValue negativeWithHighestPrice = sacrificeValue(Material.EMERALD, "200", "160");
+        EssenceService.SacrificeValue higherFluctuation = sacrificeValue(Material.DIAMOND, "100", "105");
+        EssenceService.SacrificeValue lowestPrice = sacrificeValue(Material.COAL, "100", "98");
 
-        assertEquals(List.of(higherPositive, lowerPositive, negative), EssenceInfoMenu.sortByFluctuation(
-                List.of(negative, lowerPositive, higherPositive)));
+        assertEquals(List.of(negativeWithHighestPrice, higherFluctuation, lowestPrice),
+                EssenceInfoMenu.sortByCurrentPrice(List.of(lowestPrice, higherFluctuation, negativeWithHighestPrice)));
     }
 
     private EssenceService.SacrificeValue sacrificeValue(Material material, String basePrice, String currentPrice) {
