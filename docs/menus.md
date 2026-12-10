@@ -54,7 +54,7 @@ No hay evidencia de un menú general único `/is`: sus subcomandos abren vistas 
 | Secciones | `economy/ShopMenu.java`; `shop/sections.yml` | `/shop` | Abre en una cuadrícula de 5 filas con marco gris, categorías agrupadas en 20–24 y flecha para cerrar en 40; las ranuras interiores restantes quedan vacías. |
 | Artículos | `economy/ShopMenu.java`; `shop/items/<sección>.yml` | Clic en una sección | Lista artículos comprables con precio dinámico; solo permite comprar, no vender. |
 | Cantidad | `economy/ShopMenu.java`; `shop/layout.yml` | Clic en un artículo | Controles de cantidad agrupados en 18–26, cancelar/stacks/comprar en 30–32 y marco gris con flecha para cerrar en 49. El lore de compra muestra el total. |
-| Stacks | `economy/ShopMenu.java`; `shop/layout.yml` | Botón de stacks | Selecciona de 1 a 9 stacks del artículo; cada opción muestra el total antes de comprar. |
+| Stacks | `economy/ShopMenu.java`; `shop/layout.yml` | Botón de stacks | Abre dos filas: la primera muestra el artículo con cantidades de 1–9 stacks y la segunda queda con paneles, excepto la flecha de volver en 13. Cada opción muestra el total antes de comprar. |
 
 ## Menús incrementales
 

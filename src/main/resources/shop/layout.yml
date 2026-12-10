@@ -41,9 +41,16 @@ quantity:
   decrease-name: "<red>-<amount>"
   increase-name: "<green>+<amount>"
 stacks:
-  size: 54
+  size: 18
   title: "<dark_green>Choose stacks"
-  slots: [10, 11, 12, 13, 14, 15, 16, 17, 18]
+  panels:
+    empty-row:
+      material: GRAY_STAINED_GLASS_PANE
+      display-name: " "
+      lore: []
+      slots: [9, 10, 11, 12, 14, 15, 16, 17]
+  slots: [0, 1, 2, 3, 4, 5, 6, 7, 8]
   stack-name: "<yellow><stacks> stack(s) - <amount> items"
-  cancel-slot: 41
-  cancel-name: "<red>Cancel"
+  cancel-slot: 13
+  cancel-material: ARROW
+  cancel-name: "<yellow>Back"

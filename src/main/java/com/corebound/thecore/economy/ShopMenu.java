@@ -153,19 +153,29 @@ public final class ShopMenu implements Listener {
     private void openStacks(Player player, EconomyService.ShopItem item, int returnAmount) {
         YamlConfiguration layout = economy.layoutConfig();
         Holder holder = new Holder(View.STACKS, item.section(), item.id(), clamp(returnAmount, item));
-        holder.inventory = Bukkit.createInventory(holder, layout.getInt("stacks.size", 54),
+        holder.inventory = Bukkit.createInventory(holder, layout.getInt("stacks.size", 18),
                 component(layout.getString("stacks.title", "Choose stacks")));
+        setPanels(holder.inventory, layout.getConfigurationSection("stacks.panels"));
         List<Integer> slots = layout.getIntegerList("stacks.slots");
         for (int stacks = 1; stacks <= 9 && stacks <= slots.size(); stacks++) {
             int amount = stacks * item.stackSize();
             String name = layout.getString("stacks.stack-name", "<yellow><stacks> stack(s) - <amount> items")
                     .replace("<stacks>", Integer.toString(stacks)).replace("<amount>", Integer.toString(amount));
             String price = EconomyFormat.format(economy.totalPrice(item, amount));
-            set(holder, slots.get(stacks - 1), namedItem(Material.LIME_STAINED_GLASS_PANE, name,
-                    List.of(messages.formatText("shop-total-price-lore", Map.of("price", price)))));
+            int displayedStacks = Math.min(stacks, item.material().getMaxStackSize());
+            ItemStack icon = new ItemStack(item.material(), displayedStacks);
+            ItemMeta meta = icon.getItemMeta();
+            if (!item.displayName().isBlank()) meta.displayName(Messages.parse(item.displayName()));
+            List<Component> lore = new ArrayList<>(item.lore().stream().map(Messages::parse).toList());
+            lore.add(Messages.parse(name));
+            lore.add(Messages.parse(messages.formatText("shop-total-price-lore", Map.of("price", price))));
+            meta.lore(lore);
+            icon.setItemMeta(meta);
+            set(holder, slots.get(stacks - 1), icon);
         }
-        set(holder, layout.getInt("stacks.cancel-slot", 41), namedItem(Material.BARRIER,
-                layout.getString("stacks.cancel-name", "<red>Cancel"), List.of()));
+        set(holder, layout.getInt("stacks.cancel-slot", 13), namedItem(
+                material(layout.getString("stacks.cancel-material", "ARROW")),
+                layout.getString("stacks.cancel-name", "<yellow>Back"), List.of()));
         player.openInventory(holder.inventory);
     }
 
@@ -200,7 +210,7 @@ public final class ShopMenu implements Listener {
     private void handleStacks(Player player, Holder holder, int slot, YamlConfiguration layout) {
         EconomyService.ShopItem item = economy.item(holder.itemId);
         if (item == null) { player.closeInventory(); return; }
-        if (slot == layout.getInt("stacks.cancel-slot", 41)) { openQuantity(player, item, holder.amount); return; }
+        if (slot == layout.getInt("stacks.cancel-slot", 13)) { openQuantity(player, item, holder.amount); return; }
         int index = layout.getIntegerList("stacks.slots").indexOf(slot);
         if (index >= 0 && index < 9) buy(player, item, (index + 1) * item.stackSize());
     }
