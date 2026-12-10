@@ -246,6 +246,7 @@ hoe-upgrade-max-level: "<yellow>Esta mejora de la azada ya alcanzó su nivel má
 hoe-upgrade-insufficient: "<red>Esencia insuficiente. Necesitas %mineral% Mineral y %vegetal% Esencia Vegetal."
 hoe-upgrade-save-failed: "<red>No se pudo guardar la mejora de la azada. No se aplicó ningún cambio."
 hoe-upgrade-success: "<green>Mejoraste %upgrade% al nivel <yellow>%level%<green>."
+hoe-netherite-upgraded: "<green>Mejoraste tu azada de diamante a netherite. Se conservaron las mejoras."
 economy-reward: "<green>Transacción económica: <gold>+%amount% puntos <green>por %activity%."
 economy-activity:
   core: "golpe al Núcleo"

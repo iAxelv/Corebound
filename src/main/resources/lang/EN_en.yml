@@ -246,6 +246,7 @@ hoe-upgrade-max-level: "<yellow>This hoe upgrade has already reached its maximum
 hoe-upgrade-insufficient: "<red>Not enough essence. You need %mineral% Mineral and %vegetal% Vegetal Essence."
 hoe-upgrade-save-failed: "<red>Could not save the hoe upgrade. No changes were applied."
 hoe-upgrade-success: "<green>Upgraded %upgrade% to level <yellow>%level%<green>."
+hoe-netherite-upgraded: "<green>Upgraded your diamond hoe to netherite. Upgrades preserved."
 economy-reward: "<green>Economy transaction: <gold>+%amount% points <green>for %activity%."
 economy-activity:
   core: "Core hit"
