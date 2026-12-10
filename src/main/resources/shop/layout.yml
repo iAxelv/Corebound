@@ -7,18 +7,31 @@ section:
 quantity:
   size: 54
   title: "<dark_green>Choose quantity"
+  panels:
+    outer-frame:
+      material: GRAY_STAINED_GLASS_PANE
+      display-name: " "
+      lore: []
+      slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 50, 51, 52, 53]
+  close-slot: 49
+  close-material: ARROW
+  close-name: "<red>Close"
+  close-lore: []
   item-slot: 22
-  decrease-64-slot: 10
-  decrease-32-slot: 11
-  decrease-16-slot: 12
-  decrease-1-slot: 13
-  increase-1-slot: 15
-  increase-16-slot: 16
-  increase-32-slot: 17
-  increase-64-slot: 18
+  decrease-64-slot: 18
+  decrease-32-slot: 19
+  decrease-16-slot: 20
+  decrease-1-slot: 21
+  increase-1-slot: 23
+  increase-16-slot: 24
+  increase-32-slot: 25
+  increase-64-slot: 26
   stacks-slot: 31
-  buy-slot: 39
-  cancel-slot: 41
+  stacks-material: BARREL
+  buy-slot: 32
+  buy-material: LIME_WOOL
+  cancel-slot: 30
+  cancel-material: RED_WOOL
   amount-name: "<yellow>Quantity: <white><amount>"
   price-lore: "<gray>Total: <gold><price>"
   buy-name: "<green>Buy"

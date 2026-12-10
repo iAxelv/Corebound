@@ -48,7 +48,7 @@ public final class ShopMenu implements Listener {
         YamlConfiguration config = economy.sectionConfig();
         Holder holder = new Holder(View.SECTIONS, null, null, 1);
         holder.inventory = Bukkit.createInventory(holder, config.getInt("size", 54), component(config.getString("title", "Shop")));
-        setSectionPanels(holder.inventory, config);
+        setPanels(holder.inventory, config.getConfigurationSection("panels"));
         for (EconomyService.ShopSection section : economy.sections()) {
             ItemStack icon = new ItemStack(section.material());
             ItemMeta meta = icon.getItemMeta();
@@ -68,8 +68,7 @@ public final class ShopMenu implements Listener {
         player.openInventory(holder.inventory);
     }
 
-    private void setSectionPanels(Inventory inventory, YamlConfiguration config) {
-        ConfigurationSection panels = config.getConfigurationSection("panels");
+    private void setPanels(Inventory inventory, ConfigurationSection panels) {
         if (panels == null) return;
         for (String key : panels.getKeys(false)) {
             ConfigurationSection panel = panels.getConfigurationSection(key);
@@ -111,6 +110,7 @@ public final class ShopMenu implements Listener {
         Holder holder = new Holder(View.QUANTITY, item.section(), item.id(), clamp(amount, item));
         holder.inventory = Bukkit.createInventory(holder, layout.getInt("quantity.size", 54),
                 component(layout.getString("quantity.title", "Choose quantity")));
+        setPanels(holder.inventory, layout.getConfigurationSection("quantity.panels"));
         ItemStack display = new ItemStack(item.material(), Math.min(holder.amount, item.material().getMaxStackSize()));
         ItemMeta displayMeta = display.getItemMeta();
         if (!item.displayName().isBlank()) displayMeta.displayName(Messages.parse(item.displayName()));
@@ -132,14 +132,21 @@ public final class ShopMenu implements Listener {
             if (layout.contains("quantity." + key)) set(holder, layout.getInt("quantity." + key), namedItem(Material.LIME_STAINED_GLASS_PANE,
                     layout.getString("quantity.increase-name", "<green>+<amount>").replace("<amount>", Integer.toString(step)), List.of()));
         }
-        set(holder, layout.getInt("quantity.stacks-slot", 31), namedItem(Material.CHEST,
+        set(holder, layout.getInt("quantity.stacks-slot", 31), namedItem(
+                material(layout.getString("quantity.stacks-material", "BARREL")),
                 layout.getString("quantity.stacks-name", "<aqua>Choose stacks of 64"), List.of()));
-        set(holder, layout.getInt("quantity.buy-slot", 39), namedItem(Material.EMERALD,
+        set(holder, layout.getInt("quantity.buy-slot", 39), namedItem(
+                material(layout.getString("quantity.buy-material", "LIME_CONCRETE")),
                 layout.getString("quantity.buy-name", "<green>Buy"),
                 List.of(layout.getString("quantity.buy-lore", "<gray>Total: <gold><price>")
                         .replace("<price>", EconomyFormat.format(economy.totalPrice(item, holder.amount))))));
-        set(holder, layout.getInt("quantity.cancel-slot", 41), namedItem(Material.BARRIER,
+        set(holder, layout.getInt("quantity.cancel-slot", 41), namedItem(
+                material(layout.getString("quantity.cancel-material", "REDSTONE_BLOCK")),
                 layout.getString("quantity.cancel-name", "<red>Cancel"), List.of()));
+        set(holder, layout.getInt("quantity.close-slot", 49), namedItem(
+                material(layout.getString("quantity.close-material", "ARROW")),
+                layout.getString("quantity.close-name", "<red>Close"),
+                layout.getStringList("quantity.close-lore")));
         player.openInventory(holder.inventory);
     }
 
@@ -201,6 +208,7 @@ public final class ShopMenu implements Listener {
     private void handleQuantity(Player player, Holder holder, int slot, YamlConfiguration layout) {
         EconomyService.ShopItem item = economy.item(holder.itemId);
         if (item == null) { player.closeInventory(); return; }
+        if (slot == layout.getInt("quantity.close-slot", 49)) { player.closeInventory(); return; }
         if (slot == layout.getInt("quantity.cancel-slot", 41)) { openItems(player, holder.section); return; }
         if (slot == layout.getInt("quantity.stacks-slot", 31)) { openStacks(player, item, holder.amount); return; }
         if (slot == layout.getInt("quantity.buy-slot", 39)) { buy(player, item, holder.amount); return; }
