@@ -20,6 +20,7 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -53,20 +54,31 @@ public final class EssenceService {
     private record Value(String name, Type type, BigDecimal amount) {
     }
 
+    private static final long DECAY_INTERVAL_TICKS = 20L * 60L * 5L;
+    private static final double DECAY_HOURS = 5.0 / 60.0;
+
     private final JavaPlugin plugin;
     private final Messages messages;
+
     private final EssenceRepository repository;
+    private final SacrificePriceRepository sacrificePrices;
     private final File valuesFile;
     private Map<Material, Value> values = Map.of();
+    private double priceStep = 0.002;
+    private double minimumPriceMultiplier = 0.25;
+    private double decayPerHour = 0.05;
+    private BukkitTask decayTask;
 
     public EssenceService(
             JavaPlugin plugin,
             Messages messages,
             EssenceRepository repository,
+            SacrificePriceRepository sacrificePrices,
             File valuesFile) {
         this.plugin = plugin;
         this.messages = messages;
         this.repository = repository;
+        this.sacrificePrices = sacrificePrices;
         this.valuesFile = valuesFile;
         reload();
     }
@@ -128,7 +140,21 @@ public final class EssenceService {
                 throw new IllegalArgumentException("values.yml contains duplicate material " + material + ".");
             }
         }
+        double configuredPriceStep = loaded.getDouble("dynamic.sacrifice-step", 0.002);
+        double configuredMinimumMultiplier = loaded.getDouble("dynamic.minimum-multiplier", 0.25);
+        double configuredDecayPerHour = loaded.getDouble("dynamic.decay-per-hour", 0.05);
+        if (!Double.isFinite(configuredPriceStep) || configuredPriceStep < 0
+                || !Double.isFinite(configuredMinimumMultiplier)
+                || configuredMinimumMultiplier <= 0 || configuredMinimumMultiplier > 1
+                || !Double.isFinite(configuredDecayPerHour)
+                || configuredDecayPerHour < 0 || configuredDecayPerHour >= 1) {
+            throw new IllegalArgumentException("Invalid values.yml dynamic sacrifice price settings.");
+        }
         values = Collections.unmodifiableMap(new LinkedHashMap<>(configured));
+        priceStep = configuredPriceStep;
+        minimumPriceMultiplier = configuredMinimumMultiplier;
+        decayPerHour = configuredDecayPerHour;
+        scheduleDecay();
     }
 
     private boolean isArborealMaterial(Material material) {
@@ -137,7 +163,7 @@ public final class EssenceService {
                 || name.equals("BAMBOO_BLOCK") || name.equals("STRIPPED_BAMBOO_BLOCK");
     }
 
-    public Quote quote(Player player) {
+    public Quote quote(Player player, long islandIndex) {
         Map<Material, Integer> counts = new EnumMap<>(Material.class);
         for (ItemStack item : player.getInventory().getStorageContents()) {
             if (item != null && !item.getType().isAir() && values.containsKey(item.getType())) {
@@ -155,7 +181,10 @@ public final class EssenceService {
                 continue;
             }
             Value value = entry.getValue();
-            BigDecimal essence = value.amount().multiply(BigDecimal.valueOf(amount));
+            BigDecimal currentPrice = SacrificePriceMath.price(
+                    value.amount(), sacrificePrices.sales(islandIndex, entry.getKey()), priceStep,
+                    minimumPriceMultiplier);
+            BigDecimal essence = currentPrice.multiply(BigDecimal.valueOf(amount));
             items.add(new ItemQuote(entry.getKey(), value.name(), amount, essence, value.type()));
             switch (value.type()) {
                 case ORES -> mineral = mineral.add(essence);
@@ -167,8 +196,8 @@ public final class EssenceService {
         return new Quote(items, mineral, vegetal, hostile, arboreal);
     }
 
-    public boolean sell(Player player) {
-        Quote quote = quote(player);
+    public boolean sell(Player player, long islandIndex) {
+        Quote quote = quote(player, islandIndex);
         if (quote.isEmpty()) {
             messages.send(player, "essence-no-items");
             return false;
@@ -181,6 +210,14 @@ public final class EssenceService {
                     Level.SEVERE, "Could not save essence sale for " + player.getUniqueId() + ".", exception);
             messages.send(player, "essence-sale-failed");
             return false;
+        }
+        Map<Material, Integer> soldAmounts = new EnumMap<>(Material.class);
+        quote.items().forEach(item -> soldAmounts.put(item.material(), item.amount()));
+        try {
+            sacrificePrices.recordSale(islandIndex, soldAmounts);
+        } catch (IOException | RuntimeException exception) {
+            plugin.getLogger().log(Level.WARNING,
+                    "Could not persist sacrifice demand for island " + islandIndex + ".", exception);
         }
         int storageSize = player.getInventory().getStorageContents().length;
         for (int slot = 0; slot < storageSize; slot++) {
@@ -217,6 +254,24 @@ public final class EssenceService {
         }
     }
 
+    private synchronized void scheduleDecay() {
+        if (decayTask != null) {
+            decayTask.cancel();
+            decayTask = null;
+        }
+        if (decayPerHour <= 0 || !plugin.isEnabled()) {
+            return;
+        }
+        double factor = Math.pow(1.0 - decayPerHour, DECAY_HOURS);
+        decayTask = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
+            try {
+                sacrificePrices.decaySales(factor);
+            } catch (IOException exception) {
+                plugin.getLogger().warning("Could not persist sacrifice price recovery: " + exception.getMessage());
+            }
+        }, DECAY_INTERVAL_TICKS, DECAY_INTERVAL_TICKS);
+    }
+
     public EssenceRepository.Balance balance(UUID playerId) {
         return repository.balance(playerId);
     }
@@ -251,6 +306,11 @@ public final class EssenceService {
     }
 
     public void flush() throws IOException {
+        if (decayTask != null) {
+            decayTask.cancel();
+            decayTask = null;
+        }
         repository.flush();
+        sacrificePrices.flush();
     }
 }

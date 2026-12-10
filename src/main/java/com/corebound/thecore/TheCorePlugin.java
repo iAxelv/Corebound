@@ -17,6 +17,7 @@ import com.corebound.thecore.incremental.CoreRepository;
 import com.corebound.thecore.incremental.CoreService;
 import com.corebound.thecore.incremental.EssenceRepository;
 import com.corebound.thecore.incremental.EssenceService;
+import com.corebound.thecore.incremental.SacrificePriceRepository;
 import com.corebound.thecore.incremental.BatteryRepository;
 import com.corebound.thecore.incremental.BatteryService;
 import com.corebound.thecore.incremental.CondenserRepository;
@@ -202,6 +203,7 @@ public final class TheCorePlugin extends JavaPlugin {
                     this,
                     messages,
                     new EssenceRepository(new File(getDataFolder(), "data/essences.yml")),
+                    new SacrificePriceRepository(new File(getDataFolder(), "data/sacrifice_prices.yml")),
                     new File(getDataFolder(), "values.yml"));
             pickaxeService = new PickaxeService(
                     this, messages, essenceService, new File(getDataFolder(), "core/pickaxes.yml"));

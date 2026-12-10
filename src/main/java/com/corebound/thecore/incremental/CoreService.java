@@ -752,7 +752,6 @@ public final class CoreService {
                     messages.component("core-feedback.critical-title"),
                     messages.component("core-feedback.critical-subtitle"),
                     Title.Times.times(Duration.ZERO, Duration.ofMillis(900), Duration.ofMillis(200))));
-            entity.getWorld().playSound(entity.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.6f, 1.8f);
             entity.getWorld().spawnParticle(
                     Particle.CRIT, entity.getLocation().add(0, 0.7, 0), 30, 0.4, 0.4, 0.4, 0.2);
         }

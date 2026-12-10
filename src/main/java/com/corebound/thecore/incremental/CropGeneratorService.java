@@ -115,30 +115,10 @@ public final class CropGeneratorService implements Listener {
             }
         }
 
-        private synchronized CropPosition randomDifferentColumn(CropPosition previous) {
-            if (positions.isEmpty()) {
-                return null;
-            }
-            CropPosition selected = positions.get(ThreadLocalRandom.current().nextInt(positions.size()));
-            if (previous == null || !sameColumn(selected, previous)) {
-                return selected;
-            }
-
-            CropPosition alternative = null;
-            int alternativeCount = 0;
-            for (CropPosition position : positions) {
-                if (!sameColumn(position, previous)
-                        && ThreadLocalRandom.current().nextInt(++alternativeCount) == 0) {
-                    alternative = position;
-                }
-            }
-            return alternative == null ? selected : alternative;
-        }
-
-        private boolean sameColumn(CropPosition first, CropPosition second) {
-            return first.worldId().equals(second.worldId())
-                    && first.x() == second.x()
-                    && first.z() == second.z();
+        private synchronized CropPosition random() {
+            return positions.isEmpty()
+                    ? null
+                    : positions.get(ThreadLocalRandom.current().nextInt(positions.size()));
         }
     }
 
@@ -164,11 +144,10 @@ public final class CropGeneratorService implements Listener {
     private final Map<UUID, ScheduledTask> visualTasks = new ConcurrentHashMap<>();
     private final Map<UUID, Long> lastGrowthFeedback = new ConcurrentHashMap<>();
     private final Map<UUID, Long> shotCountdownTicks = new ConcurrentHashMap<>();
-    private final Map<UUID, CropPosition> lastShotPositions = new ConcurrentHashMap<>();
+    private final Map<UUID, ScheduledTask> growthCycleTasks = new ConcurrentHashMap<>();
     private final Map<Long, CropCandidates> cropCandidates = new ConcurrentHashMap<>();
     private final Set<CropChunk> cropScansInProgress = ConcurrentHashMap.newKeySet();
     private final Set<UUID> initialCropScans = ConcurrentHashMap.newKeySet();
-    private final Set<UUID> growthShotsInProgress = ConcurrentHashMap.newKeySet();
     private final Set<UUID> rangeGuidePlayers = ConcurrentHashMap.newKeySet();
     private final CropGeneratorMenu menu;
     private final CropGeneratorRuneMenu runeMenu;
@@ -1113,59 +1092,51 @@ public final class CropGeneratorService implements Listener {
     private void applyGrowthShot(CropGeneratorRecord expected, CropPosition position) {
         World world = plugin.getServer().getWorld(position.worldId());
         if (world == null) {
-            growthShotsInProgress.remove(expected.generatorId());
             return;
         }
         Location target = new Location(world, position.x(), position.y(), position.z());
-        ScheduledTask growthTask = plugin.getServer().getRegionScheduler().run(plugin, target, task -> {
-            try {
-                if (!world.isChunkLoaded(position.x() >> 4, position.z() >> 4)) {
-                    CropCandidates candidates = cropCandidates.get(expected.islandIndex());
-                    if (candidates != null) {
-                        candidates.remove(position);
-                    }
-                    return;
+        plugin.getServer().getRegionScheduler().run(plugin, target, task -> {
+            if (!world.isChunkLoaded(position.x() >> 4, position.z() >> 4)) {
+                CropCandidates candidates = cropCandidates.get(expected.islandIndex());
+                if (candidates != null) {
+                    candidates.remove(position);
                 }
-                CropGeneratorRecord generator = repository.getById(expected.generatorId());
-                if (generator == null || generator.state() == CondenserState.DISABLED) {
-                    return;
+                return;
+            }
+            CropGeneratorRecord generator = repository.getById(expected.generatorId());
+            if (generator == null || generator.state() == CondenserState.DISABLED) {
+                return;
+            }
+            Block block = world.getBlockAt(position.x(), position.y(), position.z());
+            Material type = block.getType();
+            BlockData data = block.getBlockData();
+            boolean ageableCrop = CROPS.contains(type) && data instanceof Ageable ageable
+                    && ageable.getAge() < ageable.getMaximumAge();
+            boolean stackingCrop = STACKING_CROPS.contains(type) && isTopStackingPlant(block);
+            boolean saplingCrop = isSapling(type) && data instanceof Sapling sapling;
+            if (!ageableCrop && !stackingCrop && !saplingCrop) {
+                CropCandidates candidates = cropCandidates.get(generator.islandIndex());
+                if (candidates != null) {
+                    candidates.remove(position);
                 }
-                Block block = world.getBlockAt(position.x(), position.y(), position.z());
-                Material type = block.getType();
-                BlockData data = block.getBlockData();
-                boolean ageableCrop = CROPS.contains(type) && data instanceof Ageable ageable
-                        && ageable.getAge() < ageable.getMaximumAge();
-                boolean stackingCrop = STACKING_CROPS.contains(type) && isTopStackingPlant(block);
-                boolean saplingCrop = isSapling(type) && data instanceof Sapling sapling;
-                if (!ageableCrop && !stackingCrop && !saplingCrop) {
-                    CropCandidates candidates = cropCandidates.get(generator.islandIndex());
-                    if (candidates != null) {
-                        candidates.remove(position);
-                    }
-                    return;
+                return;
+            }
+            IslandData island = islandService.islandAt(target).orElse(null);
+            if (island == null || island.index() != generator.islandIndex()) {
+                CropCandidates candidates = cropCandidates.get(generator.islandIndex());
+                if (candidates != null) {
+                    candidates.remove(position);
                 }
-                IslandData island = islandService.islandAt(target).orElse(null);
-                if (island == null || island.index() != generator.islandIndex()) {
-                    CropCandidates candidates = cropCandidates.get(generator.islandIndex());
-                    if (candidates != null) {
-                        candidates.remove(position);
-                    }
-                    return;
-                }
-                if (saplingCrop) {
-                    growSapling(generator, block, (Sapling) data, position);
-                } else if (stackingCrop) {
-                    growStackingCrop(generator, block, position);
-                } else if (ageableCrop) {
-                    growAgeableCrop(generator, block, (Ageable) data, position);
-                }
-            } finally {
-                growthShotsInProgress.remove(expected.generatorId());
+                return;
+            }
+            if (saplingCrop) {
+                growSapling(generator, block, (Sapling) data, position);
+            } else if (stackingCrop) {
+                growStackingCrop(generator, block, position);
+            } else if (ageableCrop) {
+                growAgeableCrop(generator, block, (Ageable) data, position);
             }
         });
-        if (growthTask == null) {
-            growthShotsInProgress.remove(expected.generatorId());
-        }
     }
 
     private void growAgeableCrop(
@@ -1297,20 +1268,55 @@ public final class CropGeneratorService implements Listener {
         return true;
     }
 
+    private void startGrowthCycle(CropGeneratorRecord generator) {
+        if (generator.state() == CondenserState.DISABLED
+                || growthCycleTasks.containsKey(generator.generatorId())) {
+            return;
+        }
+        World world = plugin.getServer().getWorld(generator.worldId());
+        if (world == null) {
+            return;
+        }
+        Location location = new Location(world, generator.x(), generator.y(), generator.z());
+        int[] shotsRemaining = {CropGeneratorMath.shotsPerCycle(generator.level())};
+        ScheduledTask[] taskReference = new ScheduledTask[1];
+        ScheduledTask cycleTask = plugin.getServer().getRegionScheduler().runAtFixedRate(
+                plugin,
+                location,
+                task -> {
+                    CropGeneratorRecord current = repository.getById(generator.generatorId());
+                    if (current == null || current.state() == CondenserState.DISABLED) {
+                        task.cancel();
+                        growthCycleTasks.remove(generator.generatorId(), taskReference[0]);
+                        return;
+                    }
+                    attemptGrowthShot(current);
+                    if (--shotsRemaining[0] <= 0) {
+                        task.cancel();
+                        growthCycleTasks.remove(generator.generatorId(), taskReference[0]);
+                    }
+                },
+                1L,
+                1L);
+        if (cycleTask == null) {
+            return;
+        }
+        taskReference[0] = cycleTask;
+        ScheduledTask previous = growthCycleTasks.putIfAbsent(generator.generatorId(), cycleTask);
+        if (previous != null) {
+            cycleTask.cancel();
+        }
+    }
+
     private void attemptGrowthShot(CropGeneratorRecord generator) {
-        if (generator.state() == CondenserState.DISABLED || !growthShotsInProgress.add(generator.generatorId())) {
+        if (generator.state() == CondenserState.DISABLED) {
             return;
         }
         CropCandidates candidates = cropCandidates.get(generator.islandIndex());
-        CropPosition position = candidates == null
-                ? null
-                : candidates.randomDifferentColumn(lastShotPositions.get(generator.generatorId()));
-        if (position == null) {
-            growthShotsInProgress.remove(generator.generatorId());
-            return;
+        CropPosition position = candidates == null ? null : candidates.random();
+        if (position != null) {
+            applyGrowthShot(generator, position);
         }
-        lastShotPositions.put(generator.generatorId(), position);
-        applyGrowthShot(generator, position);
     }
 
     private void showGrowthFeedback(CropGeneratorRecord generator, Location cropLocation) {
@@ -1545,9 +1551,11 @@ public final class CropGeneratorService implements Listener {
             visual.cancel();
         }
         shotCountdownTicks.remove(generatorId);
-        lastShotPositions.remove(generatorId);
+        ScheduledTask growthCycle = growthCycleTasks.remove(generatorId);
+        if (growthCycle != null) {
+            growthCycle.cancel();
+        }
         initialCropScans.remove(generatorId);
-        growthShotsInProgress.remove(generatorId);
     }
 
     public boolean toggleEnabled(Player player, UUID generatorId) {
@@ -1721,7 +1729,7 @@ public final class CropGeneratorService implements Listener {
                         shotCountdownTicks.getOrDefault(generatorId, delayTicks), delayTicks);
                 remainingTicks = Math.max(0L, remainingTicks - animationIntervalTicks);
                 if (remainingTicks == 0L) {
-                    attemptGrowthShot(generator);
+                    startGrowthCycle(generator);
                     remainingTicks = delayTicks;
                 }
                 shotCountdownTicks.put(generatorId, remainingTicks);

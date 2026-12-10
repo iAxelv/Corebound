@@ -192,7 +192,7 @@ public final class CoreMenu implements Listener {
         holder.inventory.setItem(slot("condenser"), createCondenserItem(core));
         holder.inventory.setItem(slot("crop-generator"), createCropGeneratorItem(core));
         holder.inventory.setItem(slot("battery"), createBatteryItem(core));
-        holder.inventory.setItem(slot("sacrifice"), createSacrificeItem(player));
+        holder.inventory.setItem(slot("sacrifice"), createSacrificeItem(player, core.islandIndex()));
         holder.inventory.setItem(slot("upgrade"), createItem(
                 config.getConfigurationSection("items.upgrade"), core,
                 core.level() < CoreRecord.MAX_LEVEL && core.energy() >= core.upgradeCost()));
@@ -229,7 +229,7 @@ public final class CoreMenu implements Listener {
             batteryService.buy(player, holder.islandIndex);
             coreService.openCoreMenu(player, holder.islandIndex);
         } else if (event.getRawSlot() == holder.slot("sacrifice") && essenceService != null) {
-            essenceService.sell(player);
+            essenceService.sell(player, holder.islandIndex);
             coreService.openCoreMenu(player, holder.islandIndex);
         } else if (event.getRawSlot() == holder.slot("astral-tree")) {
             coreService.openAstralTree(player, holder.islandIndex);
@@ -447,9 +447,9 @@ public final class CoreMenu implements Listener {
         return item;
     }
 
-    private ItemStack createSacrificeItem(Player player) {
+    private ItemStack createSacrificeItem(Player player, long islandIndex) {
         ConfigurationSection itemConfig = config.getConfigurationSection("items.sacrifice");
-        EssenceService.Quote quote = essenceService.quote(player);
+        EssenceService.Quote quote = essenceService.quote(player, islandIndex);
         EssenceRepository.Balance balance = essenceService.balance(player.getUniqueId());
         String mineralName = messages.legacy("essence.mineral-name");
         String vegetalName = messages.legacy("essence.vegetal-name");

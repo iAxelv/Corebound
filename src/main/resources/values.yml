@@ -1,3 +1,10 @@
+dynamic:
+  # Each unit sacrificed lowers only that material's price on the same island.
+  sacrifice-step: 0.002
+  minimum-multiplier: 0.25
+  # Demand recovers over time; set to 0 to disable recovery.
+  decay-per-hour: 0.05
+
 items:
   raw_copper:
     material: RAW_COPPER

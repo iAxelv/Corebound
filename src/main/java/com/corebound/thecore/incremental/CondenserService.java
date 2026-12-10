@@ -19,7 +19,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -79,7 +78,6 @@ public final class CondenserService implements Listener {
     private final NamespacedKey entityIdKey;
     private final Map<UUID, ScheduledTask> monitorTasks = new ConcurrentHashMap<>();
     private final Map<UUID, ScheduledTask> visualTasks = new ConcurrentHashMap<>();
-    private final Set<UUID> generationFeedback = ConcurrentHashMap.newKeySet();
     private final Set<UUID> rangeGuidePlayers = ConcurrentHashMap.newKeySet();
     private final CondenserMenu menu;
     private final CondenserRuneMenu runeMenu;
@@ -683,69 +681,6 @@ public final class CondenserService implements Listener {
             generatedMaterial = ORES.get(oreIndex);
             event.getNewState().setType(generatedMaterial);
         }
-        showGenerationFeedback(condenser, generatedMaterial);
-    }
-
-    private void showGenerationFeedback(CondenserRecord condenser, Material generatedMaterial) {
-        if (!generationFeedback.add(condenser.condenserId())) {
-            return;
-        }
-        World world = plugin.getServer().getWorld(condenser.worldId());
-        if (world == null) {
-            generationFeedback.remove(condenser.condenserId());
-            return;
-        }
-        Location condenserLocation = new Location(world, condenser.x(), condenser.y(), condenser.z());
-        plugin.getServer().getRegionScheduler().run(plugin, condenserLocation, regionTask -> {
-            Entity entity = world.getEntity(condenser.itemDisplayId());
-            if (!(entity instanceof ItemDisplay display) || !display.isValid()) {
-                generationFeedback.remove(condenser.condenserId());
-                return;
-            }
-            int[] animationTick = {0};
-            ScheduledTask task = display.getScheduler().runAtFixedRate(plugin, scheduled -> {
-                if (!display.isValid() || animationTick[0] >= 14) {
-                    scheduled.cancel();
-                    generationFeedback.remove(condenser.condenserId());
-                    return;
-                }
-                int currentTick = animationTick[0]++;
-                Location origin = display.getLocation();
-                double height = 0.08 + currentTick * 0.045;
-                double radius = 0.2 + currentTick * 0.025;
-                for (int particleIndex = 0; particleIndex < 8; particleIndex++) {
-                    double angle = currentTick * 0.48 + particleIndex * Math.PI / 4.0;
-                    Location point = origin.clone().add(
-                            Math.cos(angle) * radius, height, Math.sin(angle) * radius);
-                    display.getWorld().spawnParticle(
-                            Particle.ELECTRIC_SPARK, point, 3, 0.025, 0.035, 0.025, 0.02);
-                    if (generatedMaterial != Material.COBBLESTONE && generatedMaterial != Material.STONE) {
-                        display.getWorld().spawnParticle(
-                                Particle.END_ROD, point, 2, 0.025, 0.04, 0.025, 0.015);
-                    } else {
-                        display.getWorld().spawnParticle(
-                                Particle.WAX_ON, point, 1, 0.02, 0.03, 0.02, 0.01);
-                    }
-                }
-                if (currentTick == 13) {
-                    Location burst = display.getLocation().add(0, 0.65, 0);
-                    display.getWorld().spawnParticle(Particle.FLASH, burst, 1, Color.WHITE);
-                    display.getWorld().spawnParticle(
-                            generatedMaterial == Material.COBBLESTONE || generatedMaterial == Material.STONE
-                                    ? Particle.WAX_ON
-                                    : Particle.HAPPY_VILLAGER,
-                            burst,
-                            24,
-                            0.35,
-                            0.4,
-                            0.35,
-                            0.08);
-                }
-            }, () -> generationFeedback.remove(condenser.condenserId()), 1L, 1L);
-            if (task == null) {
-                generationFeedback.remove(condenser.condenserId());
-            }
-        });
     }
 
     public boolean openMenu(Player player, Entity entity) {

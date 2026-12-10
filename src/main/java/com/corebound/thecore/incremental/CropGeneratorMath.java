@@ -11,6 +11,10 @@ public final class CropGeneratorMath {
         return Math.max(minimumDelaySeconds, baseDelaySeconds - level * reductionPerLevelSeconds);
     }
 
+    public static int shotsPerCycle(int level) {
+        return Math.max(1, Math.min(10, level));
+    }
+
     public static String formatSeconds(double seconds) {
         String formatted = String.format(Locale.ROOT, "%.1f", seconds);
         return formatted.endsWith(".0") ? formatted.substring(0, formatted.length() - 2) : formatted;
