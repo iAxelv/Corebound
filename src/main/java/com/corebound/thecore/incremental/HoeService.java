@@ -469,20 +469,35 @@ public final class HoeService implements Listener {
             if (current == 0) {
                 continue;
             }
+            ConfigurationSection upgradeConfig = itemConfig(upgrade);
             lore.add(messages.parseComponent(replace(config.getString("menu.active-line"), Map.of(
                     "%name%", messages.text("hoe-ui.upgrade-" + upgrade.path()),
                     "%level%", Integer.toString(current),
-                    "%max%", Integer.toString(itemConfig(upgrade).getInt("max-level"))))));
-            if (upgrade == HoeUpgrade.EFFICIENCY) {
-                lore.add(messages.parseComponent(replace(config.getString("menu.active-chance-line"), Map.of(
-                        "%chance%", Integer.toString(HoeMasteryMath.efficiencyChance(current))))));
-            } else if (upgrade == HoeUpgrade.AREA) {
-                lore.add(messages.parseComponent(replace(config.getString("menu.active-area-line"), Map.of(
-                        "%area%", Integer.toString(HoeMasteryMath.areaSize(current))))));
+                    "%max%", Integer.toString(upgradeConfig.getInt("max-level"))))));
+            List<String> descriptions = upgradeConfig.getStringList("active-description");
+            if (descriptions.isEmpty()) {
+                if (upgrade == HoeUpgrade.EFFICIENCY) {
+                    descriptions = List.of(config.getString("menu.active-chance-line"));
+                } else if (upgrade == HoeUpgrade.AREA) {
+                    descriptions = List.of(config.getString("menu.active-area-line"));
+                }
+            }
+            Map<String, String> descriptionValues = Map.of(
+                    "%level%", Integer.toString(current),
+                    "%max%", Integer.toString(upgradeConfig.getInt("max-level")),
+                    "%chance%", upgrade == HoeUpgrade.EFFICIENCY
+                            ? Integer.toString(HoeMasteryMath.efficiencyChance(current)) : "",
+                    "%area%", upgrade == HoeUpgrade.AREA
+                            ? Integer.toString(HoeMasteryMath.areaSize(current)) : "");
+            for (String description : descriptions) {
+                lore.add(messages.parseComponent(replace(description, descriptionValues)));
             }
         }
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+        if (level(tool, HoeUpgrade.EFFICIENCY) > 0) {
+            meta.setEnchantmentGlintOverride(true);
+        }
         tool.setItemMeta(meta);
     }
 

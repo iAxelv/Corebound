@@ -29,6 +29,8 @@ items:
     base-vegetal-cost: 50.0
     cost-multiplier: 1.65
     max-level: 10
+    active-description:
+      - "<gray>Extra crop drop chance: <yellow>%chance%%"
   repair:
     material: EXPERIENCE_BOTTLE
     slot: 22
@@ -43,6 +45,8 @@ items:
     base-vegetal-cost: 150.0
     cost-multiplier: 1.75
     max-level: 1
+    active-description:
+      - "<gray>Mends this hoe with collected XP."
   durability:
     material: ANVIL
     slot: 23
@@ -57,6 +61,8 @@ items:
     base-vegetal-cost: 100.0
     cost-multiplier: 1.65
     max-level: 10
+    active-description:
+      - "<gray>Reduces the chance of losing durability."
   telekinesis:
     material: HOPPER
     slot: 30
@@ -71,6 +77,9 @@ items:
     base-vegetal-cost: 250.0
     cost-multiplier: 1.8
     max-level: 1
+    active-description:
+      - "<gray>Harvest drops go straight"
+      - "<gray>into your inventory."
   area:
     material: CRAFTING_TABLE
     slot: 32
@@ -86,3 +95,5 @@ items:
     base-vegetal-cost: 300.0
     cost-multiplier: 2.0
     max-level: 4
+    active-description:
+      - "<gray>Harvest area: <yellow>%area%x%area%"

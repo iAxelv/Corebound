@@ -315,14 +315,22 @@ public final class PickaxeService implements Listener {
             if (current == 0) {
                 continue;
             }
-            int max = itemConfig(upgrade).getInt("max-level");
+            ConfigurationSection upgradeConfig = itemConfig(upgrade);
+            int max = upgradeConfig.getInt("max-level");
             lore.add(messages.parseComponent(replace(config.getString("menu.active-line"), Map.of(
                     "%name%", messages.text("pickaxe-ui.upgrade-" + upgrade.path()),
                     "%level%", Integer.toString(current),
                     "%max%", Integer.toString(max)))));
-            if (upgrade == PickaxeUpgrade.EXTRA_DROP) {
-                lore.add(messages.parseComponent(replace(config.getString("menu.active-chance-line"), Map.of(
-                        "%chance%", formatChance(chance(current))))));
+            List<String> descriptions = upgradeConfig.getStringList("active-description");
+            if (descriptions.isEmpty() && upgrade == PickaxeUpgrade.EXTRA_DROP) {
+                descriptions = List.of(config.getString("menu.active-chance-line"));
+            }
+            Map<String, String> descriptionValues = Map.of(
+                    "%level%", Integer.toString(current),
+                    "%max%", Integer.toString(max),
+                    "%chance%", upgrade == PickaxeUpgrade.EXTRA_DROP ? formatChance(chance(current)) : "");
+            for (String description : descriptions) {
+                lore.add(messages.parseComponent(replace(description, descriptionValues)));
             }
         }
         meta.lore(lore);

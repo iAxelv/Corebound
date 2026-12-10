@@ -1,0 +1,50 @@
+# Convenciones de presentación de tools
+
+Este documento define una presentación común para las herramientas con mejoras de Corebound. Se usa como referencia al ajustar las azadas y los picos, y al añadir futuras herramientas.
+
+## Tooltip de la herramienta
+
+El tooltip mantiene el nombre y la información vanilla del objeto. Corebound agrega el resumen de mejoras al lore sin reemplazar el lore base:
+
+1. El separador configurado en `menu.active-header` aparece una sola vez.
+2. Cada mejora con nivel mayor que cero muestra `menu.active-line` con su nombre y nivel máximo.
+3. Debajo se muestran las líneas configuradas en `items.<mejora>.active-description`, describiendo el efecto activo y sus valores actuales.
+4. Las líneas de descripción usan `<gray>`; los valores importantes pueden resaltarse con `<yellow>`. El nombre del nivel conserva el estilo `<gray>` + `<green>`.
+
+`active-description` siempre es una lista para permitir una o varias líneas. Los placeholders disponibles dependen del servicio que calcula la mejora: actualmente el pico ofrece `%level%`, `%max%` y `%chance%`; la azada ofrece `%level%`, `%max%`, `%chance%` y `%area%`. Si una mejora introduce otro valor dinámico, el servicio debe calcularlo y añadirlo al contexto antes de usarlo en el lore.
+
+Ejemplo:
+
+```yaml
+items:
+  extra-drop:
+    active-description:
+      - "<gray>Chance to duplicate block drops: <yellow>%chance%%"
+```
+
+Al refrescar el lore, el servicio debe conservar las líneas base y reemplazar su propio resumen, no volver a agregarlo al final. Las mejoras vanilla mantienen sus efectos reales; una mejora personalizada no debe recibir un encantamiento vanilla ficticio solo para cambiar su apariencia. Si requiere brillo visual, debe usar un override de glint condicionado a que la mejora esté activa.
+
+## GUI de mejoras
+
+- Usa seis filas y un borde decorativo configurable mediante `menu.panel`.
+- Reserva la ranura 49 para una flecha (`ARROW`) con nombre de cierre localizado.
+- Ubica los ítems de mejora mediante `items.<mejora>.slot`; no reutilices una ranura ocupada por el botón de cierre.
+- Mantén iguales entre herramientas el título, el borde, el botón de cierre y el formato de los nombres/lore. Los materiales de panel pueden variar como acento visual si el diseño lo requiere.
+- El lore de cada mejora en el menú explica el costo y el efecto antes de comprarla; el `active-description` del objeto resume el efecto que ya está activo.
+
+## Traducciones
+
+Los textos predeterminados se escriben en inglés en `core/*.yml`. Toda línea nueva debe tener su traducción en `config-translations` de `lang/ES_es.yml`; mantener el inglés como texto fuente para `EN_en`. Preservar placeholders y etiquetas MiniMessage en ambas versiones.
+
+## Al añadir otra herramienta
+
+1. Implementa sus mejoras y cálculos en su servicio, sin duplicar la lógica de otra herramienta.
+2. Añade `active-description` a cada mejora que deba aparecer en el tooltip y proporciona los placeholders dinámicos que use.
+3. Aplica el resumen al comprar una mejora y al refrescar una herramienta que ya tenga niveles, de forma idempotente.
+4. Mantén el formato común del tooltip y la GUI, y localiza todos los textos.
+5. Valida con `.\gradlew.bat test` y revisa una herramienta con mejoras activas y otra sin mejoras.
+
+## Implementaciones de referencia
+
+- [PickaxeService](../src/main/java/com/corebound/thecore/incremental/PickaxeService.java) y [pickaxes.yml](../src/main/resources/core/pickaxes.yml)
+- [HoeService](../src/main/java/com/corebound/thecore/incremental/HoeService.java) y [hoes.yml](../src/main/resources/core/hoes.yml)

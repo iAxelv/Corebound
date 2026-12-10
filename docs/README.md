@@ -9,6 +9,7 @@ Documentación funcional y técnica del plugin **Corebound**, un modo incrementa
 | [Visión general](overview.md) | Propósito, ciclo de juego, etapas de progreso e integraciones. |
 | [Arquitectura](architecture.md) | Paquetes, composición en `TheCorePlugin`, persistencia, schedulers y recarga. |
 | [Menús](menus.md) | GUI de islas y sistemas incrementales, entradas y acciones. |
+| [Convenciones de tools](tool-ui-conventions.md) | Estilo común de tooltips, GUI de mejoras, efectos activos y traducciones para herramientas actuales y futuras. |
 | [Estructuras y sistemas](structures.md) | Resonance Core, pylons, runas/celdas, Matter Condenser, cultivos, baterías y árbol astral. |
 | [Configuración](configuration.md) | Recursos predeterminados, archivos de datos, claves y restricciones. |
 | [Comandos](commands.md) | Sintaxis y permisos de `/is` y `/core`. |

@@ -27,6 +27,8 @@ items:
     base-vegetal-cost: 50.0
     cost-multiplier: 1.65
     max-level: 10
+    active-description:
+      - "<gray>Mine blocks faster."
   fortune:
     material: EMERALD
     slot: 22
@@ -41,6 +43,8 @@ items:
     base-vegetal-cost: 75.0
     cost-multiplier: 1.7
     max-level: 10
+    active-description:
+      - "<gray>Increases drops from applicable blocks."
   durability:
     material: ANVIL
     slot: 23
@@ -55,6 +59,8 @@ items:
     base-vegetal-cost: 100.0
     cost-multiplier: 1.65
     max-level: 10
+    active-description:
+      - "<gray>Reduces the chance of losing durability."
   repair:
     material: EXPERIENCE_BOTTLE
     slot: 30
@@ -69,6 +75,8 @@ items:
     base-vegetal-cost: 150.0
     cost-multiplier: 1.75
     max-level: 10
+    active-description:
+      - "<gray>Mends this pickaxe with collected XP."
   telekinesis:
     material: HOPPER
     slot: 31
@@ -83,6 +91,9 @@ items:
     base-vegetal-cost: 250.0
     cost-multiplier: 1.8
     max-level: 1
+    active-description:
+      - "<gray>Broken block drops go straight"
+      - "<gray>into your inventory."
   extra-drop:
     material: CHEST
     slot: 32
@@ -98,3 +109,5 @@ items:
     cost-multiplier: 2.0
     max-level: 3
     chances: [10.0, 20.0, 30.0]
+    active-description:
+      - "<gray>Chance to duplicate block drops: <yellow>%chance%%"
