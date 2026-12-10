@@ -8,7 +8,6 @@ import com.corebound.thecore.incremental.CoreRepository;
 import com.corebound.thecore.incremental.EssenceService;
 import com.corebound.thecore.island.IslandData;
 import com.corebound.thecore.island.IslandRepository;
-import java.util.Locale;
 import java.util.Optional;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
@@ -68,7 +67,7 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
             return "";
         }
         Optional<IslandData> island = islands.forPlayer(player.getUniqueId());
-        return switch (params.toLowerCase(Locale.ROOT)) {
+        return switch (PlaceholderParameter.normalize(params)) {
             case "island_name" -> island.map(IslandData::name).orElse("");
             case "core_energy" -> island
                     .map(data -> cores.core(data.index()))

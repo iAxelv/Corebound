@@ -172,14 +172,29 @@ public final class EssenceService {
         }
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.2f);
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.5f);
-        messages.send(player, "essence-sale-success", Map.of(
-                "mineral", format(quote.mineral()),
-                "vegetal", format(quote.vegetal()),
-                "hostile", format(quote.hostile()),
-                "mineral_name", messages.text("essence.mineral-name"),
-                "vegetal_name", messages.text("essence.vegetal-name"),
-                "hostile_name", messages.text("essence.hostile-name")));
+        List<String> rewards = new ArrayList<>();
+        addSaleReward(rewards, quote.mineral(), "essence-sale-mineral-reward", "essence.mineral-name");
+        addSaleReward(rewards, quote.vegetal(), "essence-sale-vegetal-reward", "essence.vegetal-name");
+        addSaleReward(rewards, quote.hostile(), "essence-sale-hostile-reward", "essence.hostile-name");
+        StringBuilder rewardText = new StringBuilder();
+        for (int index = 0; index < rewards.size(); index++) {
+            if (index > 0) {
+                rewardText.append(messages.legacy(index == rewards.size() - 1
+                        ? "essence-sale-reward-last-separator"
+                        : "essence-sale-reward-separator"));
+            }
+            rewardText.append(rewards.get(index));
+        }
+        messages.send(player, "essence-sale-success-dynamic", Map.of("rewards", rewardText.toString()));
         return true;
+    }
+
+    private void addSaleReward(List<String> rewards, BigDecimal amount, String messageKey, String nameKey) {
+        if (amount.signum() > 0) {
+            rewards.add(messages.formatText(messageKey, Map.of(
+                    "value", format(amount),
+                    "name", messages.legacy(nameKey))));
+        }
     }
 
     public EssenceRepository.Balance balance(UUID playerId) {
