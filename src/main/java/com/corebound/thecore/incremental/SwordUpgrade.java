@@ -12,6 +12,7 @@ public enum SwordUpgrade {
     MENDING("mending", "mending"),
     SWEEPING("sweeping", "sweeping_edge"),
     DURABILITY("durability", "unbreaking"),
+    TELEKINESIS("telekinesis", null),
     EXTRA_DROP("extra-drop", null);
 
     private final String path;

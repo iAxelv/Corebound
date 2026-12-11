@@ -23,9 +23,9 @@ island-level:
     diamond: 5
     redstone: 4
     lapis: 3
-    gold: 3
-    amethyst: 3
-    netherite: 10
+    gold: 7
+    amethyst: 10
+    netherite: 50
 details:
   back:
     slot: 36

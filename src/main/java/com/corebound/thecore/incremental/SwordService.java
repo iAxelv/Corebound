@@ -115,18 +115,39 @@ public final class SwordService implements Listener {
             return;
         }
         ItemStack tool = killer.getInventory().getItemInMainHand();
-        int level = isSword(tool) ? level(tool, SwordUpgrade.EXTRA_DROP) : 0;
-        if (level <= 0 || event.getDrops().isEmpty()) {
+        if (!isSword(tool)) {
             return;
         }
-        double dropChance = extraDropChance(level) / 100.0;
-        List<ItemStack> bonusDrops = new ArrayList<>();
-        for (ItemStack drop : event.getDrops()) {
-            if (ThreadLocalRandom.current().nextDouble() < dropChance) {
-                bonusDrops.add(drop.clone());
-            }
+        int extraDrop = level(tool, SwordUpgrade.EXTRA_DROP);
+        int telekinesis = level(tool, SwordUpgrade.TELEKINESIS);
+        if ((extraDrop == 0 && telekinesis == 0) || event.getDrops().isEmpty()) {
+            return;
         }
-        event.getDrops().addAll(bonusDrops);
+
+        List<ItemStack> drops = event.getDrops().stream()
+                .map(ItemStack::clone)
+                .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
+        if (extraDrop > 0) {
+            double dropChance = extraDropChance(extraDrop) / 100.0;
+            List<ItemStack> bonusDrops = new ArrayList<>();
+            for (ItemStack drop : drops) {
+                if (ThreadLocalRandom.current().nextDouble() < dropChance) {
+                    bonusDrops.add(drop.clone());
+                }
+            }
+            drops.addAll(bonusDrops);
+        }
+        if (telekinesis > 0) {
+            event.getDrops().clear();
+            for (ItemStack drop : drops) {
+                Map<Integer, ItemStack> overflow = killer.getInventory().addItem(drop);
+                overflow.values().forEach(leftover -> event.getEntity().getWorld()
+                        .dropItemNaturally(event.getEntity().getLocation(), leftover));
+            }
+        } else {
+            int originalCount = event.getDrops().size();
+            event.getDrops().addAll(drops.subList(originalCount, drops.size()));
+        }
     }
 
     @EventHandler
@@ -395,7 +416,7 @@ public final class SwordService implements Listener {
             int max = item == null ? 0 : item.getInt("max-level");
             int expectedMax = switch (upgrade) {
                 case FIRE_ASPECT, KNOCKBACK -> 2;
-                case MENDING -> 1;
+                case MENDING, TELEKINESIS -> 1;
                 default -> 10;
             };
             double mineral = item == null ? 0 : item.getDouble("base-mineral-cost", Double.NaN);

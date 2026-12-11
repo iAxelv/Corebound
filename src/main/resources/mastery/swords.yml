@@ -125,6 +125,22 @@ items:
     max-level: 10
     active-description:
       - "<gray>Reduces the chance of losing durability."
+  telekinesis:
+    material: HOPPER
+    slot: 32
+    display-name: "<yellow>Telekinesis <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Mob drops go directly into"
+      - "<gray>your inventory."
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 250.0
+    base-hostile-cost: 250.0
+    cost-multiplier: 1.8
+    max-level: 1
+    active-description:
+      - "<gray>Mob drops go directly into your inventory."
   extra-drop:
     material: EMERALD
     slot: 31

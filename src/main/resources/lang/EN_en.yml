@@ -347,6 +347,7 @@ sword-ui:
   upgrade-mending: "Mending"
   upgrade-sweeping: "Sweeping Edge"
   upgrade-durability: "Durability"
+  upgrade-telekinesis: "Telekinesis"
   upgrade-extra-drop: "Extra Drop"
 pylon-requires-core-level: "<red>You need a level 3 Core to forge Pylons."
 pylon-insufficient-energy: "<red>You do not have enough energy to forge a Pylon."
