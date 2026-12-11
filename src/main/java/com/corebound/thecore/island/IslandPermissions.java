@@ -41,6 +41,7 @@ public final class IslandPermissions {
         defaults.put(IslandPermission.MANAGE_UPGRADES, IslandRank.ADMINISTRATOR);
         defaults.put(IslandPermission.BANK_DEPOSIT, IslandRank.ADMINISTRATOR);
         defaults.put(IslandPermission.BANK_WITHDRAW, IslandRank.ADMINISTRATOR);
+        defaults.put(IslandPermission.FLY, IslandRank.MEMBER);
         return defaults;
     }
 

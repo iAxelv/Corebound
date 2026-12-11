@@ -168,6 +168,7 @@ public final class IslandListener implements Listener {
             if (player.isOnline()) {
                 islandService.refreshBorder(player);
                 refreshPlayerEnvironment(player);
+                islandService.refreshIslandFlight(player);
                 normalizeIslandSpawnBiome(player.getLocation().getChunk());
                 islandService.islandAt(player.getLocation())
                         .filter(island -> islandService.isBannedFromIsland(player.getUniqueId(), island))
@@ -198,6 +199,7 @@ public final class IslandListener implements Listener {
         }
         refreshPlayerEnvironment(event.getPlayer(), island);
         islandService.updateBorder(event.getPlayer(), event.getTo());
+        islandService.refreshIslandFlight(event.getPlayer());
         if (event.getPlayer().getLocation().clone().subtract(0, 0.05, 0)
                 .getBlock().getType().isSolid()) {
             joinFallProtection.remove(event.getPlayer().getUniqueId());
@@ -209,6 +211,7 @@ public final class IslandListener implements Listener {
         Player player = event.getPlayer();
         islandService.updateBorder(player);
         refreshPlayerEnvironment(player);
+        islandService.refreshIslandFlight(player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -218,6 +221,7 @@ public final class IslandListener implements Listener {
             if (player.isOnline()) {
                 islandService.updateBorder(player);
                 refreshPlayerEnvironment(player);
+                islandService.refreshIslandFlight(player);
                 normalizeIslandSpawnBiome(player.getLocation().getChunk());
             }
         }, null);
@@ -252,6 +256,7 @@ public final class IslandListener implements Listener {
         UUID playerId = event.getPlayer().getUniqueId();
         islandService.clearBypass(playerId);
         islandService.clearIslandChat(playerId);
+        islandService.clearIslandFlight(playerId);
         playerEnvironments.remove(playerId);
         pendingVoidRescues.remove(playerId);
     }

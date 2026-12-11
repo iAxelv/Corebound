@@ -12,7 +12,8 @@ public enum IslandPermission {
     SETTINGS("settings"),
     MANAGE_UPGRADES("manage-upgrades"),
     BANK_DEPOSIT("bank-deposit"),
-    BANK_WITHDRAW("bank-withdraw");
+    BANK_WITHDRAW("bank-withdraw"),
+    FLY("fly");
 
     private final String configKey;
 

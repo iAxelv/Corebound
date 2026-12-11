@@ -446,27 +446,12 @@ public final class ShopMenu implements Listener {
     }
 
     private int countSellable(Player player, EconomyService.ShopItem item) {
-        ItemStack template = new ItemStack(item.material());
-        int count = 0;
-        for (ItemStack stack : player.getInventory().getStorageContents()) {
-            if (stack != null && stack.isSimilar(template)) count += stack.getAmount();
-        }
-        return count;
+        return ShopInventory.count(player.getInventory().getStorageContents(), item.material());
     }
 
     private void removeSellable(Player player, EconomyService.ShopItem item, int amount) {
-        ItemStack template = new ItemStack(item.material());
-        ItemStack[] contents = player.getInventory().getStorageContents();
-        int remaining = amount;
-        for (int index = 0; index < contents.length && remaining > 0; index++) {
-            ItemStack stack = contents[index];
-            if (stack == null || !stack.isSimilar(template)) continue;
-            int removed = Math.min(remaining, stack.getAmount());
-            stack.setAmount(stack.getAmount() - removed);
-            if (stack.getAmount() <= 0) contents[index] = null;
-            remaining -= removed;
-        }
-        player.getInventory().setStorageContents(contents);
+        player.getInventory().setStorageContents(ShopInventory.remove(
+                player.getInventory().getStorageContents(), item.material(), amount));
     }
 
     @EventHandler

@@ -148,8 +148,7 @@ public final class IslandUpgradeMenu implements Listener {
             lore.add(messages.legacy("island-upgrade-next")
                     .replace("%value%", formatLimit(type, info.nextLimit())));
             lore.add(messages.legacy("island-upgrade-cost")
-                    .replace("%mineral%", info.mineralCost().stripTrailingZeros().toPlainString())
-                    .replace("%vegetal%", info.vegetalCost().stripTrailingZeros().toPlainString()));
+                    .replace("%costs%", upgrades.formatCosts(info)));
             lore.add(messages.legacy("island-upgrade-click"));
         }
         meta.lore(lore.stream().map(messages::parseComponent).toList());

@@ -9,7 +9,7 @@ softdepend: [PlaceholderAPI]
 commands:
   is:
     description: Create and manage your Corebound island
-    usage: /is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename|bank|essences|admin>
+    usage: /is <create|home|visit|invite|accept|open|close|settings|members|upgrades|top|kick|ban|unban|delete|leave|bypass|chat|perms|transfer|promote|demote|setspawn|rename|bank|essences|fly|admin>
     permission: thecore.island
   core:
     description: Reload Corebound configuration and manage the economy
@@ -24,6 +24,10 @@ commands:
   shop:
     description: Open the Corebound shop
     usage: /shop
+  sell:
+    description: Sell all configured shop items from your inventory
+    usage: /sell
+    permission: thecore.economy.sell
 permissions:
   thecore.*:
     description: Allows staff to bypass island protection and closed-island access
@@ -34,6 +38,7 @@ permissions:
       thecore.bypass: true
       thecore.island: true
       thecore.economy.balance.others: true
+      thecore.economy.sell: true
   thecore.admin:
     description: Allows administrative access to Corebound
     default: op
@@ -43,6 +48,9 @@ permissions:
   thecore.economy.balance.others:
     description: Allows viewing another player's balance
     default: op
+  thecore.economy.sell:
+    description: Allows selling configured shop items
+    default: true
   thecore.build:
     description: Allows building and interacting on any island
     default: false

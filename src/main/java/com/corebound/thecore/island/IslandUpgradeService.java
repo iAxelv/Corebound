@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -36,7 +37,9 @@ public final class IslandUpgradeService {
             double currentLimit,
             double nextLimit,
             BigDecimal mineralCost,
-            BigDecimal vegetalCost) {
+            BigDecimal vegetalCost,
+            BigDecimal hostileCost,
+            BigDecimal arborealCost) {
         public boolean maxed() {
             return level >= maxLevel;
         }
@@ -48,6 +51,8 @@ public final class IslandUpgradeService {
             int baseCapacity,
             BigDecimal mineralBaseCost,
             BigDecimal vegetalBaseCost,
+            BigDecimal hostileBaseCost,
+            BigDecimal arborealBaseCost,
             BigDecimal costMultiplier) {
     }
 
@@ -87,13 +92,25 @@ public final class IslandUpgradeService {
         double currentLimit = currentLimit(island, type);
         double nextLimit = currentLimit + settings.increasePerLevel();
         boolean maxed = level >= settings.maxLevel();
+        if (maxed) {
+            return new Info(level, settings.maxLevel(), currentLimit, currentLimit,
+                    BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO);
+        }
+
+        var required = IslandUpgradeCostPlan.forNextLevel(level + 1);
         return new Info(
                 level,
                 settings.maxLevel(),
                 currentLimit,
-                maxed ? currentLimit : nextLimit,
-                maxed ? BigDecimal.ZERO : cost(settings.mineralBaseCost(), settings.costMultiplier(), level),
-                maxed ? BigDecimal.ZERO : cost(settings.vegetalBaseCost(), settings.costMultiplier(), level));
+                nextLimit,
+                plannedCost(required, IslandUpgradeCostPlan.Essence.MINERAL,
+                        settings.mineralBaseCost(), settings, level),
+                plannedCost(required, IslandUpgradeCostPlan.Essence.VEGETAL,
+                        settings.vegetalBaseCost(), settings, level),
+                plannedCost(required, IslandUpgradeCostPlan.Essence.HOSTILE,
+                        settings.hostileBaseCost(), settings, level),
+                plannedCost(required, IslandUpgradeCostPlan.Essence.ARBOREAL,
+                        settings.arborealBaseCost(), settings, level));
     }
 
     public int hopperCapacity(IslandData island) {
@@ -139,10 +156,10 @@ public final class IslandUpgradeService {
                 return false;
             }
             try {
-                if (!essenceService.spend(player.getUniqueId(), info.mineralCost(), info.vegetalCost())) {
+                if (!essenceService.spend(player.getUniqueId(), info.mineralCost(), info.vegetalCost(),
+                        info.hostileCost(), info.arborealCost())) {
                     messages.send(player, "island-upgrade-insufficient", Map.of(
-                            "mineral", essenceService.format(info.mineralCost()),
-                            "vegetal", essenceService.format(info.vegetalCost())));
+                            "costs", formatCosts(info)));
                     return false;
                 }
             } catch (IOException exception) {
@@ -357,7 +374,8 @@ public final class IslandUpgradeService {
                     "Could not roll back island upgrade data for '" + original.name() + "'.", rollbackException);
         }
         try {
-            essenceService.deposit(player.getUniqueId(), info.mineralCost(), info.vegetalCost());
+            essenceService.deposit(player.getUniqueId(), info.mineralCost(), info.vegetalCost(),
+                    info.hostileCost(), info.arborealCost());
         } catch (IOException refundException) {
             exception.addSuppressed(refundException);
             plugin.getLogger().log(Level.SEVERE,
@@ -373,19 +391,35 @@ public final class IslandUpgradeService {
         int baseCapacity = plugin.getConfig().getInt(path + ".base-capacity", defaultCapacity);
         BigDecimal mineralCost = decimal(path + ".mineral-base-cost");
         BigDecimal vegetalCost = decimal(path + ".vegetal-base-cost");
+        BigDecimal hostileCost = decimal(path + ".hostile-base-cost", vegetalCost);
+        BigDecimal arborealCost = decimal(path + ".arboreal-base-cost", vegetalCost);
         BigDecimal multiplier = decimal(path + ".cost-multiplier");
         if (maxLevel < 0 || increase < 1 || baseCapacity < 0
                 || mineralCost.signum() <= 0 || vegetalCost.signum() <= 0
+                || hostileCost.signum() <= 0 || arborealCost.signum() <= 0
                 || multiplier.compareTo(BigDecimal.ONE) < 0) {
             throw new IllegalArgumentException("Invalid island upgrade settings at " + path + ".");
         }
-        return new Settings(maxLevel, increase, baseCapacity, mineralCost, vegetalCost, multiplier);
+        return new Settings(maxLevel, increase, baseCapacity, mineralCost, vegetalCost,
+                hostileCost, arborealCost, multiplier);
     }
 
     private BigDecimal decimal(String path) {
         try {
             String value = plugin.getConfig().getString(path);
             return new BigDecimal(value == null ? "" : value);
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("config.yml " + path + " must be a decimal number.", exception);
+        }
+    }
+
+    private BigDecimal decimal(String path, BigDecimal defaultValue) {
+        String value = plugin.getConfig().getString(path);
+        if (value == null || value.isBlank()) {
+            return defaultValue;
+        }
+        try {
+            return new BigDecimal(value);
         } catch (NumberFormatException exception) {
             throw new IllegalArgumentException("config.yml " + path + " must be a decimal number.", exception);
         }
@@ -420,6 +454,33 @@ public final class IslandUpgradeService {
 
     private BigDecimal cost(BigDecimal base, BigDecimal multiplier, int currentLevel) {
         return base.multiply(multiplier.pow(currentLevel)).setScale(2, RoundingMode.CEILING);
+    }
+
+    private BigDecimal plannedCost(
+            Set<IslandUpgradeCostPlan.Essence> required,
+            IslandUpgradeCostPlan.Essence essence,
+            BigDecimal base,
+            Settings settings,
+            int currentLevel) {
+        return required.contains(essence) ? cost(base, settings.costMultiplier(), currentLevel) : BigDecimal.ZERO;
+    }
+
+    public String formatCosts(Info info) {
+        List<String> costs = new ArrayList<>();
+        appendCost(costs, info.mineralCost(), "essence.mineral-name");
+        appendCost(costs, info.vegetalCost(), "essence.vegetal-name");
+        appendCost(costs, info.hostileCost(), "essence.hostile-name");
+        appendCost(costs, info.arborealCost(), "essence.arboreal-name");
+        return String.join(messages.legacy("island-upgrade-cost-separator"), costs);
+    }
+
+    private void appendCost(List<String> costs, BigDecimal amount, String essenceNameKey) {
+        if (amount.signum() <= 0) {
+            return;
+        }
+        costs.add(messages.legacy("island-upgrade-cost-part")
+                .replace("%amount%", essenceService.format(amount))
+                .replace("%essence%", messages.legacy(essenceNameKey)));
     }
 
     private IslandUpgrades increment(IslandUpgrades upgrades, Type type) {

@@ -31,6 +31,7 @@ defaults:
   manage-upgrades: administrator
   bank-deposit: administrator
   bank-withdraw: administrator
+  fly: member
 items:
   invite:
     material: WRITABLE_BOOK
@@ -91,6 +92,11 @@ items:
     material: GOLD_INGOT
     slot: 24
     display-name: "<gold>Withdraw from bank"
+    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+  fly:
+    material: FEATHER
+    slot: 25
+    display-name: "<aqua>Island flight"
     lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
 user-items:
   invite:
@@ -163,6 +169,12 @@ user-items:
     material: GOLD_INGOT
     slot: 25
     display-name: "<gold>Withdraw from bank"
+    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+  fly:
+    material: FEATHER
+    slot: 26
+    display-name: "<aqua>Island flight"
     lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
     lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
   all-permissions:

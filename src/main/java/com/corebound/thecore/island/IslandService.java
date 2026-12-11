@@ -64,6 +64,7 @@ public final class IslandService {
     private final Set<UUID> islandBypass = ConcurrentHashMap.newKeySet();
     private final Map<UUID, IslandInvite> invites = new ConcurrentHashMap<>();
     private final Set<UUID> islandChats = ConcurrentHashMap.newKeySet();
+    private final Set<UUID> islandFlightEnabled = ConcurrentHashMap.newKeySet();
     private final Set<UUID> deletingIslands = ConcurrentHashMap.newKeySet();
 
     private record IslandInvite(UUID inviter, UUID islandOwner, String islandName, ScheduledTask expiry) {
@@ -84,6 +85,64 @@ public final class IslandService {
         islandRadius = plugin.getConfig().getDouble("world.island-radius", 35);
         this.permissions = IslandPermissions.load(
                 plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile(), messages);
+    }
+
+    public boolean toggleIslandFlight(Player player) {
+        UUID playerId = player.getUniqueId();
+        IslandData island = islandAt(player.getLocation()).orElse(null);
+        if (island == null) {
+            player.setFlying(false);
+            player.setAllowFlight(false);
+            islandFlightEnabled.remove(playerId);
+            messages.send(player, "fly-outside-island");
+            return false;
+        }
+
+        if (!canFlyOnIsland(player, island)) {
+            player.setFlying(false);
+            player.setAllowFlight(false);
+            islandFlightEnabled.remove(playerId);
+            messages.send(player, "fly-permission-denied");
+            return false;
+        }
+
+        if (islandFlightEnabled.remove(playerId)) {
+            player.setFlying(false);
+            player.setAllowFlight(false);
+            messages.send(player, "fly-disabled");
+            return false;
+        }
+        islandFlightEnabled.add(playerId);
+        player.setAllowFlight(true);
+        messages.send(player, "fly-enabled");
+        return true;
+    }
+
+    public void clearIslandFlight(UUID playerId) {
+        islandFlightEnabled.remove(playerId);
+    }
+
+    public void refreshIslandFlight(Player player) {
+        IslandData island = islandAt(player.getLocation()).orElse(null);
+        if (island == null) {
+            islandFlightEnabled.remove(player.getUniqueId());
+            player.setFlying(false);
+            player.setAllowFlight(false);
+            return;
+        }
+        if (!islandFlightEnabled.contains(player.getUniqueId())
+                || !canFlyOnIsland(player, island)) {
+            islandFlightEnabled.remove(player.getUniqueId());
+            player.setFlying(false);
+            player.setAllowFlight(false);
+            return;
+        }
+        player.setAllowFlight(true);
+    }
+
+    public boolean canFlyOnIsland(Player player, IslandData island) {
+        return hasBypass(player.getUniqueId())
+                || island.hasPermission(player.getUniqueId(), IslandPermission.FLY);
     }
 
     public void reloadConfiguration() {
@@ -488,7 +547,9 @@ public final class IslandService {
     public boolean setPermissionMinimum(
             Player actor, IslandData island, IslandPermission permission, IslandRank rank) {
         try {
-            repository.replace(island.withPermissionMinimum(permission, rank));
+            IslandData updated = island.withPermissionMinimum(permission, rank);
+            repository.replace(updated);
+            refreshFlightForIslandMembers(updated, permission);
         } catch (IOException exception) {
             plugin.getLogger().severe("Could not update " + permission.configKey() + " permission for island '"
                     + island.name() + "': " + exception.getMessage());
@@ -504,7 +565,11 @@ public final class IslandService {
     public boolean setPermissionOverride(
             Player actor, IslandData island, UUID target, IslandPermission permission, boolean enabled) {
         try {
-            repository.replace(island.withPermissionOverride(target, permission, enabled));
+            IslandData updated = island.withPermissionOverride(target, permission, enabled);
+            repository.replace(updated);
+            if (permission == IslandPermission.FLY) {
+                refreshFlightForPlayer(target);
+            }
         } catch (IOException exception) {
             plugin.getLogger().severe("Could not update an individual permission for island '"
                     + island.name() + "': " + exception.getMessage());
@@ -521,7 +586,9 @@ public final class IslandService {
     public boolean setAllPermissionsOverride(
             Player actor, IslandData island, UUID target, boolean enabled) {
         try {
-            repository.replace(island.withAllPermissions(target, enabled));
+            IslandData updated = island.withAllPermissions(target, enabled);
+            repository.replace(updated);
+            refreshFlightForPlayer(target);
         } catch (IOException exception) {
             plugin.getLogger().severe("Could not update all individual permissions for island '"
                     + island.name() + "': " + exception.getMessage());
@@ -532,6 +599,21 @@ public final class IslandService {
                 "target", playerName(target),
                 "status", messages.text(enabled ? "permission-enabled" : "permission-disabled")));
         return true;
+    }
+
+    private void refreshFlightForIslandMembers(IslandData island, IslandPermission permission) {
+        if (permission != IslandPermission.FLY) {
+            return;
+        }
+        island.members().keySet().forEach(this::refreshFlightForPlayer);
+    }
+
+    private void refreshFlightForPlayer(UUID playerId) {
+        Player target = Bukkit.getPlayer(playerId);
+        if (target == null) {
+            return;
+        }
+        target.getScheduler().run(plugin, task -> refreshIslandFlight(target), null);
     }
 
     private void logPermissionChange(

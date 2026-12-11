@@ -310,7 +310,8 @@ public final class TheCorePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
-        if (getCommand("pay") == null || getCommand("balance") == null || getCommand("shop") == null) {
+        if (getCommand("pay") == null || getCommand("balance") == null
+                || getCommand("shop") == null || getCommand("sell") == null) {
             getLogger().severe("One or more economy commands are missing from plugin.yml.");
             getServer().getPluginManager().disablePlugin(this);
             return;
@@ -319,7 +320,7 @@ public final class TheCorePlugin extends JavaPlugin {
         getCommand("is").setTabCompleter(coreCommand);
         getCommand("core").setExecutor(coreCommand);
         getCommand("core").setTabCompleter(coreCommand);
-        for (String commandName : java.util.List.of("pay", "balance", "shop")) {
+        for (String commandName : java.util.List.of("pay", "balance", "shop", "sell")) {
             getCommand(commandName).setExecutor(economyCommand);
             getCommand(commandName).setTabCompleter(economyCommand);
         }

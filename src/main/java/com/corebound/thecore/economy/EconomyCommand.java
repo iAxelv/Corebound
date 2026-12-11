@@ -2,11 +2,15 @@ package com.corebound.thecore.economy;
 
 import com.corebound.thecore.message.Messages;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Level;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -33,11 +37,62 @@ public final class EconomyCommand implements CommandExecutor, TabCompleter {
                 if (!(sender instanceof Player player)) messages.send(sender, "player-only");
                 else shop.open(player);
             }
+            case "sell" -> {
+                if (!(sender instanceof Player player)) messages.send(sender, "player-only");
+                else if (args.length != 0) messages.send(player, "sell-usage");
+                else sellAll(player);
+            }
             case "balance" -> balance(sender, args);
             case "pay" -> pay(sender, args);
             default -> { return false; }
         }
         return true;
+    }
+
+    private void sellAll(Player player) {
+        List<ShopInventory.Sale> available = ShopInventory.sellable(
+                List.copyOf(economy.items().values()), player.getInventory().getStorageContents());
+        if (available.isEmpty()) {
+            messages.send(player, "sell-no-items");
+            return;
+        }
+
+        List<ShopInventory.Sale> sold = new ArrayList<>();
+        BigDecimal total = BigDecimal.ZERO;
+        boolean transactionFailed = false;
+        for (ShopInventory.Sale sale : available) {
+            try {
+                BigDecimal proceeds = economy.totalSellPrice(sale.item(), sale.amount());
+                if (proceeds.signum() <= 0 || !economy.sell(player.getUniqueId(), sale.item(), sale.amount())) {
+                    continue;
+                }
+                player.getInventory().setStorageContents(ShopInventory.remove(
+                        player.getInventory().getStorageContents(), sale.item().material(), sale.amount()));
+                sold.add(sale);
+                total = total.add(proceeds);
+            } catch (IOException | RuntimeException exception) {
+                transactionFailed = true;
+                Bukkit.getLogger().log(Level.SEVERE, "Could not complete /sell for " + player.getName() + ".", exception);
+                break;
+            }
+        }
+
+        if (sold.isEmpty()) {
+            messages.send(player, transactionFailed ? "economy-save-failed" : "sell-no-value");
+            return;
+        }
+        String messageKey = transactionFailed ? "sell-partial" : "sell-success";
+        Component items = Component.join(JoinConfiguration.separator(Component.text(", ")),
+                sold.stream().map(sale -> {
+                    Component itemName = sale.item().displayName().isBlank()
+                            ? Component.translatable(sale.item().material().translationKey())
+                            : Messages.parse(sale.item().displayName());
+                    return Component.text(sale.amount() + "x ").append(itemName);
+                }).toList());
+        Component message = messages.format(messageKey, Map.of(
+                "items", items,
+                "total", Component.text(EconomyFormat.format(total))));
+        player.sendMessage(messages.component("prefix").append(message));
     }
 
     private void balance(CommandSender sender, String[] args) {

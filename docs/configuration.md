@@ -51,10 +51,12 @@ En `config.yml`:
 | `world.distance-between-islands` | `3000` | Separación de la espiral; no cambiar si hay islas persistidas. |
 | `world.island-radius` | `35` | Radio inicial de la isla. |
 | `world.default-schematic` | `default.schem` | Archivo que usa creación de isla por defecto. |
-| `island-upgrades.radius.*` | niveles/costos en YAML | Tope, aumento y costos de radio. |
-| `island-upgrades.members.*` | niveles/costos en YAML | Capacidad de miembros. |
-| `island-upgrades.hoppers.*` | niveles/costos en YAML | Capacidad de hoppers. |
+| `island-upgrades.radius.*` | niveles/costos en YAML | Tope, aumento y costos de radio (`mineral-base-cost`, `vegetal-base-cost`, `hostile-base-cost`, `arboreal-base-cost`, `cost-multiplier`). |
+| `island-upgrades.members.*` | niveles/costos en YAML | Capacidad de miembros y costos base por esencia. |
+| `island-upgrades.hoppers.*` | niveles/costos en YAML | Capacidad de hoppers y costos base por esencia. |
 | `protection.*` | booleanos | Comportamientos adicionales de protección/interacción. |
+
+Los costes de `/is upgrades` rotan por nivel de compra: el nivel 1 requiere mineral + vegetal; el 2, mineral + arbórea; el 3, mineral + hostil; el 4 añade vegetal y arbórea al mineral; desde el nivel 5 se requieren las cuatro esencias. Cada tipo usa su `*-base-cost` correspondiente y el multiplicador existente. En configuraciones antiguas sin `hostile-base-cost` o `arboreal-base-cost`, se usa el coste vegetal como valor compatible.
 
 La validación de spacing exige que la separación supere dos veces el radio máximo permitido: `island-radius + radius.max-level * radius.increase-per-level`. También comprueba que la distancia y radio sean positivos, el radio finito, `max-level >= 0` e incremento `>= 1`.
 

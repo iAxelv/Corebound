@@ -25,6 +25,8 @@ island-upgrades:
     increase-per-level: 5
     mineral-base-cost: 150
     vegetal-base-cost: 500
+    hostile-base-cost: 500
+    arboreal-base-cost: 500
     cost-multiplier: 1.8
   members:
     base-capacity: 2
@@ -32,6 +34,8 @@ island-upgrades:
     increase-per-level: 1
     mineral-base-cost: 100
     vegetal-base-cost: 300
+    hostile-base-cost: 300
+    arboreal-base-cost: 300
     cost-multiplier: 1.8
   hoppers:
     base-capacity: 32
@@ -39,6 +43,8 @@ island-upgrades:
     increase-per-level: 16
     mineral-base-cost: 75
     vegetal-base-cost: 200
+    hostile-base-cost: 200
+    arboreal-base-cost: 200
     cost-multiplier: 1.7
 
 protection:

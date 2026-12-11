@@ -36,7 +36,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
     private static final List<String> SUBCOMMANDS = List.of(
             "create", "home", "visit", "invite", "accept", "open", "close",
             "settings", "members", "upgrades", "top", "delete", "leave", "kick", "ban", "unban", "bypass",
-            "chat", "perms", "transfer", "promote", "demote", "setspawn", "rename", "bank", "essences", "admin");
+            "chat", "perms", "transfer", "promote", "demote", "setspawn", "rename", "bank", "essences", "fly", "admin");
     private final TheCorePlugin plugin;
     private final IslandService islandService;
     private final IslandRepository repository;
@@ -136,6 +136,7 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             case "rename" -> rename(player, args);
             case "bank" -> openBank(player, args);
             case "essences" -> openEssences(player, args);
+            case "fly" -> toggleFly(player, args);
             case "admin" -> admin(player, args);
             default -> messages.send(player, "usage");
         }
@@ -658,6 +659,14 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
             return;
         }
         islandService.leaveIsland(player);
+    }
+
+    private void toggleFly(Player player, String[] args) {
+        if (args.length != 1) {
+            messages.send(player, "fly-usage");
+            return;
+        }
+        islandService.toggleIslandFlight(player);
     }
 
     private void islandChat(Player player, String[] args) {
