@@ -2,6 +2,7 @@ package com.corebound.thecore.incremental;
 
 import com.corebound.thecore.config.ConfigFiles;
 import com.corebound.thecore.economy.EconomyRewardService;
+import com.corebound.thecore.format.DisplayNumberFormat;
 import com.corebound.thecore.message.Messages;
 import java.io.File;
 import java.io.IOException;
@@ -653,7 +654,7 @@ public final class ToolMasteryService implements Listener {
     }
 
     private String formatChance(double value) {
-        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+        return DisplayNumberFormat.format(value);
     }
 
     private String replace(String text, Map<String, String> placeholders) {

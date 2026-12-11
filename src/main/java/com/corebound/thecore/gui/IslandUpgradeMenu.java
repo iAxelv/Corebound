@@ -1,5 +1,6 @@
 package com.corebound.thecore.gui;
 
+import com.corebound.thecore.format.DisplayNumberFormat;
 import com.corebound.thecore.island.IslandData;
 import com.corebound.thecore.island.IslandPermission;
 import com.corebound.thecore.island.IslandRepository;
@@ -159,7 +160,7 @@ public final class IslandUpgradeMenu implements Listener {
     private String formatLimit(Type type, double value) {
         String formatted = value == Math.rint(value)
                 ? Long.toString((long) value)
-                : java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+                : DisplayNumberFormat.format(value);
         return switch (type) {
             case RADIUS -> messages.legacy("island-upgrade-radius-value")
                     .replace("%radius%", formatted)
@@ -172,7 +173,7 @@ public final class IslandUpgradeMenu implements Listener {
     private String formatNumber(double value) {
         return value == Math.rint(value)
                 ? Long.toString((long) value)
-                : java.math.BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
+                : DisplayNumberFormat.format(value);
     }
 
     private Type typeAt(int slot) {

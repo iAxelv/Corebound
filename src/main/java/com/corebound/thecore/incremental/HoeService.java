@@ -3,6 +3,7 @@ package com.corebound.thecore.incremental;
 import com.corebound.thecore.config.ConfigFiles;
 import com.corebound.thecore.economy.EconomyRewardService;
 import com.corebound.thecore.economy.RewardActivity;
+import com.corebound.thecore.format.DisplayNumberFormat;
 import com.corebound.thecore.message.Messages;
 import java.io.File;
 import java.io.IOException;
@@ -382,7 +383,7 @@ public final class HoeService implements Listener {
     }
 
     private String formatChance(double chance) {
-        return BigDecimal.valueOf(chance).stripTrailingZeros().toPlainString();
+        return DisplayNumberFormat.format(chance);
     }
 
     private void deliverDrops(Player player, Block block, ItemStack tool, List<ItemStack> drops) {

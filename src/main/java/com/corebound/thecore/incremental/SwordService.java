@@ -1,6 +1,7 @@
 package com.corebound.thecore.incremental;
 
 import com.corebound.thecore.config.ConfigFiles;
+import com.corebound.thecore.format.DisplayNumberFormat;
 import com.corebound.thecore.message.Messages;
 import java.io.File;
 import java.io.IOException;
@@ -374,7 +375,7 @@ public final class SwordService implements Listener {
     }
 
     private String formatChance(double chance) {
-        return BigDecimal.valueOf(chance).stripTrailingZeros().toPlainString();
+        return DisplayNumberFormat.format(chance);
     }
 
     private String replace(String text, Map<String, String> placeholders) {

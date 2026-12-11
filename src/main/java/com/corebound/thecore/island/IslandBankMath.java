@@ -1,5 +1,6 @@
 package com.corebound.thecore.island;
 
+import com.corebound.thecore.format.DisplayNumberFormat;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.concurrent.TimeUnit;
@@ -28,7 +29,7 @@ public final class IslandBankMath {
         if (value == null || value.signum() == 0) {
             return "0";
         }
-        return value.stripTrailingZeros().toPlainString();
+        return DisplayNumberFormat.format(value);
     }
 
     public static String remaining(long now, long nextAt) {

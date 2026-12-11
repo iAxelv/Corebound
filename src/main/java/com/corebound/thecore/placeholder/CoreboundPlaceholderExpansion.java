@@ -3,6 +3,7 @@ package com.corebound.thecore.placeholder;
 import com.corebound.thecore.TheCorePlugin;
 import com.corebound.thecore.economy.EconomyFormat;
 import com.corebound.thecore.economy.EconomyService;
+import com.corebound.thecore.format.DisplayNumberFormat;
 import com.corebound.thecore.incremental.BatteryService;
 import com.corebound.thecore.incremental.CoreRepository;
 import com.corebound.thecore.incremental.EssenceService;
@@ -82,22 +83,14 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
             case "battery_capacity" -> island
                     .map(data -> PlaceholderEnergyFormat.format(batteries.totalCapacity(data.index())))
                     .orElse("0");
-            case "mineral_essence" -> essences.balance(player.getUniqueId())
-                    .mineral()
-                    .stripTrailingZeros()
-                    .toPlainString();
-            case "vegetal_essence" -> essences.balance(player.getUniqueId())
-                    .vegetal()
-                    .stripTrailingZeros()
-                    .toPlainString();
-            case "hostile_essence" -> essences.balance(player.getUniqueId())
-                    .hostile()
-                    .stripTrailingZeros()
-                    .toPlainString();
-            case "arboreal_essence" -> essences.balance(player.getUniqueId())
-                    .arboreal()
-                    .stripTrailingZeros()
-                    .toPlainString();
+            case "mineral_essence" -> DisplayNumberFormat.format(
+                    essences.balance(player.getUniqueId()).mineral());
+            case "vegetal_essence" -> DisplayNumberFormat.format(
+                    essences.balance(player.getUniqueId()).vegetal());
+            case "hostile_essence" -> DisplayNumberFormat.format(
+                    essences.balance(player.getUniqueId()).hostile());
+            case "arboreal_essence" -> DisplayNumberFormat.format(
+                    essences.balance(player.getUniqueId()).arboreal());
             case "balance" -> EconomyFormat.format(economyBalance(player));
             case "balance_compact" -> EconomyFormat.compact(economyBalance(player));
             case "core_hits" -> island

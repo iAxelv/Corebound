@@ -54,7 +54,7 @@ class IslandBankRepositoryTest {
         assertEquals(new BigDecimal("12.34"), IslandBankMath.half(new BigDecimal("24.69")));
         assertEquals(BigDecimal.ZERO, IslandBankMath.half(new BigDecimal("0.01")));
         assertEquals("1250", IslandBankMath.format(new BigDecimal("1250.000")));
-        assertEquals("0.125", IslandBankMath.format(new BigDecimal("0.12500")));
+        assertEquals("0.13", IslandBankMath.format(new BigDecimal("0.12500")));
         assertEquals("1.250,00", EconomyFormat.format(new BigDecimal("1250")));
         assertEquals("0m 59s", IslandBankMath.remaining(1_000L, 60_999L));
     }

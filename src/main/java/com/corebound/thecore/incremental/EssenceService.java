@@ -1,6 +1,7 @@
 package com.corebound.thecore.incremental;
 
 import com.corebound.thecore.config.ConfigFiles;
+import com.corebound.thecore.format.DisplayNumberFormat;
 import com.corebound.thecore.message.Messages;
 import java.io.File;
 import java.io.IOException;
@@ -340,7 +341,7 @@ public final class EssenceService {
     }
 
     public String format(BigDecimal value) {
-        return value.stripTrailingZeros().toPlainString();
+        return DisplayNumberFormat.format(value);
     }
 
     public void flush() throws IOException {
