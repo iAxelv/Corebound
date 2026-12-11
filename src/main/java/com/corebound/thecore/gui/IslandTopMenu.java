@@ -55,6 +55,9 @@ import org.bukkit.profile.PlayerTextures;
 public final class IslandTopMenu implements Listener {
     private static final Pattern SKIN_URL =
             Pattern.compile("\"url\"\\s*:\\s*\"(https?://[^\"\\\\]+)\"");
+    private static final int DETAILS_INVENTORY_SIZE = 45;
+    private static final List<Integer> DETAILS_BLOCK_SLOTS =
+            List.of(12, 13, 14, 21, 22, 23, 30, 31, 32);
     private static final List<Integer> DEFAULT_RANK_SLOTS =
             List.of(13, 21, 22, 23, 29, 30, 31, 32, 33, 37, 38, 39, 40, 41, 42, 43);
 
@@ -133,6 +136,9 @@ public final class IslandTopMenu implements Listener {
     public void reload() {
         YamlConfiguration loaded = ConfigFiles.load(configFile, plugin.getResource("is/is_top.yml"));
         messages.localize(loaded);
+        if (loaded.getInt("details.back.slot", -1) == 45) {
+            loaded.set("details.back.slot", 36);
+        }
         validate(loaded);
         URL loadedSkinUrl = skinUrl(loaded.getString("default-head-texture"));
         config = loaded;
@@ -337,7 +343,8 @@ public final class IslandTopMenu implements Listener {
         }
         DetailsHolder holder = new DetailsHolder();
         holder.island = island;
-        holder.inventory = Bukkit.createInventory(holder, 54, text(messages.legacy("is-top.details-title")));
+        holder.inventory = Bukkit.createInventory(
+                holder, DETAILS_INVENTORY_SIZE, text(messages.legacy("is-top.details-title")));
         Map<IslandLevelBlock, Long> counts = islandLevels.counts(island.index());
         Map<IslandLevelBlock, Long> blockWeights = weights();
         long totalLevel = IslandLevelMath.level(counts, blockWeights);
@@ -362,7 +369,7 @@ public final class IslandTopMenu implements Listener {
         ownerHead.setItemMeta(ownerMeta);
         holder.inventory.setItem(0, ownerHead);
 
-        int slot = 10;
+        int blockIndex = 0;
         for (IslandLevelBlock block : IslandLevelBlock.values()) {
             long count = counts.getOrDefault(block, 0L);
             long contribution = IslandLevelMath.contribution(block, count, blockWeights.get(block));
@@ -376,7 +383,7 @@ public final class IslandTopMenu implements Listener {
                             "contribution", Long.toString(contribution),
                             "weight", Long.toString(blockWeights.get(block)))))));
             item.setItemMeta(meta);
-            holder.inventory.setItem(slot++, item);
+            holder.inventory.setItem(DETAILS_BLOCK_SLOTS.get(blockIndex++), item);
         }
         setConfiguredItem(holder.inventory, "details.back.material", config.getInt("details.back.slot"),
                 messages.legacy("is-top.details-back"), List.of(messages.legacy("is-top.details-back-lore")));
@@ -470,8 +477,8 @@ public final class IslandTopMenu implements Listener {
         validateMaterial(loaded, "close.material");
         validateMaterial(loaded, "details.back.material");
         int detailsBackSlot = loaded.getInt("details.back.slot", -1);
-        validateSlot(detailsBackSlot, 54, "details.back.slot");
-        if (detailsBackSlot == 0 || detailsBackSlot >= 10 && detailsBackSlot <= 18) {
+        validateSlot(detailsBackSlot, DETAILS_INVENTORY_SIZE, "details.back.slot");
+        if (detailsBackSlot == 0 || DETAILS_BLOCK_SLOTS.contains(detailsBackSlot)) {
             throw new IllegalArgumentException("is_top.yml details.back.slot overlaps island details.");
         }
         for (IslandLevelBlock block : IslandLevelBlock.values()) {
