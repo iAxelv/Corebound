@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -83,6 +84,10 @@ public final class IslandBankService {
         return wallet.format(amount);
     }
 
+    public List<IslandBankRepository.Transaction> transactions(IslandData island) {
+        return repository.transactions(island.index());
+    }
+
     public BigDecimal walletBalance(UUID playerId) throws IOException {
         return wallet.balance(playerId);
     }
@@ -126,21 +131,22 @@ public final class IslandBankService {
                     return false;
                 }
                 try {
-                    repository.deposit(island.index(), amount, System.currentTimeMillis());
+                    repository.deposit(island.index(), amount, System.currentTimeMillis(), player.getName());
                 } catch (IOException exception) {
                     wallet.deposit(player.getUniqueId(), amount);
                     throw exception;
                 }
                 messages.send(player, "bank-deposit-success", Map.of("amount", format(amount)));
             } else {
-                if (!repository.withdraw(island.index(), amount, System.currentTimeMillis())) {
+                long withdrawnAt = System.currentTimeMillis();
+                if (!repository.withdraw(island.index(), amount, withdrawnAt, player.getName())) {
                     messages.send(player, "bank-insufficient-bank");
                     return false;
                 }
                 try {
                     wallet.deposit(player.getUniqueId(), amount);
                 } catch (IOException exception) {
-                    repository.deposit(island.index(), amount, System.currentTimeMillis());
+                    repository.rollbackWithdrawal(island.index(), amount, withdrawnAt, player.getName());
                     throw exception;
                 }
                 messages.send(player, "bank-withdraw-success", Map.of("amount", format(amount)));
