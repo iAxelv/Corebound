@@ -31,6 +31,7 @@ public final class IslandRepository {
     private final Object writeLock = new Object();
     private final Map<UUID, Object> mutationLocks = new ConcurrentHashMap<>();
     private final AtomicLong writeVersion = new AtomicLong();
+    private final Set<Long> reservedIndexes = new HashSet<>();
     private long lastIndex = -1;
 
     public IslandRepository(File file) {
@@ -108,31 +109,39 @@ public final class IslandRepository {
 
     public synchronized long reserveNextIndex() throws IOException {
         long previous = lastIndex;
-        lastIndex++;
+        long index = lastIndex + 1;
+        lastIndex = index;
+        reservedIndexes.add(index);
         try {
             save();
         } catch (IOException exception) {
+            reservedIndexes.remove(index);
             lastIndex = previous;
             throw exception;
         }
-        return lastIndex;
+        return index;
     }
 
     public synchronized void add(IslandData island) throws IOException {
         if (islands.containsKey(island.owner()) || byName(island.name()).isPresent()) {
             throw new IllegalStateException("Island owner or name is already registered.");
         }
-        if (island.index() != lastIndex) {
+        if (!reservedIndexes.contains(island.index())) {
             throw new IllegalStateException("Island index has not been reserved.");
+        }
+        if (islandsByIndex.containsKey(island.index())) {
+            throw new IllegalStateException("Island index is already registered.");
         }
 
         islands.put(island.owner(), island);
         islandsByIndex.put(island.index(), island);
+        reservedIndexes.remove(island.index());
         try {
             save();
         } catch (IOException exception) {
             islands.remove(island.owner());
             islandsByIndex.remove(island.index());
+            reservedIndexes.add(island.index());
             throw exception;
         }
     }

@@ -2,10 +2,13 @@ package com.corebound.thecore.island;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -79,5 +82,40 @@ class IslandRepositoryTest {
         assertEquals(0, loaded.upgrades().memberCapacityLevel());
         assertEquals(0, loaded.upgrades().hopperCapacityLevel());
         assertFalse(loaded.upgrades().hopperCountInitialized());
+    }
+
+    @Test
+    void registersEveryReservedIndexWhenCreationsFinishOutOfOrder() throws Exception {
+        Path file = temporaryDirectory.resolve("concurrent-islands.yml");
+        IslandRepository repository = new IslandRepository(file.toFile());
+        List<IslandData> islands = new ArrayList<>();
+        for (int index = 0; index < 50; index++) {
+            long reserved = repository.reserveNextIndex();
+            islands.add(new IslandData(
+                    UUID.randomUUID(), "island_" + index, reserved, index * 10L, index * -10L,
+                    true, index, Map.of(), Set.of(), Set.of(), IslandSettings.defaults()));
+        }
+
+        for (int index = islands.size() - 1; index >= 0; index--) {
+            repository.add(islands.get(index));
+        }
+
+        assertEquals(50, repository.all().size());
+        for (IslandData island : islands) {
+            assertEquals(island, repository.byIndex(island.index()).orElseThrow());
+        }
+        assertEquals(50, repository.nextIndex());
+        assertEquals(50, new IslandRepository(file.toFile()).all().size());
+    }
+
+    @Test
+    void rejectsIslandWhoseIndexWasNeverReserved() throws Exception {
+        IslandRepository repository = new IslandRepository(
+                temporaryDirectory.resolve("unreserved-island.yml").toFile());
+        IslandData island = new IslandData(
+                UUID.randomUUID(), "unreserved", 0, 0, 0, true, 1L,
+                Map.of(), Set.of(), Set.of(), IslandSettings.defaults());
+
+        assertThrows(IllegalStateException.class, () -> repository.add(island));
     }
 }

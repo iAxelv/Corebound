@@ -20,17 +20,18 @@ class ArmorMasteryConfigTest {
             "chestplate", Set.of("protection", "thorns", "unbreaking", "mending"),
             "leggings", Set.of("protection", "thorns", "unbreaking", "mending", "swift-sneak"),
             "boots", Set.of("protection", "thorns", "mending", "feather-falling", "depth-strider", "soul-speed"));
-    private static final Map<String, Integer> EXPECTED_SLOTS = Map.of(
-            "protection", 21,
-            "respiration", 30,
-            "aqua-affinity", 32,
-            "thorns", 22,
-            "unbreaking", 23,
-            "mending", 24,
-            "swift-sneak", 31,
-            "feather-falling", 30,
-            "depth-strider", 31,
-            "soul-speed", 32);
+    private static final Map<String, Map<String, Integer>> EXPECTED_SLOTS = Map.of(
+            "helmet", Map.of(
+                    "protection", 21, "respiration", 30, "aqua-affinity", 32,
+                    "thorns", 22, "unbreaking", 23, "mending", 31),
+            "chestplate", Map.of(
+                    "protection", 31, "thorns", 21, "unbreaking", 22, "mending", 23),
+            "leggings", Map.of(
+                    "protection", 21, "thorns", 22, "unbreaking", 23,
+                    "mending", 30, "swift-sneak", 32),
+            "boots", Map.of(
+                    "protection", 21, "thorns", 22, "mending", 23,
+                    "feather-falling", 30, "depth-strider", 31, "soul-speed", 32));
 
     @Test
     void eachArmorResourceContainsSupportedUpgradesInUniqueInteriorSlots() {
@@ -46,7 +47,7 @@ class ArmorMasteryConfigTest {
                 assertFalse(config.contains("items." + upgrade + ".base-vegetal-cost"), resource + " " + upgrade);
                 assertFalse(config.contains("items." + upgrade + ".base-arboreal-cost"), resource + " " + upgrade);
                 int slot = config.getInt("items." + upgrade + ".slot");
-                assertEquals(EXPECTED_SLOTS.get(upgrade), slot, resource + " items." + upgrade);
+                assertEquals(EXPECTED_SLOTS.get(entry.getKey()).get(upgrade), slot, resource + " items." + upgrade);
                 assertTrue(slot != 49 && slot % 9 != 0 && slot % 9 != 8 && slot >= 9 && slot < 45,
                         resource + " slot must be in the GUI interior");
                 assertTrue(usedSlots.add(slot), resource + " has duplicate slot " + slot);

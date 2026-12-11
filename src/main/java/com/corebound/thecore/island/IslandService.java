@@ -295,6 +295,10 @@ public final class IslandService {
                 }
 
                 try (EditSession editSession = WorldEdit.getInstance().newEditSession(editWorld)) {
+                    // Island foundation pastes are synthetic and are never exposed as a player undo.
+                    // Disabling history avoids FAWE writing a compressed undo record per island.
+                    editSession.setTrackingHistory(false);
+                    editSession.setFastMode(true);
                     Operation operation = new ClipboardHolder(clipboard)
                             .createPaste(editSession)
                             .to(target)
