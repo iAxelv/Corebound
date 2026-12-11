@@ -3,10 +3,15 @@ package com.corebound.thecore.gui;
 import com.corebound.thecore.config.ConfigFiles;
 import com.corebound.thecore.incremental.CoreRecord;
 import com.corebound.thecore.incremental.CoreRepository;
+import com.corebound.thecore.island.IslandBankService;
 import com.corebound.thecore.island.IslandData;
+import com.corebound.thecore.island.IslandLevelBlock;
+import com.corebound.thecore.island.IslandLevelMath;
+import com.corebound.thecore.island.IslandLevelService;
 import com.corebound.thecore.island.IslandRank;
 import com.corebound.thecore.island.IslandRepository;
 import com.corebound.thecore.message.Messages;
+import java.math.BigDecimal;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
@@ -22,9 +27,9 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
@@ -35,6 +40,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
@@ -55,8 +61,8 @@ public final class IslandTopMenu implements Listener {
     private enum SortMode {
         CORE_LEVEL("core-level"),
         ENERGY("energy"),
-        FRACTURE("fracture"),
-        HITS("hits");
+        BANK("bank"),
+        ISLAND_LEVEL("island-level");
 
         private final String key;
 
@@ -71,6 +77,18 @@ public final class IslandTopMenu implements Listener {
 
     private static final class TopHolder implements InventoryHolder {
         private Inventory inventory;
+        private SortMode sortMode;
+        private Map<Integer, RankedIsland> entries = Map.of();
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
+    }
+
+    private static final class DetailsHolder implements InventoryHolder {
+        private Inventory inventory;
+        private IslandData island;
 
         @Override
         public Inventory getInventory() {
@@ -79,7 +97,8 @@ public final class IslandTopMenu implements Listener {
     }
 
     private record RankedIsland(
-            IslandData island, CoreRecord core, double generatedEnergy, long hits) {
+            IslandData island, CoreRecord core, double generatedEnergy,
+            BigDecimal bankBalance, long islandLevel) {
     }
 
     private record RankedMember(UUID playerId, IslandRank rank) {
@@ -88,6 +107,8 @@ public final class IslandTopMenu implements Listener {
     private final JavaPlugin plugin;
     private final IslandRepository islands;
     private final CoreRepository cores;
+    private final IslandBankService banks;
+    private final IslandLevelService islandLevels;
     private final Messages messages;
     private final java.io.File configFile;
     private YamlConfiguration config;
@@ -95,10 +116,13 @@ public final class IslandTopMenu implements Listener {
     private volatile Map<SortMode, List<RankedIsland>> topCache = Map.of();
 
     public IslandTopMenu(
-            JavaPlugin plugin, IslandRepository islands, CoreRepository cores, Messages messages) {
+            JavaPlugin plugin, IslandRepository islands, CoreRepository cores,
+            IslandBankService banks, IslandLevelService islandLevels, Messages messages) {
         this.plugin = plugin;
         this.islands = islands;
         this.cores = cores;
+        this.banks = banks;
+        this.islandLevels = islandLevels;
         this.messages = messages;
         configFile = new java.io.File(plugin.getDataFolder(), "is/is_top.yml");
         reload();
@@ -122,6 +146,7 @@ public final class IslandTopMenu implements Listener {
     private void open(Player player, SortMode sortMode) {
         int rows = config.getInt("rows");
         TopHolder holder = new TopHolder();
+        holder.sortMode = sortMode;
         holder.inventory = Bukkit.createInventory(
                 holder,
                 rows * 9,
@@ -129,7 +154,7 @@ public final class IslandTopMenu implements Listener {
 
         setInfoItem(holder.inventory, player, sortMode);
         setSortItems(holder.inventory, sortMode);
-        setRankedIslands(holder.inventory, sortMode);
+        setRankedIslands(holder, sortMode);
         setCloseItem(holder.inventory);
         player.openInventory(holder.inventory);
     }
@@ -141,13 +166,15 @@ public final class IslandTopMenu implements Listener {
                 "island", island == null ? messages.text("is-top.no-island") : island.name(),
                 "level", core == null ? "0" : Integer.toString(core.level()),
                 "energy", island == null ? "0" : formatEnergy(cores.generatedEnergy(island.index())),
-                "fracture", core == null ? "0" : Integer.toString(core.prestigeCount()),
+                "bank", island == null ? banks.format(BigDecimal.ZERO) : banks.format(banks.balance(island)),
+                "island_level", island == null ? "0" : Long.toString(islandLevels.level(island.index(), weights())),
                 "section", messages.text(sortMode.messageKey()));
         List<String> lore = List.of(
                 messages.formatText("is-top.info-island", values),
                 messages.formatText("is-top.info-level", values),
                 messages.formatText("is-top.info-energy", values),
-                messages.formatText("is-top.info-fracture", values),
+                messages.formatText("is-top.info-bank", values),
+                messages.formatText("is-top.info-island-level", values),
                 messages.formatText("is-top.info-section", values));
         if (island == null) {
             lore = new ArrayList<>(lore);
@@ -176,22 +203,26 @@ public final class IslandTopMenu implements Listener {
         }
     }
 
-    private void setRankedIslands(Inventory inventory, SortMode sortMode) {
+    private void setRankedIslands(TopHolder holder, SortMode sortMode) {
         List<RankedIsland> ranked = topCache.getOrDefault(sortMode, List.of());
         List<Integer> slots = config.getIntegerList("rank-slots");
+        Map<Integer, RankedIsland> entries = new java.util.HashMap<>();
         for (int i = 0; i < slots.size(); i++) {
             int rank = i + 1;
             if (i < ranked.size()) {
-                setIslandHead(inventory, slots.get(i), rank, ranked.get(i), sortMode);
+                entries.put(slots.get(i), ranked.get(i));
+                setIslandHead(holder.inventory, slots.get(i), rank, ranked.get(i), sortMode);
             } else {
-                setEmptyHead(inventory, slots.get(i), rank);
+                setEmptyHead(holder.inventory, slots.get(i), rank);
             }
         }
+        holder.entries = Map.copyOf(entries);
     }
 
     private void refreshTopCache() {
         try {
             Map<Long, CoreRepository.IslandTopStats> stats = cores.topStatsSnapshot();
+            Map<IslandLevelBlock, Long> configuredWeights = weights();
             List<RankedIsland> snapshot = islands.all().stream()
                     .map(island -> {
                         CoreRepository.IslandTopStats islandStats = stats.get(island.index());
@@ -199,7 +230,8 @@ public final class IslandTopMenu implements Listener {
                                 island,
                                 islandStats == null ? null : islandStats.core(),
                                 islandStats == null ? 0 : islandStats.generatedEnergy(),
-                                islandStats == null ? 0 : islandStats.hits());
+                                banks.balance(island),
+                                islandLevels.level(island.index(), configuredWeights));
                     })
                     .toList();
             Map<SortMode, List<RankedIsland>> updated = new EnumMap<>(SortMode.class);
@@ -216,19 +248,15 @@ public final class IslandTopMenu implements Listener {
     }
 
     private Comparator<RankedIsland> comparator(SortMode sortMode) {
-        return Comparator.comparingDouble((RankedIsland entry) -> score(entry, sortMode))
-                .reversed()
+        Comparator<RankedIsland> scoreComparator = switch (sortMode) {
+            case CORE_LEVEL -> Comparator.comparingInt(entry -> entry.core() == null ? 0 : entry.core().level());
+            case ENERGY -> Comparator.comparingDouble(RankedIsland::generatedEnergy);
+            case BANK -> Comparator.comparing(RankedIsland::bankBalance);
+            case ISLAND_LEVEL -> Comparator.comparingLong(RankedIsland::islandLevel);
+        };
+        return scoreComparator.reversed()
                 .thenComparing(entry -> entry.island().name(), String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(entry -> entry.island().name());
-    }
-
-    private double score(RankedIsland entry, SortMode sortMode) {
-        return switch (sortMode) {
-            case CORE_LEVEL -> entry.core() == null ? 0 : entry.core().level();
-            case ENERGY -> entry.generatedEnergy();
-            case FRACTURE -> entry.core() == null ? 0 : entry.core().prestigeCount();
-            case HITS -> entry.hits();
-        };
     }
 
     private void setIslandHead(
@@ -283,14 +311,76 @@ public final class IslandTopMenu implements Listener {
     private String scoreText(RankedIsland entry, SortMode sortMode) {
         return switch (sortMode) {
             case CORE_LEVEL -> entry.core() == null ? "0" : Integer.toString(entry.core().level());
-            case ENERGY -> formatEnergy(cores.generatedEnergy(entry.island().index()));
-            case FRACTURE -> entry.core() == null ? "0" : Integer.toString(entry.core().prestigeCount());
-            case HITS -> Long.toString(cores.topHits(entry.island().index()));
+            case ENERGY -> formatEnergy(entry.generatedEnergy());
+            case BANK -> banks.format(entry.bankBalance());
+            case ISLAND_LEVEL -> Long.toString(entry.islandLevel());
         };
     }
 
     private String statKey(SortMode sortMode) {
         return "is-top.stat." + sortMode.key;
+    }
+
+    private Map<IslandLevelBlock, Long> weights() {
+        Map<IslandLevelBlock, Long> weights = new EnumMap<>(IslandLevelBlock.class);
+        for (IslandLevelBlock block : IslandLevelBlock.values()) {
+            weights.put(block, config.getLong("island-level.weights." + block.key(), block.defaultWeight()));
+        }
+        return Map.copyOf(weights);
+    }
+
+    private void openDetails(Player player, IslandData requestedIsland) {
+        IslandData island = islands.byIndex(requestedIsland.index()).orElse(null);
+        if (island == null) {
+            open(player, SortMode.ISLAND_LEVEL);
+            return;
+        }
+        DetailsHolder holder = new DetailsHolder();
+        holder.island = island;
+        holder.inventory = Bukkit.createInventory(holder, 54, text(messages.legacy("is-top.details-title")));
+        Map<IslandLevelBlock, Long> counts = islandLevels.counts(island.index());
+        Map<IslandLevelBlock, Long> blockWeights = weights();
+        long totalLevel = IslandLevelMath.level(counts, blockWeights);
+
+        ItemStack ownerHead = new ItemStack(Material.PLAYER_HEAD);
+        SkullMeta ownerMeta = (SkullMeta) ownerHead.getItemMeta();
+        ownerMeta.setOwningPlayer(Bukkit.getOfflinePlayer(island.owner()));
+        ownerMeta.displayName(text(messages.formatText("is-top.details-owner", Map.of(
+                "owner", playerName(island.owner())))));
+        List<String> ownerLore = new ArrayList<>();
+        ownerLore.add(messages.formatText("is-top.details-island", Map.of("island", island.name())));
+        ownerLore.add(messages.legacy("is-top.members"));
+        for (RankedMember member : members(island)) {
+            ownerLore.add(messages.formatText("is-top.member", Map.of(
+                    "player", playerName(member.playerId()),
+                    "rank", messages.legacy(member.rank().messageKey()))));
+        }
+        ownerLore.add(messages.formatText("is-top.details-bank", Map.of(
+                "balance", banks.format(banks.balance(island)))));
+        ownerLore.add(messages.formatText("is-top.details-level", Map.of("level", Long.toString(totalLevel))));
+        ownerMeta.lore(ownerLore.stream().map(this::text).toList());
+        ownerHead.setItemMeta(ownerMeta);
+        holder.inventory.setItem(0, ownerHead);
+
+        int slot = 10;
+        for (IslandLevelBlock block : IslandLevelBlock.values()) {
+            long count = counts.getOrDefault(block, 0L);
+            long contribution = IslandLevelMath.contribution(block, count, blockWeights.get(block));
+            Material material = Material.matchMaterial(block.materials().get(0));
+            ItemStack item = new ItemStack(material == null ? Material.COBBLESTONE : material);
+            ItemMeta meta = item.getItemMeta();
+            meta.displayName(text(messages.legacy("is-top.block." + block.key())));
+            meta.lore(List.of(
+                    text(messages.formatText("is-top.details-block-count", Map.of("count", Long.toString(count)))),
+                    text(messages.formatText("is-top.details-block-level", Map.of(
+                            "contribution", Long.toString(contribution),
+                            "weight", Long.toString(blockWeights.get(block)))))));
+            item.setItemMeta(meta);
+            holder.inventory.setItem(slot++, item);
+        }
+        setConfiguredItem(holder.inventory, "details.back.material", config.getInt("details.back.slot"),
+                messages.legacy("is-top.details-back"), List.of(messages.legacy("is-top.details-back-lore")));
+        player.openInventory(holder.inventory);
     }
 
     private void setCloseItem(Inventory inventory) {
@@ -378,6 +468,17 @@ public final class IslandTopMenu implements Listener {
         }
         validateMaterial(loaded, "info.material");
         validateMaterial(loaded, "close.material");
+        validateMaterial(loaded, "details.back.material");
+        int detailsBackSlot = loaded.getInt("details.back.slot", -1);
+        validateSlot(detailsBackSlot, 54, "details.back.slot");
+        if (detailsBackSlot == 0 || detailsBackSlot >= 10 && detailsBackSlot <= 18) {
+            throw new IllegalArgumentException("is_top.yml details.back.slot overlaps island details.");
+        }
+        for (IslandLevelBlock block : IslandLevelBlock.values()) {
+            if (loaded.getLong("island-level.weights." + block.key(), block.defaultWeight()) < 0) {
+                throw new IllegalArgumentException("is_top.yml island-level weights cannot be negative.");
+            }
+        }
         String encodedTexture = loaded.getString("default-head-texture", "");
         if (encodedTexture.isBlank()) {
             throw new IllegalArgumentException("is_top.yml default-head-texture cannot be empty.");
@@ -406,7 +507,8 @@ public final class IslandTopMenu implements Listener {
 
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
-        if (!(event.getInventory().getHolder(false) instanceof TopHolder holder)) {
+        InventoryHolder inventoryHolder = event.getInventory().getHolder(false);
+        if (!(inventoryHolder instanceof TopHolder) && !(inventoryHolder instanceof DetailsHolder)) {
             return;
         }
         event.setCancelled(true);
@@ -415,9 +517,23 @@ public final class IslandTopMenu implements Listener {
                 || event.getRawSlot() >= event.getView().getTopInventory().getSize()) {
             return;
         }
+        if (inventoryHolder instanceof DetailsHolder details) {
+            if (event.getRawSlot() == config.getInt("details.back.slot")) {
+                open(player, SortMode.ISLAND_LEVEL);
+            }
+            return;
+        }
+        TopHolder holder = (TopHolder) inventoryHolder;
         if (event.getRawSlot() == config.getInt("close.slot")) {
             player.closeInventory();
             return;
+        }
+        if (holder.sortMode == SortMode.ISLAND_LEVEL && event.getClick() == ClickType.RIGHT) {
+            RankedIsland clickedIsland = holder.entries.get(event.getRawSlot());
+            if (clickedIsland != null) {
+                openDetails(player, clickedIsland.island());
+                return;
+            }
         }
         ConfigurationSection sorters = config.getConfigurationSection("sorters");
         for (SortMode mode : SortMode.values()) {
@@ -430,7 +546,8 @@ public final class IslandTopMenu implements Listener {
 
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
-        if (event.getInventory().getHolder(false) instanceof TopHolder) {
+        InventoryHolder holder = event.getInventory().getHolder(false);
+        if (holder instanceof TopHolder || holder instanceof DetailsHolder) {
             event.setCancelled(true);
         }
     }

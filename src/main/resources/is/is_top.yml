@@ -9,12 +9,27 @@ sorters:
   energy:
     slot: 18
     material: BLUE_STAINED_GLASS_PANE
-  fracture:
+  bank:
     slot: 27
     material: BLUE_STAINED_GLASS_PANE
-  hits:
+  island-level:
     slot: 36
     material: BLUE_STAINED_GLASS_PANE
+island-level:
+  weights:
+    coal: 1
+    iron: 2
+    copper: 2
+    diamond: 5
+    redstone: 4
+    lapis: 3
+    gold: 3
+    amethyst: 3
+    netherite: 10
+details:
+  back:
+    slot: 45
+    material: ARROW
 rank-slots: [13, 21, 22, 23, 29, 30, 31, 32, 33, 37, 38, 39, 40, 41, 42, 43]
 close:
   slot: 45

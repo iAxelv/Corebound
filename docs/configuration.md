@@ -13,7 +13,7 @@ Los recursos de plantilla están en `src/main/resources/`. En el primer inicio, 
 | `is/is_settings.yml` | Diseño de ajustes de isla | Sí, desde los menús/sonidos que lo consumen. |
 | `is/is_members.yml` | Diseño de lista de miembros | Sí. |
 | `is/is_perms.yml` | Diseño de permisos | Sí. |
-| `is/is_top.yml` | Diseño de clasificación | Sí. |
+| `is/is_top.yml` | Diseño y pesos de clasificación; el nivel de isla usa `island-level.weights.<coal|iron|copper|diamond|redstone|lapis|gold|amethyst|netherite>` | Sí. |
 | [`is/bank.yml`](../src/main/resources/is/bank.yml) | Menú del banco, interés por ciclo y espacios/textos de acciones | Sí (`/core reload`). |
 | `core/core.yml` | Ítem, entidades, holograma, combo, sonido del Core | Sí. |
 | `core/core_menu.yml` | Diseño del menú del Core | Sí. |
@@ -35,6 +35,8 @@ Los recursos de plantilla están en `src/main/resources/`. En el primer inicio, 
 | `values.yml` | Materiales y valores para esencia | Sí (`EssenceService.reload()`). |
 | `schematics/default.schem` | Plantilla inicial de isla | No es una opción de reload; se usa al crear islas. |
 | `plugin.yml` | Metadatos, comandos y permisos de Bukkit | No; forma parte del JAR. |
+
+`is/is_top.yml` contiene los pesos enteros de `island-level.weights`: carbón 1, hierro 2, cobre 2, diamante 5, redstone 4, lapislázuli 3, oro 3, amatista 3 y netherite 10 por bloque. El nivel es la suma de cantidad × peso; los bloques de metal en bruto cuentan dentro de su familia. Las cantidades se actualizan con eventos exitosos de colocación y rotura (también explosiones) y se guardan en `data/island_levels.yml`. Los bloques ya existentes al instalar esta función no se escanean retroactivamente, y cambios directos de mundo que no generen esos eventos no se contabilizan.
 
 `is/bank.yml` define `interest-percent` (porcentaje compuesto por ciclo), `cycle-minutes`, filas/título y el material, slot, nombre y lore de los siete ítems del menú. El diseño predeterminado usa paneles de vidrio gris en el borde exterior y deja vacías las ranuras interiores; las seis acciones usan libros en las ranuras 19–21 y 23–25, el saldo usa un lingote de oro en la 22 y la ranura 40 cierra el menú. El banco es común a toda la isla y permanece asociado al índice estable de la isla al transferir su propiedad; los permisos de depósito y retiro se configuran independientemente en `is/is_perms.yml` y por defecto requieren Administrador.
 
@@ -85,6 +87,7 @@ Los YAML de `plugins/Corebound/data/` guardan estado de juego. `/core reload` no
 | `data/essences.yml` | Saldos de esencia por jugador. |
 | `data/economies.yml` | Saldos de puntos y demanda/precio guardado de los artículos de `/shop`. |
 | `data/banks.yml` | Saldo compartido por índice estable de isla y marcas de tiempo de interés. |
+| `data/island_levels.yml` | Cantidades por tipo de bloques de nivel colocados y aún presentes, agrupadas por índice estable de isla. |
 | `data/player_placed_mining_blocks.yml` | Posiciones de minerales colocados por jugadores, excluidos de recompensas de minería. |
 
 Las mejoras de pico y azada se asocian al ítem mediante PDC; no existen archivos `data/pickaxes.yml` o `data/hoes.yml`. La azada guarda sus niveles y la cantidad de lore original en claves PDC independientes. Véanse [`HoeService.java`](../src/main/java/com/corebound/thecore/incremental/HoeService.java), [`HoeUpgrade.java`](../src/main/java/com/corebound/thecore/incremental/HoeUpgrade.java) y [`HoeMasteryMath.java`](../src/main/java/com/corebound/thecore/incremental/HoeMasteryMath.java).

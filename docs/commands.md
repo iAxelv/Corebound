@@ -41,7 +41,7 @@ Los importes aceptan `1000`, `1000.50`, `1.000,50` y `400,32`. La presentación 
 | `/is settings` | Ninguno | `settings` | Abre el menú de ajustes. |
 | `/is members` | Ninguno | Isla existente (vista para propietario) | Abre lista de miembros. |
 | `/is upgrades` | Ninguno | `manage-upgrades` | Abre mejoras de radio, miembros y hoppers. |
-| `/is top` | Ninguno | Uso de `/is` | Abre clasificación. |
+| `/is top` | Ninguno | Uso de `/is` | Abre la clasificación por nivel del núcleo, energía, saldo bancario o nivel de isla. En la clasificación de nivel, clic derecho en una entrada muestra el detalle de bloques y datos de la isla. |
 | `/is kick <jugador>` | Miembro | `kick-users` | Retira miembro y acceso asociado. |
 | `/is ban <jugador>` | Jugador/nombre conocido | `kick-users` | Banea y expulsa si corresponde. |
 | `/is unban <jugador>` | Jugador baneado | `kick-users` | Quita el ban. |

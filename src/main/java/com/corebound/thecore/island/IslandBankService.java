@@ -75,6 +75,10 @@ public final class IslandBankService {
         return repository.bank(island.index(), System.currentTimeMillis());
     }
 
+    public BigDecimal balance(IslandData island) {
+        return bank(island).balance();
+    }
+
     public String format(BigDecimal amount) {
         return wallet.format(amount);
     }

@@ -41,6 +41,8 @@ import com.corebound.thecore.economy.EconomyRewardService;
 import com.corebound.thecore.island.IslandRepository;
 import com.corebound.thecore.island.IslandBankRepository;
 import com.corebound.thecore.island.IslandBankService;
+import com.corebound.thecore.island.IslandLevelRepository;
+import com.corebound.thecore.island.IslandLevelService;
 import com.corebound.thecore.island.IslandSounds;
 import com.corebound.thecore.island.IslandService;
 import com.corebound.thecore.island.IslandUpgradeService;
@@ -63,6 +65,7 @@ public final class TheCorePlugin extends JavaPlugin {
     private CoreRepository coreRepository;
     private EconomyService economyService;
     private IslandBankService islandBankService;
+    private IslandLevelService islandLevelService;
     private IslandBankMenu islandBankMenu;
     private IslandService islandService;
     private IslandUpgradeService islandUpgradeService;
@@ -307,8 +310,11 @@ public final class TheCorePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        islandLevelService = new IslandLevelService(
+                islandService, new IslandLevelRepository(new File(getDataFolder(), "data/island_levels.yml"), this));
         menus = new IslandMenuManager(this, islandRepository, islandService, messages, sounds);
-        topMenu = new IslandTopMenu(this, islandRepository, coreRepository, messages);
+        topMenu = new IslandTopMenu(
+                this, islandRepository, coreRepository, islandBankService, islandLevelService, messages);
         upgradeMenu = new IslandUpgradeMenu(this, islandRepository, islandUpgradeService, messages);
         essenceInfoMenu = new EssenceInfoMenu(
                 this, islandService, essenceService, messages,
@@ -373,6 +379,7 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(coreService.astralTreeMenuListener(), this);
         getServer().getPluginManager().registerEvents(menus, this);
         getServer().getPluginManager().registerEvents(topMenu, this);
+        getServer().getPluginManager().registerEvents(islandLevelService, this);
         getServer().getPluginManager().registerEvents(upgradeMenu, this);
         getServer().getPluginManager().registerEvents(islandBankMenu, this);
         getServer().getPluginManager().registerEvents(essenceInfoMenu, this);
@@ -417,6 +424,13 @@ public final class TheCorePlugin extends JavaPlugin {
                 islandBankService.flush();
             } catch (IOException exception) {
                 getLogger().severe("Could not save island bank data: " + exception.getMessage());
+            }
+        }
+        if (islandLevelService != null) {
+            try {
+                islandLevelService.flush();
+            } catch (IOException exception) {
+                getLogger().severe("Could not save island level data: " + exception.getMessage());
             }
         }
         if (coreService != null) {
