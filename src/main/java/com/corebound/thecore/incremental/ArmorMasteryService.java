@@ -117,8 +117,23 @@ public final class ArmorMasteryService implements Listener {
                 throw new IllegalArgumentException("Bundled " + resource + " is missing.");
             }
             try (InputStreamReader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
-                loaded.setDefaults(YamlConfiguration.loadConfiguration(reader));
+                YamlConfiguration defaults = YamlConfiguration.loadConfiguration(reader);
+                loaded.setDefaults(defaults);
                 loaded.options().copyDefaults(true);
+                String costText = loaded.getString("menu.status.cost", "");
+                if (costText.contains("%vegetal%") || costText.contains("%arboreal%")) {
+                    loaded.set("menu.status.cost", defaults.getString("menu.status.cost"));
+                }
+                ConfigurationSection items = loaded.getConfigurationSection("items");
+                if (items != null) {
+                    for (String key : items.getKeys(false)) {
+                        ConfigurationSection item = items.getConfigurationSection(key);
+                        if (item != null) {
+                            item.set("base-vegetal-cost", null);
+                            item.set("base-arboreal-cost", null);
+                        }
+                    }
+                }
                 loaded.save(configFile);
             } catch (IOException exception) {
                 throw new IllegalArgumentException("Could not load " + resource + " defaults.", exception);
@@ -231,14 +246,11 @@ public final class ArmorMasteryService implements Listener {
             return;
         }
         BigDecimal mineral = cost(item.getDouble("base-mineral-cost"), item.getDouble("cost-multiplier"), currentLevel);
-        BigDecimal vegetal = cost(item.getDouble("base-vegetal-cost"), item.getDouble("cost-multiplier"), currentLevel);
         BigDecimal hostile = cost(item.getDouble("base-hostile-cost"), item.getDouble("cost-multiplier"), currentLevel);
-        BigDecimal arboreal = cost(item.getDouble("base-arboreal-cost"), item.getDouble("cost-multiplier"), currentLevel);
         try {
-            if (!essence.spend(player.getUniqueId(), mineral, vegetal, hostile, arboreal)) {
-                messages.send(player, "armor-upgrade-insufficient", Map.of(
-                        "mineral", essence.format(mineral), "vegetal", essence.format(vegetal),
-                        "hostile", essence.format(hostile), "arboreal", essence.format(arboreal)));
+            if (!essence.spend(player.getUniqueId(), mineral, BigDecimal.ZERO, hostile)) {
+                messages.send(player, "armor-upgrade-insufficient-mineral-hostile", Map.of(
+                        "mineral", essence.format(mineral), "hostile", essence.format(hostile)));
                 return;
             }
         } catch (IOException exception) {
@@ -267,14 +279,11 @@ public final class ArmorMasteryService implements Listener {
         int maxLevel = ArmorMasteryMath.maxLevel(upgrade);
         boolean maxed = level >= maxLevel;
         BigDecimal mineral = cost(item.getDouble("base-mineral-cost"), item.getDouble("cost-multiplier"), level);
-        BigDecimal vegetal = cost(item.getDouble("base-vegetal-cost"), item.getDouble("cost-multiplier"), level);
         BigDecimal hostile = cost(item.getDouble("base-hostile-cost"), item.getDouble("cost-multiplier"), level);
-        BigDecimal arboreal = cost(item.getDouble("base-arboreal-cost"), item.getDouble("cost-multiplier"), level);
         String title = replace(item.getString("display-name", ""), Map.of(
                 "%level%", Integer.toString(level), "%max%", Integer.toString(maxLevel)));
         String costLine = replace(config.getString("menu.status.cost", ""), Map.of(
-                "%mineral%", essence.format(mineral), "%vegetal%", essence.format(vegetal),
-                "%hostile%", essence.format(hostile), "%arboreal%", essence.format(arboreal)));
+                "%mineral%", essence.format(mineral), "%hostile%", essence.format(hostile)));
         String status = config.getString(maxed ? "menu.status.max-level" : "menu.status.available", "");
         List<Component> lore = item.getStringList("lore").stream()
                 .filter(line -> !maxed || !line.contains("%cost%"))
@@ -444,7 +453,7 @@ public final class ArmorMasteryService implements Listener {
                     || item.getStringList("lore").isEmpty() || item.getStringList("active-description").isEmpty()) {
                 throw new IllegalArgumentException(resource + " items." + upgrade.path() + " contains invalid settings.");
             }
-            for (String key : List.of("base-mineral-cost", "base-vegetal-cost", "base-hostile-cost", "base-arboreal-cost", "cost-multiplier")) {
+            for (String key : List.of("base-mineral-cost", "base-hostile-cost", "cost-multiplier")) {
                 double value = item.getDouble(key, Double.NaN);
                 if (!Double.isFinite(value) || value <= 0 || (key.equals("cost-multiplier") && value < 1)) {
                     throw new IllegalArgumentException(resource + " items." + upgrade.path() + " contains invalid " + key + ".");

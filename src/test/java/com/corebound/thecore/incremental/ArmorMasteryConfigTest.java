@@ -1,6 +1,7 @@
 package com.corebound.thecore.incremental;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -38,8 +39,12 @@ class ArmorMasteryConfigTest {
             YamlConfiguration config = load(resource);
             assertEquals(49, config.getInt("menu.back-slot"), resource);
             assertEquals(entry.getValue(), config.getConfigurationSection("items").getKeys(false), resource);
+            String costText = config.getString("menu.status.cost", "");
+            assertFalse(costText.contains("%vegetal%") || costText.contains("%arboreal%"), resource);
             Set<Integer> usedSlots = new HashSet<>();
             for (String upgrade : entry.getValue()) {
+                assertFalse(config.contains("items." + upgrade + ".base-vegetal-cost"), resource + " " + upgrade);
+                assertFalse(config.contains("items." + upgrade + ".base-arboreal-cost"), resource + " " + upgrade);
                 int slot = config.getInt("items." + upgrade + ".slot");
                 assertEquals(EXPECTED_SLOTS.get(upgrade), slot, resource + " items." + upgrade);
                 assertTrue(slot != 49 && slot % 9 != 0 && slot % 9 != 8 && slot >= 9 && slot < 45,

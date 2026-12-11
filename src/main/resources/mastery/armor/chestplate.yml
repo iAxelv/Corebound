@@ -10,7 +10,7 @@ menu:
   status:
     available: "<yellow>Click to upgrade."
     max-level: "<green>Maximum level reached."
-    cost: "<gray>Cost: <aqua>%mineral% Mineral <gray>+ <green>%vegetal% Vegetal <gray>+ <dark_red>%hostile% Hostile <gray>+ <gold>%arboreal% Arboreal"
+    cost: "<gray>Cost: <aqua>%mineral% Mineral Essence <gray>+ <dark_red>%hostile% Hostile Essence"
 items:
   protection:
     material: DIAMOND_CHESTPLATE
@@ -18,9 +18,7 @@ items:
     display-name: "<aqua>Protection <gray>[Lv. %level%/%max%]"
     lore: ["<gray>Reduces incoming damage.", "<gray>Applies the vanilla Protection enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 150.0
-    base-vegetal-cost: 50.0
     base-hostile-cost: 75.0
-    base-arboreal-cost: 50.0
     cost-multiplier: 1.7
     max-level: 10
     active-description: ["<gray>Reduces incoming damage."]
@@ -30,9 +28,7 @@ items:
     display-name: "<green>Thorns <gray>[Lv. %level%/%max%]"
     lore: ["<gray>Has a chance to damage attackers.", "<gray>Applies the vanilla Thorns enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 100.0
-    base-vegetal-cost: 100.0
     base-hostile-cost: 100.0
-    base-arboreal-cost: 50.0
     cost-multiplier: 1.7
     max-level: 10
     active-description: ["<gray>Has a chance to damage attackers."]
@@ -42,9 +38,7 @@ items:
     display-name: "<gold>Unbreaking <gray>[Lv. %level%/%max%]"
     lore: ["<gray>Reduces the chance of durability loss.", "<gray>Applies the vanilla Unbreaking enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 125.0
-    base-vegetal-cost: 50.0
     base-hostile-cost: 50.0
-    base-arboreal-cost: 75.0
     cost-multiplier: 1.65
     max-level: 10
     active-description: ["<gray>Reduces the chance of durability loss."]
@@ -54,9 +48,7 @@ items:
     display-name: "<light_purple>Mending <gray>[Lv. %level%/%max%]"
     lore: ["<gray>Repairs this armor using collected XP.", "<gray>Applies the vanilla Mending enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 200.0
-    base-vegetal-cost: 125.0
     base-hostile-cost: 125.0
-    base-arboreal-cost: 125.0
     cost-multiplier: 1.8
     max-level: 1
     active-description: ["<gray>Repairs this armor using collected XP."]
