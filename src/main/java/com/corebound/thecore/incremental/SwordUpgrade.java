@@ -11,7 +11,8 @@ public enum SwordUpgrade {
     KNOCKBACK("knockback", "knockback"),
     MENDING("mending", "mending"),
     SWEEPING("sweeping", "sweeping_edge"),
-    DURABILITY("durability", "unbreaking");
+    DURABILITY("durability", "unbreaking"),
+    EXTRA_DROP("extra-drop", null);
 
     private final String path;
     private final String enchantmentKey;
@@ -25,7 +26,12 @@ public enum SwordUpgrade {
         return path;
     }
 
+    public boolean isEnchantment() {
+        return enchantmentKey != null;
+    }
+
     public Enchantment enchantment() {
-        return Registry.ENCHANTMENT.get(NamespacedKey.minecraft(enchantmentKey));
+        return enchantmentKey == null ? null
+                : Registry.ENCHANTMENT.get(NamespacedKey.minecraft(enchantmentKey));
     }
 }

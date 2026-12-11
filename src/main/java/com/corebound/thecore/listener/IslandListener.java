@@ -449,18 +449,21 @@ public final class IslandListener implements Listener {
 
         IslandData originIsland = islandService.islandAt(from).orElse(null);
         IslandData destinationIsland = islandService.islandAt(to).orElse(null);
+        Long originIndex = originIsland == null ? null : originIsland.index();
+        Long destinationIndex = destinationIsland == null ? null : destinationIsland.index();
+        boolean hostileMobsEnabled = destinationIsland == null || destinationIsland.settings().hostileMobs();
+        if (IslandMobBoundaryPolicy.shouldCancelMove(
+                assignedIsland, originIndex, destinationIndex, entity instanceof Enemy, hostileMobsEnabled)) {
+            cancel.set(true);
+            return;
+        }
+
         if (assignedIsland == null) {
             IslandData island = originIsland != null ? originIsland : destinationIsland;
             if (island == null) {
                 return;
             }
             bindMobToIsland(entity, island);
-            assignedIsland = island.index();
-        }
-
-        Long destinationIndex = destinationIsland == null ? null : destinationIsland.index();
-        if (IslandMobBoundaryPolicy.shouldCancelMove(assignedIsland, destinationIndex)) {
-            cancel.set(true);
         }
     }
 

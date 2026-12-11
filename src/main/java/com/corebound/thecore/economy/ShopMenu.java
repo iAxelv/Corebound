@@ -184,11 +184,14 @@ public final class ShopMenu implements Listener {
                 "buy_fluctuation", fluctuation(DynamicPriceMath.percentageChange(baseline.buy(), current.buy())),
                 "sell", EconomyFormat.format(current.sell()),
                 "sell_fluctuation", fluctuation(DynamicPriceMath.percentageChange(baseline.sell(), current.sell())));
-        return List.of(
+        List<Component> lore = new ArrayList<>(List.of(
                 Messages.parse(messages.formatText("shop-item-base-buy-lore", values)),
-                Messages.parse(messages.formatText("shop-item-base-sell-lore", values)),
-                Messages.parse(messages.formatText("shop-item-buy-price-lore", values)),
-                Messages.parse(messages.formatText("shop-item-sell-price-lore", values)));
+                Messages.parse(messages.formatText("shop-item-buy-price-lore", values))));
+        if (EconomyService.canSell(item)) {
+            lore.add(Messages.parse(messages.formatText("shop-item-base-sell-lore", values)));
+            lore.add(Messages.parse(messages.formatText("shop-item-sell-price-lore", values)));
+        }
+        return List.copyOf(lore);
     }
 
     private String fluctuation(BigDecimal percentage) {
@@ -336,7 +339,9 @@ public final class ShopMenu implements Listener {
                 if (itemIndex < 0 || itemIndex >= sectionItems.size()) return;
                 EconomyService.ShopItem item = sectionItems.get(itemIndex);
                 if (event.getClick() == ClickType.LEFT) openQuantity(player, item, 1);
-                else openQuantity(player, item, countSellable(player, item), true);
+                else if (EconomyService.canSell(item)) {
+                    openQuantity(player, item, countSellable(player, item), true);
+                }
             }
             case QUANTITY -> handleQuantity(player, holder, slot, layout);
             case STACKS -> handleStacks(player, holder, slot, layout);
@@ -354,6 +359,7 @@ public final class ShopMenu implements Listener {
     private void handleQuantity(Player player, Holder holder, int slot, YamlConfiguration layout) {
         EconomyService.ShopItem item = economy.item(holder.itemId);
         if (item == null) { player.closeInventory(); return; }
+        if (holder.selling && !EconomyService.canSell(item)) { openItems(player, holder.section); return; }
         if (slot == layout.getInt("quantity.close-slot", 49)) { player.closeInventory(); return; }
         if (slot == layout.getInt("quantity.cancel-slot", 41)) { openItems(player, holder.section); return; }
         if (holder.selling) {

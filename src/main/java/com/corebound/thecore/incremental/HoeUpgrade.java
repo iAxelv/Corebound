@@ -9,7 +9,8 @@ public enum HoeUpgrade {
     REPAIR("repair", "mending"),
     DURABILITY("durability", "unbreaking"),
     TELEKINESIS("telekinesis", null),
-    AREA("area", null);
+    AREA("area", null),
+    EXTRA_DROP("extra-drop", null);
 
     private final String path;
     private final String enchantmentKey;

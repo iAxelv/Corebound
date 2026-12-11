@@ -1,116 +1,97 @@
-# Cooked and prepared food only. Crops and raw ingredients live in agriculture.yml.
+# Cooked and prepared food only; these items can be bought but not sold. Crops and raw ingredients live in agriculture.yml.
 items:
   cooked_beef:
     material: COOKED_BEEF
     slot: 0
     price: "8.00"
     stack-size: 64
-    sales: 0
   cooked_porkchop:
     material: COOKED_PORKCHOP
     slot: 1
     price: "8.00"
     stack-size: 64
-    sales: 0
   cooked_chicken:
     material: COOKED_CHICKEN
     slot: 2
     price: "6.00"
     stack-size: 64
-    sales: 0
   cooked_mutton:
     material: COOKED_MUTTON
     slot: 3
     price: "7.00"
     stack-size: 64
-    sales: 0
   cooked_rabbit:
     material: COOKED_RABBIT
     slot: 4
     price: "7.00"
     stack-size: 64
-    sales: 0
   cooked_cod:
     material: COOKED_COD
     slot: 5
     price: "5.00"
     stack-size: 64
-    sales: 0
   cooked_salmon:
     material: COOKED_SALMON
     slot: 6
     price: "6.00"
     stack-size: 64
-    sales: 0
   baked_potato:
     material: BAKED_POTATO
     slot: 7
     price: "4.00"
     stack-size: 64
-    sales: 0
   bread:
     material: BREAD
     slot: 8
     price: "4.00"
     stack-size: 64
-    sales: 0
   pumpkin_pie:
     material: PUMPKIN_PIE
     slot: 9
     price: "8.00"
     stack-size: 64
-    sales: 0
   mushroom_stew:
     material: MUSHROOM_STEW
     slot: 10
     price: "10.00"
     stack-size: 1
-    sales: 0
   rabbit_stew:
     material: RABBIT_STEW
     slot: 11
     price: "12.00"
     stack-size: 1
-    sales: 0
   beetroot_soup:
     material: BEETROOT_SOUP
     slot: 12
     price: "8.00"
     stack-size: 1
-    sales: 0
   golden_apple:
     material: GOLDEN_APPLE
     slot: 13
     price: "120.00"
     stack-size: 64
-    sales: 0
   golden_carrot:
     material: GOLDEN_CARROT
     slot: 14
     price: "40.00"
     stack-size: 64
-    sales: 0
   cake:
     material: CAKE
     slot: 15
     price: "30.00"
     stack-size: 1
-    sales: 0
   cookie:
     material: COOKIE
     slot: 16
     price: "3.00"
     stack-size: 64
-    sales: 0
   honey_bottle:
     material: HONEY_BOTTLE
     slot: 17
     price: "10.00"
     stack-size: 16
-    sales: 0
   suspicious_stew:
     material: SUSPICIOUS_STEW
     slot: 18
     price: "15.00"
     stack-size: 1
-    sales: 0

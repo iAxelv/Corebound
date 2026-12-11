@@ -14,16 +14,41 @@ import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
-/** Handles the shared inventory action for upgrading diamond tools to netherite. */
+/** Handles the shared inventory action for upgrading eligible equipment to netherite. */
 public final class NetheriteToolUpgradeListener implements Listener {
     private record Upgrade(Material netheriteMaterial, String messageKey) {}
 
-    private static final Map<Material, Upgrade> UPGRADES = Map.of(
-            Material.DIAMOND_PICKAXE, new Upgrade(Material.NETHERITE_PICKAXE, "pickaxe-netherite-upgraded"),
-            Material.DIAMOND_HOE, new Upgrade(Material.NETHERITE_HOE, "hoe-netherite-upgraded"),
-            Material.DIAMOND_SWORD, new Upgrade(Material.NETHERITE_SWORD, "sword-netherite-upgraded"),
-            Material.DIAMOND_AXE, new Upgrade(Material.NETHERITE_AXE, "axe-netherite-upgraded"),
-            Material.DIAMOND_SHOVEL, new Upgrade(Material.NETHERITE_SHOVEL, "shovel-netherite-upgraded"));
+    private static final Map<Material, Upgrade> UPGRADES = Map.ofEntries(
+            Map.entry(Material.DIAMOND_PICKAXE, new Upgrade(Material.NETHERITE_PICKAXE, "pickaxe-netherite-upgraded")),
+            Map.entry(Material.DIAMOND_HOE, new Upgrade(Material.NETHERITE_HOE, "hoe-netherite-upgraded")),
+            Map.entry(Material.DIAMOND_SWORD, new Upgrade(Material.NETHERITE_SWORD, "sword-netherite-upgraded")),
+            Map.entry(Material.DIAMOND_AXE, new Upgrade(Material.NETHERITE_AXE, "axe-netherite-upgraded")),
+            Map.entry(Material.DIAMOND_SHOVEL, new Upgrade(Material.NETHERITE_SHOVEL, "shovel-netherite-upgraded")),
+            Map.entry(Material.LEATHER_HELMET, armorUpgrade(Material.NETHERITE_HELMET)),
+            Map.entry(Material.LEATHER_CHESTPLATE, armorUpgrade(Material.NETHERITE_CHESTPLATE)),
+            Map.entry(Material.LEATHER_LEGGINGS, armorUpgrade(Material.NETHERITE_LEGGINGS)),
+            Map.entry(Material.LEATHER_BOOTS, armorUpgrade(Material.NETHERITE_BOOTS)),
+            Map.entry(Material.CHAINMAIL_HELMET, armorUpgrade(Material.NETHERITE_HELMET)),
+            Map.entry(Material.CHAINMAIL_CHESTPLATE, armorUpgrade(Material.NETHERITE_CHESTPLATE)),
+            Map.entry(Material.CHAINMAIL_LEGGINGS, armorUpgrade(Material.NETHERITE_LEGGINGS)),
+            Map.entry(Material.CHAINMAIL_BOOTS, armorUpgrade(Material.NETHERITE_BOOTS)),
+            Map.entry(Material.IRON_HELMET, armorUpgrade(Material.NETHERITE_HELMET)),
+            Map.entry(Material.IRON_CHESTPLATE, armorUpgrade(Material.NETHERITE_CHESTPLATE)),
+            Map.entry(Material.IRON_LEGGINGS, armorUpgrade(Material.NETHERITE_LEGGINGS)),
+            Map.entry(Material.IRON_BOOTS, armorUpgrade(Material.NETHERITE_BOOTS)),
+            Map.entry(Material.GOLDEN_HELMET, armorUpgrade(Material.NETHERITE_HELMET)),
+            Map.entry(Material.GOLDEN_CHESTPLATE, armorUpgrade(Material.NETHERITE_CHESTPLATE)),
+            Map.entry(Material.GOLDEN_LEGGINGS, armorUpgrade(Material.NETHERITE_LEGGINGS)),
+            Map.entry(Material.GOLDEN_BOOTS, armorUpgrade(Material.NETHERITE_BOOTS)),
+            Map.entry(Material.DIAMOND_HELMET, armorUpgrade(Material.NETHERITE_HELMET)),
+            Map.entry(Material.DIAMOND_CHESTPLATE, armorUpgrade(Material.NETHERITE_CHESTPLATE)),
+            Map.entry(Material.DIAMOND_LEGGINGS, armorUpgrade(Material.NETHERITE_LEGGINGS)),
+            Map.entry(Material.DIAMOND_BOOTS, armorUpgrade(Material.NETHERITE_BOOTS)),
+            Map.entry(Material.TURTLE_HELMET, armorUpgrade(Material.NETHERITE_HELMET)));
+
+    private static Upgrade armorUpgrade(Material material) {
+        return new Upgrade(material, "armor-netherite-upgraded");
+    }
 
     private final Messages messages;
 

@@ -1,6 +1,8 @@
 package com.corebound.thecore.economy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -24,6 +26,23 @@ class ShopInventoryTest {
         assertEquals(1, sales.size());
         assertEquals("blocks.stone", sales.getFirst().item().id());
         assertEquals(37, sales.getFirst().amount());
+    }
+
+    @Test
+    void excludesFoodEvenWhenItsRuntimeItemHasABuyPrice() {
+        EconomyService.ShopItem food = item("food.cooked_beef", Material.COOKED_BEEF);
+        EconomyService.ShopItem blocks = item("blocks.stone", Material.STONE);
+        List<ShopInventory.Stack> inventory = List.of(
+                new ShopInventory.Stack(Material.COOKED_BEEF, 16, false),
+                new ShopInventory.Stack(Material.STONE, 32, false));
+
+        List<ShopInventory.Sale> sales = ShopInventory.sellable(List.of(food, blocks), inventory);
+
+        assertEquals(1, sales.size());
+        assertEquals("blocks.stone", sales.getFirst().item().id());
+        assertEquals(32, sales.getFirst().amount());
+        assertFalse(EconomyService.canSell(food));
+        assertTrue(EconomyService.canSell(blocks));
     }
 
     @Test

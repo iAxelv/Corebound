@@ -32,7 +32,11 @@ import com.corebound.thecore.incremental.HoeService;
 import com.corebound.thecore.incremental.VegetalHarvestService;
 import com.corebound.thecore.incremental.ToolMasteryService;
 import com.corebound.thecore.incremental.SwordService;
+import com.corebound.thecore.incremental.ArmorMasteryService;
+import com.corebound.thecore.incremental.ArmorMasteryMath;
+import com.corebound.thecore.incremental.ArmorUpgrade;
 import com.corebound.thecore.incremental.NetheriteToolUpgradeListener;
+import com.corebound.thecore.incremental.MiningExhaustionListener;
 import com.corebound.thecore.economy.EconomyRewardService;
 import com.corebound.thecore.island.IslandRepository;
 import com.corebound.thecore.island.IslandBankRepository;
@@ -48,7 +52,6 @@ import com.corebound.thecore.world.VoidChunkGenerator;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.StandardCopyOption;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -75,6 +78,8 @@ public final class TheCorePlugin extends JavaPlugin {
     private ToolMasteryService axeMasteryService;
     private ToolMasteryService shovelMasteryService;
     private SwordService swordService;
+    private ArmorMasteryService armorMasteryService;
+    private MiningExhaustionListener miningExhaustionListener;
     private EconomyRewardService economyRewardService;
     private Messages messages;
     private IslandSounds sounds;
@@ -88,6 +93,13 @@ public final class TheCorePlugin extends JavaPlugin {
     public void onEnable() {
         saveDefaultConfig();
         migrateLegacyLanguageFile();
+        try {
+            migrateLegacyMasteryConfigs();
+        } catch (IOException exception) {
+            getLogger().severe("Could not migrate mastery configurations: " + exception.getMessage());
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         saveResourceIfMissing("lang/EN_en.yml");
         saveResourceIfMissing("lang/ES_es.yml");
         saveResourceIfMissing("is/is_settings.yml");
@@ -105,11 +117,15 @@ public final class TheCorePlugin extends JavaPlugin {
         saveResourceIfMissing("core/condenser.yml");
         saveResourceIfMissing("core/crop_generator.yml");
         saveResourceIfMissing("core/battery.yml");
-        saveResourceIfMissing("core/pickaxes.yml");
-        saveResourceIfMissing("core/hoes.yml");
-        saveResourceIfMissing("core/axes.yml");
-        saveResourceIfMissing("core/shovels.yml");
-        saveResourceIfMissing("core/swords.yml");
+        saveResourceIfMissing("mastery/pickaxes.yml");
+        saveResourceIfMissing("mastery/hoes.yml");
+        saveResourceIfMissing("mastery/axes.yml");
+        saveResourceIfMissing("mastery/shovels.yml");
+        saveResourceIfMissing("mastery/swords.yml");
+        saveResourceIfMissing("mastery/armor/helmet.yml");
+        saveResourceIfMissing("mastery/armor/chestplate.yml");
+        saveResourceIfMissing("mastery/armor/leggings.yml");
+        saveResourceIfMissing("mastery/armor/boots.yml");
         saveResourceIfMissing("shop/sections.yml");
         saveResourceIfMissing("shop/layout.yml");
         saveResourceIfMissing("shop/items/blocks.yml");
@@ -216,21 +232,24 @@ public final class TheCorePlugin extends JavaPlugin {
                     this, islandService, essenceService,
                     new File(getDataFolder(), "data/vegetal_harvest_placements.yml"));
             pickaxeService = new PickaxeService(
-                    this, messages, essenceService, new File(getDataFolder(), "core/pickaxes.yml"));
+                    this, messages, essenceService, new File(getDataFolder(), "mastery/pickaxes.yml"));
             hoeService = new HoeService(
-                    this, messages, essenceService, new File(getDataFolder(), "core/hoes.yml"));
+                    this, messages, essenceService, new File(getDataFolder(), "mastery/hoes.yml"));
             hoeService.attachEconomyRewards(economyRewardService);
             hoeService.attachVegetalHarvests(vegetalHarvestService);
             axeMasteryService = new ToolMasteryService(
-                    this, messages, essenceService, new File(getDataFolder(), "core/axes.yml"),
+                    this, messages, essenceService, new File(getDataFolder(), "mastery/axes.yml"),
                     ToolMasteryService.ToolType.AXE);
             axeMasteryService.attachEconomyRewards(economyRewardService);
             axeMasteryService.attachVegetalHarvests(vegetalHarvestService);
             shovelMasteryService = new ToolMasteryService(
-                    this, messages, essenceService, new File(getDataFolder(), "core/shovels.yml"),
+                    this, messages, essenceService, new File(getDataFolder(), "mastery/shovels.yml"),
                     ToolMasteryService.ToolType.SHOVEL);
             swordService = new SwordService(
-                    this, messages, essenceService, new File(getDataFolder(), "core/swords.yml"));
+                    this, messages, essenceService, new File(getDataFolder(), "mastery/swords.yml"));
+            armorMasteryService = new ArmorMasteryService(
+                    this, messages, essenceService, new File(getDataFolder(), "mastery/armor"));
+            miningExhaustionListener = new MiningExhaustionListener(this);
             islandUpgradeService = new IslandUpgradeService(
                     this, islandRepository, islandService, essenceService, messages);
             coreRepository = new CoreRepository(new File(getDataFolder(), "data/cores.yml"), this);
@@ -346,6 +365,8 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(axeMasteryService, this);
         getServer().getPluginManager().registerEvents(shovelMasteryService, this);
         getServer().getPluginManager().registerEvents(swordService, this);
+        getServer().getPluginManager().registerEvents(armorMasteryService, this);
+        getServer().getPluginManager().registerEvents(miningExhaustionListener, this);
         getServer().getPluginManager().registerEvents(economyRewardService, this);
         getServer().getPluginManager().registerEvents(coreService.menuListener(), this);
         getServer().getPluginManager().registerEvents(coreService.upgradesMenuListener(), this);
@@ -488,6 +509,8 @@ public final class TheCorePlugin extends JavaPlugin {
         axeMasteryService.reload();
         shovelMasteryService.reload();
         swordService.reload();
+        armorMasteryService.reload();
+        miningExhaustionListener.reload();
         economyRewardService.reload();
     }
 
@@ -505,6 +528,83 @@ public final class TheCorePlugin extends JavaPlugin {
                 || maxRadiusLevel < 0 || radiusIncrease < 1 || spacing <= maximumRadius * 2) {
             throw new IOException(
                     "world.distance-between-islands must be greater than twice the maximum island radius.");
+        }
+    }
+
+    private void migrateLegacyMasteryConfigs() throws IOException {
+        migrateLegacyConfig("core/pickaxes.yml", "mastery/pickaxes.yml");
+        migrateLegacyConfig("core/hoes.yml", "mastery/hoes.yml");
+        migrateLegacyConfig("core/axes.yml", "mastery/axes.yml");
+        migrateLegacyConfig("core/shovels.yml", "mastery/shovels.yml");
+        migrateLegacyConfig("core/swords.yml", "mastery/swords.yml");
+        migrateLegacyArmorConfig();
+    }
+
+    private void migrateLegacyConfig(String oldPath, String newPath) throws IOException {
+        File oldFile = new File(getDataFolder(), oldPath);
+        File newFile = new File(getDataFolder(), newPath);
+        if (!oldFile.isFile() || newFile.exists()) {
+            return;
+        }
+        Files.createDirectories(newFile.toPath().getParent());
+        Files.copy(oldFile.toPath(), newFile.toPath());
+    }
+
+    private void migrateLegacyArmorConfig() throws IOException {
+        File oldFile = new File(getDataFolder(), "core/armor.yml");
+        if (!oldFile.isFile()) {
+            return;
+        }
+        YamlConfiguration oldConfig = new YamlConfiguration();
+        try {
+            oldConfig.load(oldFile);
+        } catch (org.bukkit.configuration.InvalidConfigurationException exception) {
+            throw new IOException("core/armor.yml contains invalid YAML.", exception);
+        }
+        for (String piece : java.util.List.of("helmet", "chestplate", "leggings", "boots")) {
+            File newFile = new File(getDataFolder(), "mastery/armor/" + piece + ".yml");
+            if (newFile.exists()) {
+                continue;
+            }
+            YamlConfiguration migrated = new YamlConfiguration();
+            org.bukkit.configuration.ConfigurationSection menu = oldConfig.getConfigurationSection("menu");
+            if (menu != null) {
+                copyConfigurationSection(menu, migrated, "menu");
+            }
+            String materialName = switch (piece) {
+                case "helmet" -> "DIAMOND_HELMET";
+                case "chestplate" -> "DIAMOND_CHESTPLATE";
+                case "leggings" -> "DIAMOND_LEGGINGS";
+                case "boots" -> "DIAMOND_BOOTS";
+                default -> throw new IllegalStateException("Unknown armor piece: " + piece);
+            };
+            for (ArmorUpgrade upgrade : ArmorUpgrade.values()) {
+                if (!ArmorMasteryMath.supports(materialName, upgrade)) {
+                    continue;
+                }
+                org.bukkit.configuration.ConfigurationSection item =
+                        oldConfig.getConfigurationSection("items." + upgrade.path());
+                if (item != null) {
+                    copyConfigurationSection(item, migrated, "items." + upgrade.path());
+                }
+            }
+            Files.createDirectories(newFile.toPath().getParent());
+            migrated.save(newFile);
+        }
+    }
+
+    private void copyConfigurationSection(
+            org.bukkit.configuration.ConfigurationSection source,
+            YamlConfiguration destination,
+            String destinationPath) {
+        for (String key : source.getKeys(false)) {
+            String path = destinationPath + "." + key;
+            org.bukkit.configuration.ConfigurationSection child = source.getConfigurationSection(key);
+            if (child != null) {
+                copyConfigurationSection(child, destination, path);
+            } else {
+                destination.set(path, source.get(key));
+            }
         }
     }
 

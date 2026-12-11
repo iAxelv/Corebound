@@ -8,6 +8,8 @@ lang: EN_en
 exhaustion:
   # One attempt per accepted Core hit (limited by core.combo.minimum-hit-interval-ms).
   core-hit-chance: 0.20
+  # One independent attempt for every successfully broken block.
+  mining-chance: 0.10
   # One independent attempt for every crop actually harvested with a hoe, including area harvests.
   crop-harvest-chance: 0.10
   # Vanilla exhaustion points added when a roll succeeds (4 points normally consume 1 saturation/food).

@@ -23,8 +23,10 @@ Los recursos de plantilla están en `src/main/resources/`. En el primer inicio, 
 | `core/condenser.yml` | Matter Condenser, generación, costes y runas | Sí. |
 | `core/crop_generator.yml` | Generador de cultivos, costes, cadencia, menús y runas | Sí. |
 | `core/battery.yml` | Baterías, tiers, capacidad, operación offline y runas | Sí. |
-| `core/pickaxes.yml` | Maestría de pico | Sí. |
-| [`core/hoes.yml`](../src/main/resources/core/hoes.yml) | Menú, costes, niveles y lore de maestría de azada | Sí. |
+| [`mastery/pickaxes.yml`](../src/main/resources/mastery/pickaxes.yml) | Maestría de pico | Sí. |
+| [`mastery/hoes.yml`](../src/main/resources/mastery/hoes.yml) | Menú, costes, niveles y lore de maestría de azada | Sí. |
+| `mastery/axes.yml`, `mastery/shovels.yml`, `mastery/swords.yml` | Maestrías de hacha, pala y espada | Sí. |
+| `mastery/armor/{helmet,chestplate,leggings,boots}.yml` | Mejoras de armadura separadas por pieza | Sí. |
 | [`economy/config.yml`](../src/main/resources/economy/config.yml) | Saldo inicial y parámetros de precios dinámicos | Sí (`/core reload`). |
 | [`economy/rewards.yml`](../src/main/resources/economy/rewards.yml) | Probabilidad y rango de recompensa por golpe al Core, minería, cosecha con azada, tala de troncos y bajas de mobs | Sí (`/core reload`). Cada recompensa está limitada a 10.00 y los importes usan centavos. |
 | [`shop/sections.yml`](../src/main/resources/shop/sections.yml) | Título, tamaño, iconos, slots y textos de las secciones de `/shop` | Sí (`/core reload`). |

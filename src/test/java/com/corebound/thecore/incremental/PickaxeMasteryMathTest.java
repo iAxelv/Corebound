@@ -50,7 +50,7 @@ class PickaxeMasteryMathTest {
     @Test
     void bundledRepairConfigShowsSingleLevelAndExistingFirstPurchaseCost() throws IOException {
         YamlConfiguration config;
-        try (InputStream input = getClass().getResourceAsStream("/core/pickaxes.yml")) {
+        try (InputStream input = getClass().getResourceAsStream("/mastery/pickaxes.yml")) {
             assertTrue(input != null, "bundled pickaxe config should exist");
             config = YamlConfiguration.loadConfiguration(
                     new java.io.InputStreamReader(input, java.nio.charset.StandardCharsets.UTF_8));

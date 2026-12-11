@@ -27,7 +27,7 @@ El mundo se crea con `src/main/java/com/corebound/thecore/world/VoidChunkGenerat
 | Matter Condenser | Conversión de resultados de piedra a mineral con coste de energía | `incremental/CondenserService.java`, `core/condenser.yml` |
 | Crop Generator | Pulsos de crecimiento y runas | `incremental/CropGeneratorService.java`, `core/crop_generator.yml` |
 | Battery | Almacenamiento, transferencia y generación offline | `incremental/BatteryService.java`, `core/battery.yml` |
-| Esencia y maestrías | Sacrificio de materiales y mejoras de pico/azada | `incremental/EssenceService.java`, `incremental/PickaxeService.java`, `incremental/HoeService.java`, `values.yml`, `core/pickaxes.yml`, `core/hoes.yml` |
+| Esencia y maestrías | Sacrificio de materiales y mejoras de pico/azada | `incremental/EssenceService.java`, `incremental/PickaxeService.java`, `incremental/HoeService.java`, `values.yml`, `mastery/pickaxes.yml`, `mastery/hoes.yml` |
 | Banco de isla | Puntos compartidos con interés compuesto por ciclo, administrados desde `/is bank` | `island/IslandBankService.java`, `island/IslandBankRepository.java`, `is/bank.yml` |
 | Economía y tienda | Saldo por jugador, `/pay`, `/balance`, `/core eco`, recompensas por actividad y `/shop` con precios dinámicos | `economy/EconomyService.java`, `economy/ShopMenu.java`, `economy/rewards.yml`, `shop/` |
 | Fractura y árbol astral | Prestigio, fragmentos y mejoras permanentes | `CoreService#fractureCore`, `incremental/AstralTreeMenu.java`, `core/astral_tree.yml` |

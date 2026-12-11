@@ -29,7 +29,7 @@ final class ShopInventory {
         List<Sale> sales = new ArrayList<>();
         Set<Material> handledMaterials = new HashSet<>();
         items.stream().sorted(Comparator.comparing(EconomyService.ShopItem::id)).forEach(item -> {
-            if (!handledMaterials.add(item.material())) return;
+            if (!EconomyService.canSell(item) || !handledMaterials.add(item.material())) return;
             int amount = count(contents, item.material());
             if (amount > 0) sales.add(new Sale(item, amount));
         });

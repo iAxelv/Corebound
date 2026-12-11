@@ -1,0 +1,86 @@
+menu:
+  title: "<dark_gray>Armor Mastery"
+  rows: 6
+  panel: BLUE_STAINED_GLASS_PANE
+  back-slot: 49
+  back-material: ARROW
+  back-name: "<red>Close"
+  active-header: "<dark_gray><strikethrough>--------------------"
+  active-line: "<gray>%name%: <green>%level%<gray>/<green>%max%"
+  status:
+    available: "<yellow>Click to upgrade."
+    max-level: "<green>Maximum level reached."
+    cost: "<gray>Cost: <aqua>%mineral% Mineral <gray>+ <green>%vegetal% Vegetal <gray>+ <dark_red>%hostile% Hostile <gray>+ <gold>%arboreal% Arboreal"
+items:
+  protection:
+    material: DIAMOND_CHESTPLATE
+    slot: 21
+    display-name: "<aqua>Protection <gray>[Lv. %level%/%max%]"
+    lore: ["<gray>Reduces incoming damage.", "<gray>Applies the vanilla Protection enchantment.", "", "%cost%", "%status%"]
+    base-mineral-cost: 150.0
+    base-vegetal-cost: 50.0
+    base-hostile-cost: 75.0
+    base-arboreal-cost: 50.0
+    cost-multiplier: 1.7
+    max-level: 10
+    active-description: ["<gray>Reduces incoming damage."]
+  thorns:
+    material: CACTUS
+    slot: 22
+    display-name: "<green>Thorns <gray>[Lv. %level%/%max%]"
+    lore: ["<gray>Has a chance to damage attackers.", "<gray>Applies the vanilla Thorns enchantment.", "", "%cost%", "%status%"]
+    base-mineral-cost: 100.0
+    base-vegetal-cost: 100.0
+    base-hostile-cost: 100.0
+    base-arboreal-cost: 50.0
+    cost-multiplier: 1.7
+    max-level: 10
+    active-description: ["<gray>Has a chance to damage attackers."]
+  mending:
+    material: EXPERIENCE_BOTTLE
+    slot: 23
+    display-name: "<light_purple>Mending <gray>[Lv. %level%/%max%]"
+    lore: ["<gray>Repairs this armor using collected XP.", "<gray>Applies the vanilla Mending enchantment.", "", "%cost%", "%status%"]
+    base-mineral-cost: 200.0
+    base-vegetal-cost: 125.0
+    base-hostile-cost: 125.0
+    base-arboreal-cost: 125.0
+    cost-multiplier: 1.8
+    max-level: 1
+    active-description: ["<gray>Repairs this armor using collected XP."]
+  feather-falling:
+    material: FEATHER
+    slot: 30
+    display-name: "<white>Feather Falling <gray>[Lv. %level%/%max%]"
+    lore: ["<gray>Reduces fall damage.", "<gray>Applies the vanilla Feather Falling enchantment.", "", "%cost%", "%status%"]
+    base-mineral-cost: 150.0
+    base-vegetal-cost: 50.0
+    base-hostile-cost: 75.0
+    base-arboreal-cost: 75.0
+    cost-multiplier: 1.7
+    max-level: 10
+    active-description: ["<gray>Reduces fall damage."]
+  depth-strider:
+    material: PRISMARINE_SHARD
+    slot: 31
+    display-name: "<blue>Depth Strider <gray>[Lv. %level%/%max%]"
+    lore: ["<gray>Increases movement speed underwater.", "<gray>Applies the vanilla Depth Strider enchantment.", "", "%cost%", "%status%"]
+    base-mineral-cost: 150.0
+    base-vegetal-cost: 50.0
+    base-hostile-cost: 50.0
+    base-arboreal-cost: 50.0
+    cost-multiplier: 1.7
+    max-level: 10
+    active-description: ["<gray>Increases movement speed underwater."]
+  soul-speed:
+    material: SOUL_SAND
+    slot: 32
+    display-name: "<gold>Soul Speed <gray>[Lv. %level%/%max%]"
+    lore: ["<gray>Increases movement speed on soul blocks.", "<gray>Applies the vanilla Soul Speed enchantment.", "", "%cost%", "%status%"]
+    base-mineral-cost: 175.0
+    base-vegetal-cost: 25.0
+    base-hostile-cost: 150.0
+    base-arboreal-cost: 25.0
+    cost-multiplier: 1.75
+    max-level: 10
+    active-description: ["<gray>Increases movement speed on soul blocks."]

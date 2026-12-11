@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -23,8 +24,10 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -76,16 +79,16 @@ public final class SwordService implements Listener {
 
     public void reload() {
         YamlConfiguration loaded = ConfigFiles.load(configFile);
-        InputStream defaultsStream = plugin.getResource("core/swords.yml");
+        InputStream defaultsStream = plugin.getResource("mastery/swords.yml");
         if (defaultsStream == null) {
-            throw new IllegalArgumentException("Bundled core/swords.yml is missing.");
+            throw new IllegalArgumentException("Bundled mastery/swords.yml is missing.");
         }
         try (InputStreamReader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
             loaded.setDefaults(YamlConfiguration.loadConfiguration(reader));
             loaded.options().copyDefaults(true);
             loaded.save(configFile);
         } catch (IOException exception) {
-            throw new IllegalArgumentException("Could not load core/swords.yml defaults.", exception);
+            throw new IllegalArgumentException("Could not load mastery/swords.yml defaults.", exception);
         }
         messages.localize(loaded);
         validate(loaded);
@@ -101,6 +104,29 @@ public final class SwordService implements Listener {
         }
         event.setCancelled(true);
         open(event.getPlayer(), event.getPlayer().getInventory().getHeldItemSlot());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onEntityDeath(EntityDeathEvent event) {
+        Player killer = event.getEntity().getKiller();
+        if (killer == null
+                || !(event.getEntity().getLastDamageCause() instanceof EntityDamageByEntityEvent damageEvent)
+                || damageEvent.getDamager() != killer) {
+            return;
+        }
+        ItemStack tool = killer.getInventory().getItemInMainHand();
+        int level = isSword(tool) ? level(tool, SwordUpgrade.EXTRA_DROP) : 0;
+        if (level <= 0 || event.getDrops().isEmpty()) {
+            return;
+        }
+        double dropChance = extraDropChance(level) / 100.0;
+        List<ItemStack> bonusDrops = new ArrayList<>();
+        for (ItemStack drop : event.getDrops()) {
+            if (ThreadLocalRandom.current().nextDouble() < dropChance) {
+                bonusDrops.add(drop.clone());
+            }
+        }
+        event.getDrops().addAll(bonusDrops);
     }
 
     @EventHandler
@@ -186,7 +212,9 @@ public final class SwordService implements Listener {
         ItemMeta meta = tool.getItemMeta();
         PersistentDataContainer data = meta.getPersistentDataContainer();
         data.set(levelKeys[upgrade.ordinal()], PersistentDataType.INTEGER, nextLevel);
-        meta.addEnchant(upgrade.enchantment(), nextLevel, true);
+        if (upgrade.isEnchantment()) {
+            meta.addEnchant(upgrade.enchantment(), nextLevel, true);
+        }
         tool.setItemMeta(meta);
         updateToolLore(tool);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.4f);
@@ -202,8 +230,10 @@ public final class SwordService implements Listener {
         boolean maxed = level >= maxLevel;
         BigDecimal mineral = cost(item.getDouble("base-mineral-cost"), item.getDouble("cost-multiplier"), level);
         BigDecimal hostile = cost(item.getDouble("base-hostile-cost"), item.getDouble("cost-multiplier"), level);
+        String chance = upgrade == SwordUpgrade.EXTRA_DROP
+                ? formatChance(extraDropChance(Math.max(1, level))) : "0";
         String title = replace(item.getString("display-name", ""), Map.of(
-                "%level%", Integer.toString(level), "%max%", Integer.toString(maxLevel)));
+                "%level%", Integer.toString(level), "%max%", Integer.toString(maxLevel), "%chance%", chance));
         String costLine = replace(config.getString("menu.status.cost"), Map.of(
                 "%mineral%", essence.format(mineral), "%hostile%", essence.format(hostile)));
         String status = config.getString(maxed ? "menu.status.max-level" : "menu.status.available");
@@ -211,7 +241,7 @@ public final class SwordService implements Listener {
                 .filter(line -> !maxed || !line.contains("%cost%"))
                 .map(line -> replace(line, Map.of(
                         "%level%", Integer.toString(level), "%max%", Integer.toString(maxLevel),
-                        "%cost%", costLine, "%status%", status)))
+                        "%chance%", chance, "%cost%", costLine, "%status%", status)))
                 .map(messages::parseComponent)
                 .toList();
         ItemStack icon = new ItemStack(Material.matchMaterial(item.getString("material")));
@@ -256,7 +286,8 @@ public final class SwordService implements Listener {
                     "%name%", messages.text("sword-ui.upgrade-" + upgrade.path()),
                     "%level%", Integer.toString(current), "%max%", Integer.toString(max)))));
             Map<String, String> values = Map.of(
-                    "%level%", Integer.toString(current), "%max%", Integer.toString(max));
+                    "%level%", Integer.toString(current), "%max%", Integer.toString(max),
+                    "%chance%", upgrade == SwordUpgrade.EXTRA_DROP ? formatChance(extraDropChance(current)) : "");
             for (String description : upgradeConfig.getStringList("active-description")) {
                 descriptionLines.add(messages.parseComponent(replace(description, values)));
             }
@@ -270,6 +301,9 @@ public final class SwordService implements Listener {
         }
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+        if (level(tool, SwordUpgrade.EXTRA_DROP) > 0) {
+            meta.setEnchantmentGlintOverride(true);
+        }
         tool.setItemMeta(meta);
     }
 
@@ -297,7 +331,8 @@ public final class SwordService implements Listener {
     private int level(ItemStack tool, SwordUpgrade upgrade) {
         ItemMeta meta = tool.getItemMeta();
         Integer stored = meta.getPersistentDataContainer().get(levelKeys[upgrade.ordinal()], PersistentDataType.INTEGER);
-        int value = stored == null ? meta.getEnchantLevel(upgrade.enchantment()) : stored;
+        int value = stored == null && upgrade.isEnchantment()
+                ? meta.getEnchantLevel(upgrade.enchantment()) : stored == null ? 0 : stored;
         return Math.max(0, Math.min(itemConfig(upgrade).getInt("max-level"), value));
     }
 
@@ -313,12 +348,31 @@ public final class SwordService implements Listener {
         return BigDecimal.valueOf(base).multiply(BigDecimal.valueOf(multiplier).pow(currentLevel));
     }
 
+    private double extraDropChance(int level) {
+        return itemConfig(SwordUpgrade.EXTRA_DROP).getDoubleList("chances").get(level - 1);
+    }
+
+    private String formatChance(double chance) {
+        return BigDecimal.valueOf(chance).stripTrailingZeros().toPlainString();
+    }
+
     private String replace(String text, Map<String, String> placeholders) {
         String result = text;
         for (Map.Entry<String, String> entry : placeholders.entrySet()) {
             result = result.replace(entry.getKey(), entry.getValue());
         }
         return result;
+    }
+
+    private boolean isIncreasing(List<Double> values) {
+        double previous = 0;
+        for (double value : values) {
+            if (value <= previous) {
+                return false;
+            }
+            previous = value;
+        }
+        return true;
     }
 
     private void validate(YamlConfiguration loaded) {
@@ -329,11 +383,11 @@ public final class SwordService implements Listener {
         int backSlot = menu == null ? -1 : menu.getInt("back-slot", -1);
         if (menu == null || rows != 6 || panel == null || !panel.isItem()
                 || backMaterial == null || !backMaterial.isItem() || backSlot != 49) {
-            throw new IllegalArgumentException("core/swords.yml menu settings are invalid.");
+            throw new IllegalArgumentException("mastery/swords.yml menu settings are invalid.");
         }
         Set<Integer> slots = new HashSet<>();
         for (SwordUpgrade upgrade : SwordUpgrade.values()) {
-            if (upgrade.enchantment() == null) {
+            if (upgrade.isEnchantment() && upgrade.enchantment() == null) {
                 throw new IllegalArgumentException("A required enchantment is missing from the registry: " + upgrade + ".");
             }
             ConfigurationSection item = loaded.getConfigurationSection("items." + upgrade.path());
@@ -353,14 +407,23 @@ public final class SwordService implements Listener {
                     || !Double.isFinite(mineral) || mineral <= 0 || !Double.isFinite(hostile) || hostile <= 0
                     || !Double.isFinite(multiplier) || multiplier < 1 || item.getStringList("lore").isEmpty()
                     || item.getStringList("active-description").isEmpty()) {
-                throw new IllegalArgumentException("core/swords.yml items." + upgrade.path() + " contains invalid settings.");
+                throw new IllegalArgumentException("mastery/swords.yml items." + upgrade.path() + " contains invalid settings.");
+            }
+            if (upgrade == SwordUpgrade.EXTRA_DROP) {
+                List<Double> chances = item.getDoubleList("chances");
+                if (chances.size() != max
+                        || chances.stream().anyMatch(value -> !Double.isFinite(value) || value <= 0 || value > 100)
+                        || !isIncreasing(chances)) {
+                    throw new IllegalArgumentException(
+                            "mastery/swords.yml items.extra-drop.chances must increase from 0 to 100.");
+                }
             }
         }
         if (menu.getString("title") == null || menu.getString("back-name") == null
                 || menu.getString("active-header") == null || menu.getString("active-line") == null
                 || menu.getString("status.cost") == null || menu.getString("status.available") == null
                 || menu.getString("status.max-level") == null) {
-            throw new IllegalArgumentException("core/swords.yml menu text is incomplete.");
+            throw new IllegalArgumentException("mastery/swords.yml menu text is incomplete.");
         }
     }
 }

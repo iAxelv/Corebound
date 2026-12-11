@@ -73,8 +73,8 @@ No hay evidencia de un menú general único `/is`: sus subcomandos abren vistas 
 | Crop Generator | `incremental/CropGeneratorMenu.java`; `core/crop_generator.yml` | Clic derecho; estado `ACTIVE`/`IDLE`/`DISABLED`, mejora y acceso a runas. |
 | Runas del Crop Generator | `incremental/CropGeneratorRuneMenu.java`; `core/crop_generator.yml` | Inserta/retira runas de cosecha o eficiencia energética. |
 | Battery | `incremental/BatteryMenu.java`; textos localizados y `core/battery.yml` | Clic derecho; muestra capacidad y energía, permite transferir energía al Core, mejorar tier y gestionar runas. Tiene vista de runas integrada en `BatteryMenu`. |
-| Maestría de pico | `incremental/PickaxeService.java`; `core/pickaxes.yml` | Clic derecho con un pico; ofrece mejoras compradas con esencia. |
-| Maestría de azada | `incremental/HoeService.java`, `incremental/HoeUpgrade.java`; `core/hoes.yml` | Clic derecho con cualquier azada; configura eficiencia de cosecha, reparación, durabilidad, telequinesis y cosecha en área. Cosechar a la izquierda un cultivo maduro lo replanta incluso sin mejoras. |
+| Maestría de pico | `incremental/PickaxeService.java`; `mastery/pickaxes.yml` | Clic derecho con un pico; ofrece mejoras compradas con esencia. |
+| Maestría de azada | `incremental/HoeService.java`, `incremental/HoeUpgrade.java`; `mastery/hoes.yml` | Clic derecho con cualquier azada; configura eficiencia de cosecha, reparación, durabilidad, telequinesis y cosecha en área. Cosechar a la izquierda un cultivo maduro lo replanta incluso sin mejoras. |
 
 ## Detalles útiles
 

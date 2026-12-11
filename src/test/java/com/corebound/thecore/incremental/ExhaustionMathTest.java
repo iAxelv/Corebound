@@ -26,6 +26,13 @@ class ExhaustionMathTest {
     }
 
     @Test
+    void defaultMiningSettingsAverageOneFoodPointPerEightyBlocks() {
+        double expectedExhaustion = 80 * 0.10 * 0.5;
+        assertEquals(4.0, expectedExhaustion, 1.0e-9);
+        assertEquals(1.0, expectedExhaustion / 4.0, 1.0e-9);
+    }
+
+    @Test
     void defaultHitSettingsAverageTwelveSaturationOrFoodPointsPerTwoMinutesAtRateLimit() {
         int acceptedHits = 120_000 / 250;
         double expectedExhaustion = acceptedHits * 0.20 * 0.5;

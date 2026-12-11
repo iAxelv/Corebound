@@ -143,7 +143,12 @@ public final class EconomyService implements Listener {
     }
 
     public synchronized BigDecimal totalSellPrice(ShopItem item, int amount) {
+        if (!canSell(item)) throw new IllegalArgumentException("Food items cannot be sold.");
         return tradePrices(item).sell().multiply(BigDecimal.valueOf(amount)).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    static boolean canSell(ShopItem item) {
+        return !"food".equals(item.section());
     }
 
     public synchronized boolean purchase(UUID player, ShopItem item, int amount) throws IOException {
@@ -154,6 +159,7 @@ public final class EconomyService implements Listener {
     }
 
     public synchronized boolean sell(UUID player, ShopItem item, int amount) throws IOException {
+        if (!canSell(item)) throw new IllegalArgumentException("Food items cannot be sold.");
         if (amount < 1) throw new IllegalArgumentException("Invalid sale quantity.");
         DynamicPriceMath.TradePrices prices = tradePrices(item);
         BigDecimal total = prices.sell().multiply(BigDecimal.valueOf(amount)).setScale(2, RoundingMode.HALF_UP);

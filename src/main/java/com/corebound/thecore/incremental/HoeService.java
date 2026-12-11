@@ -100,16 +100,16 @@ public final class HoeService implements Listener {
 
     public void reload() {
         YamlConfiguration loaded = ConfigFiles.load(configFile);
-        InputStream defaultsStream = plugin.getResource("core/hoes.yml");
+        InputStream defaultsStream = plugin.getResource("mastery/hoes.yml");
         if (defaultsStream == null) {
-            throw new IllegalArgumentException("Bundled core/hoes.yml is missing.");
+            throw new IllegalArgumentException("Bundled mastery/hoes.yml is missing.");
         }
         try (InputStreamReader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
             loaded.setDefaults(YamlConfiguration.loadConfiguration(reader));
             loaded.options().copyDefaults(true);
             loaded.save(configFile);
         } catch (IOException exception) {
-            throw new IllegalArgumentException("Could not load core/hoes.yml defaults.", exception);
+            throw new IllegalArgumentException("Could not load mastery/hoes.yml defaults.", exception);
         }
         messages.localize(loaded);
         validate(loaded);
@@ -237,6 +237,7 @@ public final class HoeService implements Listener {
         List<ItemStack> drops = new ArrayList<>();
         block.getDrops(tool, player).forEach(drop -> drops.add(drop.clone()));
         addEfficiencyDrops(drops, level(tool, HoeUpgrade.EFFICIENCY));
+        addExtraDrops(drops, level(tool, HoeUpgrade.EXTRA_DROP));
         if (vegetalHarvests != null) {
             vegetalHarvests.awardCustomHarvest(player, block, drops, tool);
         }
@@ -298,6 +299,7 @@ public final class HoeService implements Listener {
         List<ItemStack> drops = new ArrayList<>();
         block.getDrops(tool, player).forEach(drop -> drops.add(drop.clone()));
         addEfficiencyDrops(drops, level(tool, HoeUpgrade.EFFICIENCY));
+        addExtraDrops(drops, level(tool, HoeUpgrade.EXTRA_DROP));
         if (vegetalHarvests != null) {
             vegetalHarvests.awardCustomHarvest(player, block, drops, tool);
         }
@@ -359,6 +361,28 @@ public final class HoeService implements Listener {
             }
         }
         drops.addAll(bonusDrops);
+    }
+
+    private void addExtraDrops(List<ItemStack> drops, int level) {
+        if (level <= 0) {
+            return;
+        }
+        double dropChance = extraDropChance(level) / 100.0;
+        List<ItemStack> bonusDrops = new ArrayList<>();
+        for (ItemStack drop : drops) {
+            if (ThreadLocalRandom.current().nextDouble() < dropChance) {
+                bonusDrops.add(drop.clone());
+            }
+        }
+        drops.addAll(bonusDrops);
+    }
+
+    private double extraDropChance(int level) {
+        return itemConfig(HoeUpgrade.EXTRA_DROP).getDoubleList("chances").get(level - 1);
+    }
+
+    private String formatChance(double chance) {
+        return BigDecimal.valueOf(chance).stripTrailingZeros().toPlainString();
     }
 
     private void deliverDrops(Player player, Block block, ItemStack tool, List<ItemStack> drops) {
@@ -449,8 +473,11 @@ public final class HoeService implements Listener {
         boolean maxed = level >= maxLevel;
         BigDecimal mineral = cost(item.getDouble("base-mineral-cost"), item.getDouble("cost-multiplier"), level);
         BigDecimal vegetal = cost(item.getDouble("base-vegetal-cost"), item.getDouble("cost-multiplier"), level);
-        String chance = upgrade == HoeUpgrade.EFFICIENCY
-                ? Integer.toString(HoeMasteryMath.efficiencyChance(level)) : "0";
+        String chance = switch (upgrade) {
+            case EFFICIENCY -> Integer.toString(HoeMasteryMath.efficiencyChance(level));
+            case EXTRA_DROP -> formatChance(extraDropChance(Math.max(1, level)));
+            default -> "0";
+        };
         String area = upgrade == HoeUpgrade.AREA
                 ? Integer.toString(HoeMasteryMath.areaSize(level)) : "1";
         String title = replace(item.getString("display-name", ""), Map.of(
@@ -515,11 +542,15 @@ public final class HoeService implements Listener {
                     descriptions = List.of(config.getString("menu.active-area-line"));
                 }
             }
+            String chance = switch (upgrade) {
+                case EFFICIENCY -> Integer.toString(HoeMasteryMath.efficiencyChance(current));
+                case EXTRA_DROP -> formatChance(extraDropChance(current));
+                default -> "";
+            };
             Map<String, String> descriptionValues = Map.of(
                     "%level%", Integer.toString(current),
                     "%max%", Integer.toString(upgradeConfig.getInt("max-level")),
-                    "%chance%", upgrade == HoeUpgrade.EFFICIENCY
-                            ? Integer.toString(HoeMasteryMath.efficiencyChance(current)) : "",
+                    "%chance%", chance,
                     "%area%", upgrade == HoeUpgrade.AREA
                             ? Integer.toString(HoeMasteryMath.areaSize(current)) : "");
             for (String description : descriptions) {
@@ -535,7 +566,7 @@ public final class HoeService implements Listener {
         }
         meta.lore(lore);
         meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
-        if (level(tool, HoeUpgrade.EFFICIENCY) > 0) {
+        if (level(tool, HoeUpgrade.EFFICIENCY) > 0 || level(tool, HoeUpgrade.EXTRA_DROP) > 0) {
             meta.setEnchantmentGlintOverride(true);
         }
         tool.setItemMeta(meta);
@@ -597,6 +628,17 @@ public final class HoeService implements Listener {
         return result;
     }
 
+    private boolean isIncreasing(List<Double> values) {
+        double previous = 0;
+        for (double value : values) {
+            if (value <= previous) {
+                return false;
+            }
+            previous = value;
+        }
+        return true;
+    }
+
     private void validate(YamlConfiguration loaded) {
         ConfigurationSection menu = loaded.getConfigurationSection("menu");
         int rows = menu == null ? 0 : menu.getInt("rows");
@@ -605,7 +647,7 @@ public final class HoeService implements Listener {
         int backSlot = menu == null ? -1 : menu.getInt("back-slot", -1);
         if (menu == null || rows < 3 || rows > 6 || panel == null || !panel.isItem()
                 || backMaterial == null || !backMaterial.isItem() || backSlot < 0 || backSlot >= rows * 9) {
-            throw new IllegalArgumentException("core/hoes.yml menu settings are invalid.");
+            throw new IllegalArgumentException("mastery/hoes.yml menu settings are invalid.");
         }
         Set<Integer> slots = new HashSet<>();
         for (HoeUpgrade upgrade : HoeUpgrade.values()) {
@@ -620,7 +662,7 @@ public final class HoeService implements Listener {
             double multiplier = item == null ? 0 : item.getDouble("cost-multiplier", Double.NaN);
             int slot = item == null ? -1 : item.getInt("slot", -1);
             int expectedMax = switch (upgrade) {
-                case EFFICIENCY, DURABILITY -> 10;
+                case EFFICIENCY, DURABILITY, EXTRA_DROP -> 10;
                 case REPAIR, TELEKINESIS -> 1;
                 case AREA -> 4;
             };
@@ -628,7 +670,16 @@ public final class HoeService implements Listener {
                     || slot == backSlot || !slots.add(slot) || max != expectedMax
                     || !Double.isFinite(mineral) || mineral <= 0 || !Double.isFinite(vegetal) || vegetal <= 0
                     || !Double.isFinite(multiplier) || multiplier < 1 || item.getStringList("lore").isEmpty()) {
-                throw new IllegalArgumentException("core/hoes.yml items." + upgrade.path() + " contains invalid settings.");
+                throw new IllegalArgumentException("mastery/hoes.yml items." + upgrade.path() + " contains invalid settings.");
+            }
+            if (upgrade == HoeUpgrade.EXTRA_DROP) {
+                List<Double> chances = item.getDoubleList("chances");
+                if (chances.size() != max
+                        || chances.stream().anyMatch(value -> !Double.isFinite(value) || value <= 0 || value > 100)
+                        || !isIncreasing(chances)) {
+                    throw new IllegalArgumentException(
+                            "mastery/hoes.yml items.extra-drop.chances must increase from 0 to 100.");
+                }
             }
         }
         if (menu.getString("title") == null || menu.getString("back-name") == null
@@ -636,7 +687,7 @@ public final class HoeService implements Listener {
                 || menu.getString("active-chance-line") == null || menu.getString("active-area-line") == null
                 || menu.getString("status.cost") == null || menu.getString("status.available") == null
                 || menu.getString("status.max-level") == null) {
-            throw new IllegalArgumentException("core/hoes.yml menu text is incomplete.");
+            throw new IllegalArgumentException("mastery/hoes.yml menu text is incomplete.");
         }
     }
 }

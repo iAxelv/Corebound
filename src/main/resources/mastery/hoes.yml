@@ -97,3 +97,20 @@ items:
     max-level: 4
     active-description:
       - "<gray>Harvest area: <yellow>%area%x%area%"
+  extra-drop:
+    material: EMERALD
+    slot: 31
+    display-name: "<green>Extra Drop <gray>[Lv. %level%/%max%]"
+    lore:
+      - "<gray>Chance to duplicate crop drops."
+      - "<gray>Current chance: <yellow>%chance%%"
+      - ""
+      - "%cost%"
+      - "%status%"
+    base-mineral-cost: 175.0
+    base-vegetal-cost: 125.0
+    cost-multiplier: 1.7
+    max-level: 10
+    chances: [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0]
+    active-description:
+      - "<gray>Chance to duplicate crop drops: <yellow>%chance%%"

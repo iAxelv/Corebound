@@ -50,8 +50,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 /** Shared mastery UI and enchantment handling for the axe and shovel. */
 public final class ToolMasteryService implements Listener {
     public enum ToolType {
-        AXE("axe", "axes.yml", "_AXE", "axe"),
-        SHOVEL("shovel", "shovels.yml", "_SHOVEL", "shovel");
+        AXE("axe", "mastery/axes.yml", "_AXE", "axe"),
+        SHOVEL("shovel", "mastery/shovels.yml", "_SHOVEL", "shovel");
 
         private final String key;
         private final String resource;
@@ -136,16 +136,16 @@ public final class ToolMasteryService implements Listener {
 
     public void reload() {
         YamlConfiguration loaded = ConfigFiles.load(configFile);
-        InputStream defaultsStream = plugin.getResource("core/" + type.resource);
+        InputStream defaultsStream = plugin.getResource(type.resource);
         if (defaultsStream == null) {
-            throw new IllegalArgumentException("Bundled core/" + type.resource + " is missing.");
+            throw new IllegalArgumentException("Bundled " + type.resource + " is missing.");
         }
         try (InputStreamReader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
             loaded.setDefaults(YamlConfiguration.loadConfiguration(reader));
             loaded.options().copyDefaults(true);
             loaded.save(configFile);
         } catch (IOException exception) {
-            throw new IllegalArgumentException("Could not load core/" + type.resource + " defaults.", exception);
+            throw new IllegalArgumentException("Could not load " + type.resource + " defaults.", exception);
         }
         messages.localize(loaded);
         validate(loaded);
@@ -687,7 +687,7 @@ public final class ToolMasteryService implements Listener {
         ConfigurationSection items = loaded.getConfigurationSection("items");
         if (menu == null || rows != 6 || panel == null || !panel.isItem() || back == null || !back.isItem()
                 || backSlot < 0 || backSlot >= 54 || items == null) {
-            throw new IllegalArgumentException("core/" + type.resource + " menu settings are invalid.");
+            throw new IllegalArgumentException(type.resource + " menu settings are invalid.");
         }
         Set<Integer> slots = new HashSet<>();
         for (String path : items.getKeys(false)) {
@@ -718,7 +718,7 @@ public final class ToolMasteryService implements Listener {
                     || !Double.isFinite(vegetal) || vegetal < 0 || !Double.isFinite(arboreal) || arboreal < 0
                     || mineral + vegetal + arboreal <= 0 || !Double.isFinite(multiplier) || multiplier < 1
                     || item.getStringList("lore").isEmpty() || item.getStringList("active-description").isEmpty()) {
-                throw new IllegalArgumentException("core/" + type.resource + " items." + path + " is invalid.");
+                throw new IllegalArgumentException(type.resource + " items." + path + " is invalid.");
             }
             if (upgrade.isEnchantment() && upgrade.enchantment() == null) {
                 throw new IllegalArgumentException("Missing enchantment registry entry for " + upgrade + ".");
@@ -735,14 +735,14 @@ public final class ToolMasteryService implements Listener {
                 || menu.getString("active-header") == null || menu.getString("active-line") == null
                 || menu.getString("status.cost") == null || menu.getString("status.available") == null
                 || menu.getString("status.max-level") == null) {
-            throw new IllegalArgumentException("core/" + type.resource + " menu text is incomplete.");
+            throw new IllegalArgumentException(type.resource + " menu text is incomplete.");
         }
         if (type == ToolType.AXE && (!items.contains("lumberjack") || !items.contains("mending")
                 || !items.contains("telekinesis") || !items.contains("extra-drop"))) {
-            throw new IllegalArgumentException("core/axes.yml must configure all axe-only upgrades.");
+            throw new IllegalArgumentException("mastery/axes.yml must configure all axe-only upgrades.");
         }
         if (type == ToolType.SHOVEL && (!items.contains("mending") || !items.contains("silk-touch"))) {
-            throw new IllegalArgumentException("core/shovels.yml must configure Mending and Silk Touch.");
+            throw new IllegalArgumentException("mastery/shovels.yml must configure Mending and Silk Touch.");
         }
     }
 }

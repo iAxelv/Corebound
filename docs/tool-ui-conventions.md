@@ -34,7 +34,7 @@ Al refrescar el lore, el servicio debe conservar las líneas base y reemplazar s
 
 ## Traducciones
 
-Los textos predeterminados se escriben en inglés en `core/*.yml`. Toda línea nueva debe tener su traducción en `config-translations` de `lang/ES_es.yml`; mantener el inglés como texto fuente para `EN_en`. Preservar placeholders y etiquetas MiniMessage en ambas versiones.
+Los textos predeterminados de maestrías se escriben en inglés en `mastery/*.yml` (armadura: `mastery/armor/{helmet,chestplate,leggings,boots}.yml`). Toda línea nueva debe tener su traducción en `config-translations` de `lang/ES_es.yml`; mantener el inglés como texto fuente para `EN_en`. Preservar placeholders y etiquetas MiniMessage en ambas versiones.
 
 ## Al añadir otra herramienta
 
@@ -46,5 +46,6 @@ Los textos predeterminados se escriben en inglés en `core/*.yml`. Toda línea n
 
 ## Implementaciones de referencia
 
-- [PickaxeService](../src/main/java/com/corebound/thecore/incremental/PickaxeService.java) y [pickaxes.yml](../src/main/resources/core/pickaxes.yml)
-- [HoeService](../src/main/java/com/corebound/thecore/incremental/HoeService.java) y [hoes.yml](../src/main/resources/core/hoes.yml)
+- [PickaxeService](../src/main/java/com/corebound/thecore/incremental/PickaxeService.java) y [pickaxes.yml](../src/main/resources/mastery/pickaxes.yml)
+- [HoeService](../src/main/java/com/corebound/thecore/incremental/HoeService.java) y [hoes.yml](../src/main/resources/mastery/hoes.yml)
+- Armadura: [ArmorMasteryService](../src/main/java/com/corebound/thecore/incremental/ArmorMasteryService.java) carga un archivo separado por pieza desde [mastery/armor](../src/main/resources/mastery/armor/)

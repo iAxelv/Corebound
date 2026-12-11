@@ -78,9 +78,9 @@ public final class PickaxeService implements Listener {
 
     public void reload() {
         YamlConfiguration loaded = ConfigFiles.load(configFile);
-        InputStream defaultsStream = plugin.getResource("core/pickaxes.yml");
+        InputStream defaultsStream = plugin.getResource("mastery/pickaxes.yml");
         if (defaultsStream == null) {
-            throw new IllegalArgumentException("Bundled core/pickaxes.yml is missing.");
+            throw new IllegalArgumentException("Bundled mastery/pickaxes.yml is missing.");
         }
         try (InputStreamReader reader = new InputStreamReader(defaultsStream, StandardCharsets.UTF_8)) {
             loaded.setDefaults(YamlConfiguration.loadConfiguration(reader));
@@ -88,7 +88,7 @@ public final class PickaxeService implements Listener {
             PickaxeMasteryMath.enforceSingleLevelRepair(loaded);
             loaded.save(configFile);
         } catch (IOException exception) {
-            throw new IllegalArgumentException("Could not load core/pickaxes.yml defaults.", exception);
+            throw new IllegalArgumentException("Could not load mastery/pickaxes.yml defaults.", exception);
         }
         messages.localize(loaded);
         validate(loaded);
@@ -415,7 +415,7 @@ public final class PickaxeService implements Listener {
         if (menu == null || rows < 3 || rows > 6 || panel == null || !panel.isItem()
                 || backMaterial == null || !backMaterial.isItem()
                 || backSlot < 0 || backSlot >= rows * 9) {
-            throw new IllegalArgumentException("core/pickaxes.yml menu settings are invalid.");
+            throw new IllegalArgumentException("mastery/pickaxes.yml menu settings are invalid.");
         }
         java.util.Set<Integer> slots = new java.util.HashSet<>();
         for (PickaxeUpgrade upgrade : PickaxeUpgrade.values()) {
@@ -438,7 +438,7 @@ public final class PickaxeService implements Listener {
                     || !Double.isFinite(multiplier) || multiplier < 1
                     || item.getStringList("lore").isEmpty()) {
                 throw new IllegalArgumentException(
-                        "core/pickaxes.yml items." + upgrade.path() + " contains invalid settings.");
+                        "mastery/pickaxes.yml items." + upgrade.path() + " contains invalid settings.");
             }
             if (upgrade == PickaxeUpgrade.EXTRA_DROP) {
                 List<Double> chances = item.getDoubleList("chances");
@@ -446,7 +446,7 @@ public final class PickaxeService implements Listener {
                         || chances.stream().anyMatch(value -> !Double.isFinite(value) || value <= 0 || value > 100)
                         || !isIncreasing(chances)) {
                     throw new IllegalArgumentException(
-                            "core/pickaxes.yml items.extra-drop.chances must increase from 0 to 100.");
+                            "mastery/pickaxes.yml items.extra-drop.chances must increase from 0 to 100.");
                 }
             }
         }
@@ -454,7 +454,7 @@ public final class PickaxeService implements Listener {
                 || menu.getString("active-header") == null || menu.getString("active-line") == null
                 || menu.getString("active-chance-line") == null || menu.getString("status.cost") == null
                 || menu.getString("status.available") == null || menu.getString("status.max-level") == null) {
-            throw new IllegalArgumentException("core/pickaxes.yml menu text is incomplete.");
+            throw new IllegalArgumentException("mastery/pickaxes.yml menu text is incomplete.");
         }
     }
 

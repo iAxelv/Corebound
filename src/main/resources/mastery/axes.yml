@@ -118,7 +118,7 @@ items:
     active-description:
       - "<gray>Block and leaf drops go directly into your inventory."
   extra-drop:
-    material: CHEST
+    material: EMERALD
     slot: 32
     display-name: "<gold>Extra Drop <gray>[Lv. %level%/%max%]"
     lore:

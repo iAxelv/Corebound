@@ -1,6 +1,7 @@
 package com.corebound.thecore.economy;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,6 +47,21 @@ class ShopResourceTest {
             assertTrue(new BigDecimal(item.getString("price")).signum() > 0, "Missing price for " + id);
         }
         assertEquals(MOB_MATERIALS, materials);
+    }
+
+    @Test
+    void foodItemsKeepBuyPricesWithoutLegacySaleCounters() throws Exception {
+        YamlConfiguration food = load("/shop/items/food.yml");
+        ConfigurationSection items = food.getConfigurationSection("items");
+        assertNotNull(items);
+        assertTrue(items.getKeys(false).size() > 0);
+        for (String id : items.getKeys(false)) {
+            ConfigurationSection item = items.getConfigurationSection(id);
+            assertNotNull(item, id);
+            assertTrue(new BigDecimal(item.getString("price")).signum() > 0, "Missing buy price for " + id);
+            assertFalse(item.contains("sell-price"), "Food must not define a sell price: " + id);
+            assertFalse(item.contains("sales"), "Food must not seed sale counters: " + id);
+        }
     }
 
     @Test
