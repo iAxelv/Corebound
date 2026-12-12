@@ -699,13 +699,24 @@ public final class IslandService {
         return true;
     }
 
+    /**
+     * Resolves the location a player returns to for the given island: its custom island
+     * spawn when one is set, otherwise the island center with the default height.
+     */
+    public Location homeLocation(IslandData island) {
+        if (island == null) {
+            return null;
+        }
+        return island.spawn() == null
+                ? new Location(world, island.centerX() + 0.5, 102, island.centerZ() + 0.5)
+                : island.spawn().toLocation(world);
+    }
+
     public boolean teleportHome(Player player, IslandData island) {
         if (isDeleting(island.owner())) {
             return false;
         }
-        Location destination = island.spawn() == null
-                ? new Location(world, island.centerX() + 0.5, 102, island.centerZ() + 0.5)
-                : island.spawn().toLocation(world);
+        Location destination = homeLocation(island);
         boolean teleported = player.teleport(destination);
         if (teleported) {
             applyBorder(player, island);

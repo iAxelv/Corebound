@@ -56,6 +56,22 @@ class HoeMasteryMathTest {
     }
 
     @Test
+    void nextDamageIncrementsUntilTheToolBreaksExactlyOnce() {
+        assertEquals(1, HoeMasteryMath.nextDamage(0, 59));
+        assertEquals(58, HoeMasteryMath.nextDamage(57, 59));
+        assertEquals(HoeMasteryMath.BROKEN, HoeMasteryMath.nextDamage(58, 59));
+        assertEquals(HoeMasteryMath.BROKEN, HoeMasteryMath.nextDamage(59, 59));
+        assertEquals(HoeMasteryMath.BROKEN, HoeMasteryMath.nextDamage(1560, 1561));
+    }
+
+    @Test
+    void nextDamageKeepsToolsWithoutMaxDurabilityUntouched() {
+        assertEquals(0, HoeMasteryMath.nextDamage(0, 0));
+        assertEquals(0, HoeMasteryMath.nextDamage(-5, 0));
+        assertEquals(7, HoeMasteryMath.nextDamage(7, -1));
+    }
+
+    @Test
     void pdcKeyNamesAreSeparatedFromPickaxeMastery() {
         Set<String> hoeKeys = java.util.Arrays.stream(HoeUpgrade.values())
                 .map(HoeMasteryMath::levelKeyName)

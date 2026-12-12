@@ -327,23 +327,31 @@ public final class HoeService implements Listener {
     }
 
     private void damageHoe(Player player, ItemStack tool) {
-        if (tool == null || !tool.hasItemMeta()) {
+        if (tool == null || !isHoe(tool)) {
+            return;
+        }
+        // Area harvests reuse the same ItemStack for every block, so stop as soon as the tool left the hand
+        // (otherwise a broken tool would keep triggering the break path and remove other identical stacks).
+        if (!player.getInventory().getItemInMainHand().isSimilar(tool)) {
             return;
         }
         ItemMeta meta = tool.getItemMeta();
-        if (!(meta instanceof org.bukkit.inventory.meta.Damageable damageable)) {
+        if (!(meta instanceof org.bukkit.inventory.meta.Damageable damageable) || damageable.isUnbreakable()) {
             return;
         }
         int unbreaking = level(tool, HoeUpgrade.DURABILITY);
         if (unbreaking > 0 && ThreadLocalRandom.current().nextInt(unbreaking + 1) != 0) {
             return;
         }
-        int nextDamage = damageable.getDamage() + 1;
         int maxDamage = damageable.hasMaxDamage()
                 ? damageable.getMaxDamage() : tool.getType().getMaxDurability();
-        if (nextDamage >= maxDamage) {
-            player.getInventory().removeItem(tool);
+        int nextDamage = HoeMasteryMath.nextDamage(damageable.getDamage(), maxDamage);
+        if (nextDamage == HoeMasteryMath.BROKEN) {
+            player.getInventory().setItemInMainHand(null);
             player.getWorld().playSound(player.getLocation(), org.bukkit.Sound.ENTITY_ITEM_BREAK, 0.8f, 1.0f);
+            return;
+        }
+        if (nextDamage == damageable.getDamage()) {
             return;
         }
         damageable.setDamage(nextDamage);

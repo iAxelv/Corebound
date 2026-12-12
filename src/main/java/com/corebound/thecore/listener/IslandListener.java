@@ -250,22 +250,32 @@ public final class IslandListener implements Listener {
                 });
     }
 
+    /**
+     * Deaths always send the player back to their island spawn when they belong to an
+     * island, and to the global {@code /spawn} otherwise.
+     */
     @EventHandler
     public void onRespawn(PlayerRespawnEvent event) {
+        Player player = event.getPlayer();
         islandService.islandAt(event.getRespawnLocation())
-                .filter(island -> islandService.isBannedFromIsland(event.getPlayer().getUniqueId(), island))
-                .ifPresent(island -> {
-                    Location spawn = spawnService.location();
-                    if (spawn == null) {
-                        org.bukkit.World spawnWorld = plugin.getServer().getWorlds().stream()
-                                .filter(world -> !world.getUID().equals(islandService.islandWorld().getUID()))
-                                .findFirst()
-                                .orElse(islandService.islandWorld());
-                        spawn = spawnWorld.getSpawnLocation();
-                    }
-                    event.setRespawnLocation(spawn);
-                    messages.send(event.getPlayer(), "island-banned");
-                });
+                .filter(island -> islandService.isBannedFromIsland(player.getUniqueId(), island))
+                .ifPresent(island -> messages.send(player, "island-banned"));
+
+        IslandData home = islandService.islandForMember(player.getUniqueId()).orElse(null);
+        Location destination = home != null && !islandService.isDeleting(home.owner())
+                ? islandService.homeLocation(home)
+                : spawnService.location();
+        if (destination != null) {
+            event.setRespawnLocation(destination);
+        }
+
+        player.getScheduler().run(plugin, task -> {
+            if (player.isOnline()) {
+                islandService.updateBorder(player);
+                refreshPlayerEnvironment(player);
+                islandService.refreshIslandFlight(player);
+            }
+        }, null);
     }
 
     @EventHandler
