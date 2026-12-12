@@ -22,7 +22,7 @@ items:
     slot: 22
     display-name: "<#FFC352>Island Bank"
     lore:
-      - "<#CACACA>Balance: <#FFC352>%balance% points"
+      - "<#CACACA>Balance: <#FFC352>%balance% money"
       - "<#CACACA>Interest: <#FFC352>%interest%<#FF9100>% every cycle"
       - "<#CACACA>Next interest in: <#FFC352>%time%"
   deposit-custom:
@@ -33,7 +33,7 @@ items:
   deposit-all:
     material: BOOK
     slot: 20
-    display-name: "<#FF9100>Deposit all points"
+    display-name: "<#FF9100>Deposit all money"
     lore: ["<#F2F2F2>Deposit your entire wallet balance."]
   deposit-half:
     material: BOOK
@@ -48,7 +48,7 @@ items:
   withdraw-all:
     material: BOOK
     slot: 24
-    display-name: "<#FFC352>Withdraw all points"
+    display-name: "<#FFC352>Withdraw all money"
     lore: ["<#F2F2F2>Withdraw the entire bank balance."]
   withdraw-half:
     material: BOOK

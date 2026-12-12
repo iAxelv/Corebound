@@ -150,14 +150,14 @@ class MessagesTest {
     @Test
     void formatTemplateReplacesSellMessagePlaceholders() {
         String template = " <#FF9100>✔ <gradient:#FF3D00:#FF9100:#FFC352>"
-                + "¡Vendiste %items% por %total% puntos!</gradient>";
+                + "¡Vendiste %items% por %total% dinero!</gradient>";
         Component items = Component.text("3x Diamante, 1x Piedra");
         String plain = PlainTextComponentSerializer.plainText().serialize(
                 Messages.formatTemplate(template, java.util.Map.of(
                         "items", items,
                         "total", Component.text("250.00"))));
 
-        assertEquals(" ✔ ¡Vendiste 3x Diamante, 1x Piedra por 250.00 puntos!", plain);
+        assertEquals(" ✔ ¡Vendiste 3x Diamante, 1x Piedra por 250.00 dinero!", plain);
     }
 
     @Test

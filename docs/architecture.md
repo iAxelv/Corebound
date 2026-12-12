@@ -65,7 +65,7 @@ Los repositorios representan snapshots YAML en `plugins/Corebound/data/`. El est
 | `data/crop_generators.yml` | `CropGeneratorRepository` |
 | `data/batteries.yml` | `BatteryRepository` |
 | `data/essences.yml` | `EssenceRepository` |
-| `data/economies.yml` | `EconomyRepository`: saldos de puntos, demanda de compra y último precio de los artículos de `/shop` |
+| `data/economies.yml` | `EconomyRepository`: saldos de dinero, demanda de compra y último precio de los artículos de `/shop` |
 | `data/banks.yml` | `IslandBankRepository`: saldo por índice estable de isla y ventana/último momento de interés |
 | `data/player_placed_mining_blocks.yml` | Posiciones de minerales colocados por jugadores, excluidos de recompensas. |
 

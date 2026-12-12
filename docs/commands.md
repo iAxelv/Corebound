@@ -83,7 +83,7 @@ lp user Steve permission unset thecore.homes.limit.3     # vuelve al límite por
 | Sintaxis | Requisito | Función |
 |---|---|---|
 | `/shop` | Ninguno | Abre la tienda por secciones. El flujo es sección → artículo → cantidad (`-64/-32/-16/-1`, `+1/+16/+32/+64`, compra y cancelar) → compra por stacks de 1 a 9. |
-| `/pay <jugador> <cantidad>` | Ninguno | Transfiere puntos de tu saldo a otro jugador conocido. Rechaza autopagos, saldo insuficiente e importes inválidos. |
+| `/pay <jugador> <cantidad>` | Ninguno | Transfiere dinero de tu saldo a otro jugador conocido. Rechaza autopagos, saldo insuficiente e importes inválidos. |
 | `/balance` | Ninguno | Muestra tu propio saldo. |
 | `/balance <jugador>` | `thecore.economy.balance.others` o `thecore.admin` | Muestra el saldo de otro jugador. |
 

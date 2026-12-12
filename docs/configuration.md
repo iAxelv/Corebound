@@ -88,7 +88,7 @@ Los YAML de `plugins/Corebound/data/` guardan estado de juego. `/core reload` no
 | `data/crop_generators.yml` | Generadores, estado y runas. |
 | `data/batteries.yml` | Baterías, energía, tier y runas. |
 | `data/essences.yml` | Saldos de esencia por jugador. |
-| `data/economies.yml` | Saldos de puntos y demanda/precio guardado de los artículos de `/shop`. |
+| `data/economies.yml` | Saldos de dinero y demanda/precio guardado de los artículos de `/shop`. |
 | `data/banks.yml` | Saldo compartido por índice estable de isla y marcas de tiempo de interés. |
 | `data/island_levels.yml` | Cantidades por tipo de bloques de nivel colocados y aún presentes, agrupadas por índice estable de isla. |
 | `data/player_placed_mining_blocks.yml` | Posiciones de minerales colocados por jugadores, excluidos de recompensas de minería. |
