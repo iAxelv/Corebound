@@ -54,6 +54,7 @@ Reglas globales del entorno de pruebas: `C:\Users\Xleid\.config\opencode\rules\l
 - **SharkMCP no conecta**: verificar que el servidor escucha en `25565` y que el cliente está conectado o en el menú; revisar `run/logs/latest.log`. No probar otros hosts.
 - **El servidor no arranca**: leer `run/logs/latest.log`, comprobar el jar instalado y que el puerto no esté ocupado. No borrar logs ni mundos para "arreglarlo".
 - **Comandos sin efecto**: confirmar que se enviaron sin slash con `command` y que el jugador tiene permiso/OP.
+- **No recompiles el jar con el servidor encendido**: el plugin se carga desde `build/libs/Corebound-0.1.0.jar`; si el archivo cambia en caliente, el classloader puede fallar al apagar con `NoClassDefFoundError` (por ejemplo `IslandRepository$Snapshot`). Detén el servidor, compila y arranca. Para pruebas con consola controlable se puede arrancar Paper con una copia estable (`run/Corebound-final.jar`) y `-add-plugin`, en lugar de exponer el jar de `build/libs`.
 - **Inventario inesperado**: volver a llamar a `get_inventory` para refrescar `syncId`/`revision` antes de usar `move_item`/`click_slot`.
 
 ### Nota sobre Lunar Client

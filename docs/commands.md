@@ -126,11 +126,54 @@ Los importes aceptan `1000`, `1000.50`, `1.000,50` y `400,32`. La presentación 
 
 Los nombres de permisos internos se representan en `IslandPermission` como `INVITE`, `DELETE`, `RENAME`, `KICK_USERS`, `OPEN_CLOSE`, `PROMOTE`, `SET_SPAWN`, `MANAGE_PERMS`, `SETTINGS`, `MANAGE_UPGRADES`, `BANK_DEPOSIT` y `BANK_WITHDRAW`; las claves visibles/configurables incluyen `manage-perms`, `bank-deposit` y `bank-withdraw`. Los permisos bancarios requieren Administrador por defecto. El propietario conserva controles propios adicionales. La definición de acceso se puede personalizar por rango y override.
 
+## `/clan`
+
+`plugin.yml` declara el comando con el permiso `thecore.clan`; solo lo puede usar un jugador:
+
+```text
+/clan <create|delete|invite|kick|chat|promote|demote|join|alliance|accept|broke|pvp|pvpalliance|members|rename|leave|rankup|info|transfer|tag>
+```
+
+| Comando | Argumentos | Rango mínimo / condición | Resultado |
+|---|---|---|---|
+| `/clan create <nombre>` | Nombre de 1–12 caracteres `[A-Za-z0-9_]` | Sin clan; nombre único | Crea el clan con el emisor como Líder (nivel 0, 0 puntos). |
+| `/clan delete` | Ninguno | Líder | Abre el diálogo de confirmación; al confirmar elimina el clan y avisa a sus miembros. |
+| `/clan invite <jugador>` | Jugador conectado | Moderador+ | Envía la invitación; el destino debe aceptarla con `/clan join <clan>`. |
+| `/clan kick <jugador>` | Miembro del clan | Moderador+ | Expulsa al miembro y le avisa si está conectado. |
+| `/clan chat` | Ninguno | Miembro | Alterna el chat de clan. |
+| `/clan promote <jugador>` | Miembro | Administrador+; objetivo de rango inferior | Sube un rango al objetivo (Miembro → Moderador → Administrador). |
+| `/clan demote <jugador>` | Miembro | Administrador+; objetivo de rango inferior | Baja un rango al objetivo. |
+| `/clan join <clan>` | Nombre del clan | Invitación pendiente de ese clan | Se une al clan como Miembro. |
+| `/clan alliance <clan>` | Nombre de un clan | Líder | Envía una solicitud de alianza; el líder del otro clan debe aceptarla. |
+| `/clan accept <clan>` | Clan solicitante | Líder; solicitud pendiente | Acepta la alianza con ese clan. |
+| `/clan broke <clan>` | Clan aliado | Líder | Rompe la alianza con ese clan. |
+| `/clan pvp` | Ninguno | Administrador+ | Alterna el PvP entre miembros del mismo clan. |
+| `/clan pvpalliance <clan>` | Clan aliado | Administrador+; alianza activa | Alterna el PvP con ese clan aliado (el daño exige que ambos clanes lo activen). |
+| `/clan members` | Ninguno | Miembro | Abre la lista de miembros del clan. |
+| `/clan rename <nombre>` | Nuevo nombre | Administrador+ | Cambia el nombre si es válido y único. |
+| `/clan leave` | Ninguno | Miembro que no es el Líder | Abandona el clan. |
+| `/clan rankup` | Ninguno | Administrador+; puntos suficientes | Gasta los puntos requeridos y sube el nivel del clan. |
+| `/clan info [clan]` | Opcional: nombre de clan | Miembro (sin argumento) o consulta por nombre | Abre la información del clan. |
+| `/clan transfer <jugador>` | Miembro | Líder | Transfiere el liderazgo al miembro indicado. |
+| `/clan tag <tag>` | 1–4 caracteres visibles | Administrador+ | Fija el tag del clan; admite códigos `&` y formato MiniMessage. |
+
+Los rangos internos son Líder > Administrador > Moderador > Miembro. Cada asesinato de un miembro contra un jugador que no sea de su clan suma los puntos por asesinato del nivel; cada muerte de un miembro resta 1 punto, y al llegar a -25 puntos el clan se disuelve. Una misma víctima no suma puntos dos veces seguidas: queda en blacklist del clan durante 5 minutos. Los clanes se guardan en `plugins/Corebound/data/clans.yml`. Véase [Clanes](clans.md) para el detalle.
+
+| Nivel | Puntos requeridos | Capacidad | Puntos por asesinato |
+|---|---|---|---|
+| 0 | 25 | 4 | 1 |
+| 1 | 50 | 6 | 2 |
+| 2 | 100 | 8 | 3 |
+| 3 | 175 | 10 | 4 |
+| 4 | 275 | 12 | 5 |
+| 5 | Máximo | 15 | 6 |
+
 ## Permisos Bukkit
 
 | Permiso | Predeterminado | Alcance |
 |---|---|---|
 | `thecore.island` | `true` | Acceso al comando `/is`. |
+| `thecore.clan` | `true` | Acceso al comando `/clan`. |
 | `thecore.spawn` | `true` | Acceso al comando `/spawn`. |
 | `thecore.tpa` | `true` | Acceso a `/tpa`, `/tpaccept`, `/tpdeny` y `/tptoggle`. |
 | `thecore.homes` | `true` | Acceso a `/sethome`, `/home`, `/delhome` y `/homes`. La capacidad extra se concede con `thecore.homes.limit.<n>`. |
@@ -138,13 +181,13 @@ Los nombres de permisos internos se representan en `IslandPermission` como `INVI
 | `thecore.build` | `false` | Bypass de parte de la protección de construcción/interacción. |
 | `thecore.bypass` | `op` | Acceso de visita a islas cerradas cuando el modo bypass está activo. |
 | `thecore.economy.balance.others` | `op` | Permite `/balance <jugador>`. |
-| `thecore.*` | `false` | Agrupa los permisos hijos declarados en `plugin.yml`. |
+| `thecore.*` | `false` | Agrupa los permisos hijos declarados en `plugin.yml`, incluido `thecore.clan`. |
 
 Estos permisos no reemplazan `IslandPermission`: el permiso Bukkit habilita la entrada al comando/función global, mientras que los permisos internos determinan qué puede hacer un jugador en una isla concreta.
 
 ## Autocompletado y ejemplos
 
-`CoreCommand` sugiere subcomandos de `/is`; jugadores en línea para `invite`, `kick`, `ban` y `unban`; invitadores pendientes para `accept`; y miembros para `transfer`, `promote`, `demote` y `perms`. Para `/core` sugiere `reload`/`eco` a quien tenga permiso; `EconomyCommand` completa `/pay` y `/balance <jugador>`. `TeleportCommand` completa jugadores en línea en `/tpa` (excluyendo al emisor) y emisores con solicitud pendiente en `/tpaccept` y `/tpdeny`; `/tptoggle` no sugiere argumentos. `HomeCommand` completa los nombres existentes en `/home`, `/delhome` y `/sethome` (este último para sobrescribir).
+`CoreCommand` sugiere subcomandos de `/is`; jugadores en línea para `invite`, `kick`, `ban` y `unban`; invitadores pendientes para `accept`; y miembros para `transfer`, `promote`, `demote` y `perms`. Para `/core` sugiere `reload`/`eco` a quien tenga permiso; `EconomyCommand` completa `/pay` y `/balance <jugador>`. `TeleportCommand` completa jugadores en línea en `/tpa` (excluyendo al emisor) y emisores con solicitud pendiente en `/tpaccept` y `/tpdeny`; `/tptoggle` no sugiere argumentos. `HomeCommand` completa los nombres existentes en `/home`, `/delhome` y `/sethome` (este último para sobrescribir). `/clan` completa subcomandos, jugadores en línea (`invite`), miembros del clan (`kick`, `promote`, `demote`, `transfer`), el clan de la invitación pendiente (`join`) y clanes para `alliance`, `accept`, `broke` y `pvpalliance`.
 
 ```text
 /is create MiIsla
@@ -157,6 +200,9 @@ Estos permisos no reemplazan `IslandPermission`: el permiso Bukkit habilita la e
 /tpaccept Steve
 /sethome base
 /home base
+/clan create Luna
+/clan invite Steve
+/clan info
 /core reload
 ```
 

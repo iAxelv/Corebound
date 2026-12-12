@@ -15,6 +15,10 @@ commands:
     description: Reload Corebound configuration and manage the economy
     usage: /core <reload|eco>
     permission: thecore.admin
+  clan:
+    description: Create and manage your clan
+    usage: /clan <create|delete|invite|kick|chat|promote|demote|join|alliance|accept|broke|pvp|pvpalliance|members|rename|leave|rankup|info|transfer|tag>
+    permission: thecore.clan
   pay:
     description: Send money to another player
     usage: /pay <player> <amount>
@@ -77,6 +81,7 @@ permissions:
       thecore.build: true
       thecore.bypass: true
       thecore.island: true
+      thecore.clan: true
       thecore.spawn: true
       thecore.tpa: true
       thecore.homes: true
@@ -87,6 +92,9 @@ permissions:
     default: op
   thecore.island:
     description: Allows use of island commands
+    default: true
+  thecore.clan:
+    description: Allows use of clan commands
     default: true
   thecore.spawn:
     description: Allows use of the /spawn command

@@ -1,6 +1,8 @@
 package com.corebound.thecore.placeholder;
 
 import com.corebound.thecore.TheCorePlugin;
+import com.corebound.thecore.clan.ClanData;
+import com.corebound.thecore.clan.ClanService;
 import com.corebound.thecore.economy.EconomyFormat;
 import com.corebound.thecore.economy.EconomyService;
 import com.corebound.thecore.format.DisplayNumberFormat;
@@ -9,6 +11,8 @@ import com.corebound.thecore.incremental.CoreRepository;
 import com.corebound.thecore.incremental.EssenceService;
 import com.corebound.thecore.island.IslandData;
 import com.corebound.thecore.island.IslandRepository;
+import com.corebound.thecore.message.Messages;
+import java.util.List;
 import java.util.Optional;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
@@ -22,6 +26,8 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
     private final BatteryService batteries;
     private final EssenceService essences;
     private final EconomyService economy;
+    private final ClanService clans;
+    private final Messages messages;
 
     public CoreboundPlaceholderExpansion(
             TheCorePlugin plugin,
@@ -29,13 +35,17 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
             CoreRepository cores,
             BatteryService batteries,
             EssenceService essences,
-            EconomyService economy) {
+            EconomyService economy,
+            ClanService clans,
+            Messages messages) {
         this.plugin = plugin;
         this.islands = islands;
         this.cores = cores;
         this.batteries = batteries;
         this.essences = essences;
         this.economy = economy;
+        this.clans = clans;
+        this.messages = messages;
     }
 
     @Override
@@ -64,11 +74,21 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
     @Override
     @Nullable
     public String onRequest(@Nullable OfflinePlayer player, @NotNull String params) {
+        String parameter = PlaceholderParameter.normalize(params);
+        if (parameter.startsWith("top_")) {
+            return clanTop(parameter.substring(4));
+        }
         if (player == null) {
             return "";
         }
         Optional<IslandData> island = islands.forPlayer(player.getUniqueId());
-        return switch (PlaceholderParameter.normalize(params)) {
+        Optional<ClanData> clan = clans.clanOf(player.getUniqueId());
+        return switch (parameter) {
+            case "clan_name" -> clan.map(ClanData::name)
+                    .orElseGet(() -> messages.text("clan-placeholder-none"));
+            case "clan_tag" -> clan.map(this::clanTag).orElse("");
+            case "clan_points" -> clan.map(data -> Integer.toString(data.points())).orElse("0");
+            case "clan_level" -> clan.map(data -> Integer.toString(data.level())).orElse("0");
             case "island_name" -> island.map(IslandData::name).orElse("");
             case "core_energy" -> island
                     .map(data -> cores.core(data.index()))
@@ -97,6 +117,41 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
                     .map(data -> Long.toString(cores.topHits(data.index())))
                     .orElse("0");
             default -> null;
+        };
+    }
+
+    private String clanTag(ClanData clan) {
+        return clan.tag().isBlank() ? "" : clans.tagLegacy(clan);
+    }
+
+    /**
+     * {@code top_<n>} renders the clan tag plus name; suffixes expose individual fields.
+     * {@code top_<n>_leader} exists so hologram/NPC plugins can take the leader's skin.
+     */
+    private String clanTop(String key) {
+        String[] parts = key.split("_", 2);
+        int rank;
+        try {
+            rank = Integer.parseInt(parts[0]);
+        } catch (NumberFormatException exception) {
+            return "";
+        }
+        List<ClanData> top = clans.topByPoints(rank);
+        if (rank < 1 || top.size() < rank) {
+            return "";
+        }
+        ClanData clan = top.get(rank - 1);
+        String field = parts.length > 1 ? parts[1] : "";
+        return switch (field) {
+            case "" -> clan.tag().isBlank()
+                    ? clan.name()
+                    : clanTag(clan) + " " + clan.name();
+            case "name" -> clan.name();
+            case "tag" -> clanTag(clan);
+            case "points" -> Integer.toString(clan.points());
+            case "members" -> Integer.toString(clan.memberCount());
+            case "leader" -> clans.playerName(clan.leader());
+            default -> "";
         };
     }
 

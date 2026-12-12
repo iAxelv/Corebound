@@ -82,6 +82,7 @@ Los YAML de `plugins/Corebound/data/` guardan estado de juego. `/core reload` no
 | Archivo | Estado habitual |
 |---|---|
 | `data/islands.yml` | Islas, propietarios, miembros/rangos, coops, bans, permisos, ajustes, spawn y mejoras. |
+| `data/clans.yml` | Clanes, nombre, tag, líder, puntos, nivel, PvP, miembros/rangos y alianzas. |
 | `data/cores.yml` | Registro de Core y entidades, energía, hits, upgrades, prestigio y estadísticas. |
 | `data/pylons.yml` | Pylons y celdas. |
 | `data/condensers.yml` | Condensers, nivel y runas. |
@@ -97,7 +98,7 @@ Las mejoras de pico y azada se asocian al ítem mediante PDC; no existen archivo
 
 ## Recarga y límites
 
-`/core reload` valida el YAML candidato, idioma y spacing, y no acepta cambio del nombre del mundo. Después aplica las configuraciones recargables de islas, upgrades, mensajes, sonidos, menús (incluido el banco), interés de banco, economía/shop, Core, pylons, condenser, cultivos, baterías, esencia y maestrías de pico y azada. No es un comando para recargar datos persistidos, reemplazar schematics ya usados ni crear de nuevo el mundo.
+`/core reload` valida el YAML candidato, idioma y spacing, y no acepta cambio del nombre del mundo. Después aplica las configuraciones recargables de islas, tabla `clans.levels`, upgrades, mensajes, sonidos, menús (incluido el banco), interés de banco, economía/shop, Core, pylons, condenser, cultivos, baterías, esencia y maestrías de pico y azada. No es un comando para recargar datos persistidos, reemplazar schematics ya usados ni crear de nuevo el mundo.
 
 Los permisos Bukkit de `plugin.yml` son distintos de `IslandPermission` (permisos por rango/override dentro de una isla). Detalle en [Comandos](commands.md).
 

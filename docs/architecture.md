@@ -7,6 +7,7 @@
 | raíz | Composición de dependencias y ciclo de vida Bukkit | `TheCorePlugin` |
 | `command` | Despacho y autocompletado de comandos | `CoreCommand` |
 | `island` | Modelo, grid, repositorio, permisos, settings, upgrades y servicios de isla | `IslandService`, `IslandRepository`, `IslandGrid`, `IslandData`, `IslandUpgradeService`, `IslandBankService`, `IslandBankRepository` |
+| `clan` | Modelo, repositorio, rangos, niveles, alianzas, puntos y servicio de clanes | `ClanService`, `ClanRepository`, `ClanData`, `ClanLevels`, `ClanRank` |
 | `incremental` | Estado y lógica del Core, estructuras, ítems y GUI incremental | `CoreService`, `PylonService`, `CondenserService`, `CropGeneratorService`, `BatteryService`, `EssenceService`, `PickaxeService`, `HoeService`, repositorios y menús |
 | `economy` | Saldos, comandos económicos, recompensas, precios dinámicos y tienda | `EconomyService`, `EconomyRepository`, `EconomyCommand`, `ShopMenu`, `EconomyRewardService`, `CurrencyAccount` |
 | `gui` | Interfaces de administración de islas | `IslandMenuManager`, `IslandTopMenu`, `IslandUpgradeMenu`, `IslandBankMenu` |
@@ -59,6 +60,7 @@ Los repositorios representan snapshots YAML en `plugins/Corebound/data/`. El est
 | Archivo habitual | Repo/estado |
 |---|---|
 | `data/islands.yml` | `IslandRepository`: dueño, nombre, índice/centro, miembros/rangos, coops, bans, permisos, settings, spawn y upgrades. |
+| `data/clans.yml` | `ClanRepository`: nombre, tag, líder, puntos, nivel, pvp, miembros/rangos y alianzas (flags de PvP de alianza). |
 | `data/cores.yml` | `CoreRepository`: nivel, energía, golpes, mejoras, prestigio, fragmentos, entidades vinculadas, estadísticas y entregas pendientes de ítem. |
 | `data/pylons.yml` | `PylonRepository` |
 | `data/condensers.yml` | `CondenserRepository` |
@@ -83,7 +85,7 @@ Las entidades visuales/interactivas se identifican con PDC y UUID almacenados en
 
 `CoreCommand` requiere `thecore.admin` y delega a `TheCorePlugin.reloadConfigurations()`.
 
-Antes de aplicar la recarga se lee el `config.yml` candidato y se valida YAML, idioma (`EN_en`/`ES_es`), límites de spacing y el nombre del mundo. Cambiar `world.name` exige reiniciar. Luego se recarga configuración global, servicio/upgrades de isla, idioma, sonidos, menús y configuración de los subsistemas Core, pylons, condenser, cultivos, baterías, esencia, maestrías de pico/azada y `economy/rewards.yml`.
+Antes de aplicar la recarga se lee el `config.yml` candidato y se valida YAML, idioma (`EN_en`/`ES_es`), límites de spacing y el nombre del mundo. Cambiar `world.name` exige reiniciar. Luego se recarga configuración global, servicio/upgrades de isla, idioma, sonidos, menús y configuración de los subsistemas Core, pylons, condenser, cultivos, baterías, esencia, maestrías de pico/azada y `economy/rewards.yml`. También se recarga la tabla `clans.levels` sin reiniciar; los datos de clanes (`data/clans.yml`) no se recargan.
 
 La recarga no carga de nuevo los archivos de estado `data/*.yml`, no cambia el mundo ya creado ni equivale a migrar datos. El depósito de recompensas usa el contrato `CurrencyAccount` registrado en Bukkit; el adaptador actual delega al repositorio de economía, y la recompensa solo se anuncia cuando el depósito termina correctamente. **Por verificar:** los servicios aplican sus configuraciones en secuencia; no se documenta como una transacción atómica frente a un error en mitad de las recargas.
 

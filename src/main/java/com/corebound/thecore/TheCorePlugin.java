@@ -1,5 +1,8 @@
 package com.corebound.thecore;
 
+import com.corebound.thecore.clan.ClanRepository;
+import com.corebound.thecore.clan.ClanService;
+import com.corebound.thecore.command.ClanCommand;
 import com.corebound.thecore.command.CoreCommand;
 import com.corebound.thecore.command.HomeCommand;
 import com.corebound.thecore.command.SpawnCommand;
@@ -11,6 +14,7 @@ import com.corebound.thecore.economy.EconomyRewardAccount;
 import com.corebound.thecore.economy.EconomyService;
 import com.corebound.thecore.economy.EconomyFormat;
 import com.corebound.thecore.economy.ShopMenu;
+import com.corebound.thecore.gui.ClanMenuManager;
 import com.corebound.thecore.gui.IslandMenuManager;
 import com.corebound.thecore.gui.IslandTopMenu;
 import com.corebound.thecore.gui.IslandUpgradeMenu;
@@ -51,6 +55,7 @@ import com.corebound.thecore.island.IslandLevelService;
 import com.corebound.thecore.island.IslandSounds;
 import com.corebound.thecore.island.IslandService;
 import com.corebound.thecore.island.IslandUpgradeService;
+import com.corebound.thecore.listener.ClanListener;
 import com.corebound.thecore.listener.IslandListener;
 import com.corebound.thecore.listener.IslandUpgradeListener;
 import com.corebound.thecore.message.Messages;
@@ -76,6 +81,9 @@ public final class TheCorePlugin extends JavaPlugin {
     private IslandLevelService islandLevelService;
     private IslandBankMenu islandBankMenu;
     private IslandService islandService;
+    private ClanRepository clanRepository;
+    private ClanService clanService;
+    private ClanMenuManager clanMenu;
     private IslandUpgradeService islandUpgradeService;
     private CoreService coreService;
     private PylonService pylonService;
@@ -203,6 +211,9 @@ public final class TheCorePlugin extends JavaPlugin {
         preferencesRepository = new PlayerPreferencesRepository(
                 new File(getDataFolder(), "data/preferences.yml"), this);
         islandService = new IslandService(this, islandWorld, islandRepository, messages, sounds, spawnService);
+        clanRepository = new ClanRepository(new File(getDataFolder(), "data/clans.yml"), this);
+        clanService = new ClanService(this, clanRepository, messages);
+        clanMenu = new ClanMenuManager(this, clanService, messages);
         homeRepository = new HomeRepository(new File(getDataFolder(), "data/homes.yml"));
         homeService = new HomeService(this, homeRepository);
         islandBankService = new IslandBankService(
@@ -351,6 +362,7 @@ public final class TheCorePlugin extends JavaPlugin {
         CoreCommand coreCommand = new CoreCommand(
                 this, islandService, islandRepository, messages, menus, topMenu, upgradeMenu,
                 islandBankMenu, essenceInfoMenu, economyService);
+        ClanCommand clanCommand = new ClanCommand(clanService, clanMenu, messages);
         if (getCommand("is") == null) {
             getLogger().severe("The /is command is missing from plugin.yml.");
             getServer().getPluginManager().disablePlugin(this);
@@ -364,6 +376,11 @@ public final class TheCorePlugin extends JavaPlugin {
         if (getCommand("pay") == null || getCommand("balance") == null
                 || getCommand("shop") == null || getCommand("sell") == null) {
             getLogger().severe("One or more economy commands are missing from plugin.yml.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        if (getCommand("clan") == null) {
+            getLogger().severe("The /clan command is missing from plugin.yml.");
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
@@ -388,6 +405,8 @@ public final class TheCorePlugin extends JavaPlugin {
         getCommand("is").setTabCompleter(coreCommand);
         getCommand("core").setExecutor(coreCommand);
         getCommand("core").setTabCompleter(coreCommand);
+        getCommand("clan").setExecutor(clanCommand);
+        getCommand("clan").setTabCompleter(clanCommand);
         for (String commandName : java.util.List.of("pay", "balance", "shop", "sell")) {
             getCommand(commandName).setExecutor(economyCommand);
             getCommand(commandName).setTabCompleter(economyCommand);
@@ -435,6 +454,8 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(coreService.upgradesMenuListener(), this);
         getServer().getPluginManager().registerEvents(coreService.astralTreeMenuListener(), this);
         getServer().getPluginManager().registerEvents(menus, this);
+        getServer().getPluginManager().registerEvents(clanMenu, this);
+        getServer().getPluginManager().registerEvents(new ClanListener(this, clanService), this);
         getServer().getPluginManager().registerEvents(topMenu, this);
         getServer().getPluginManager().registerEvents(islandLevelService, this);
         getServer().getPluginManager().registerEvents(upgradeMenu, this);
@@ -444,7 +465,8 @@ public final class TheCorePlugin extends JavaPlugin {
                 new IslandUpgradeListener(islandService, islandUpgradeService), this);
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
             placeholderExpansion = new CoreboundPlaceholderExpansion(
-                    this, islandRepository, coreRepository, batteryService, essenceService, economyService);
+                    this, islandRepository, coreRepository, batteryService, essenceService, economyService,
+                    clanService, messages);
             if (placeholderExpansion.register()) {
                 getLogger().info("Registered PlaceholderAPI expansion.");
             } else {
@@ -491,6 +513,13 @@ public final class TheCorePlugin extends JavaPlugin {
                 islandRepository.flush();
             } catch (IOException exception) {
                 getLogger().severe("Could not save island data: " + exception.getMessage());
+            }
+        }
+        if (clanRepository != null) {
+            try {
+                clanRepository.flush();
+            } catch (IOException exception) {
+                getLogger().severe("Could not save clan data: " + exception.getMessage());
             }
         }
         if (islandBankService != null) {
@@ -583,6 +612,8 @@ public final class TheCorePlugin extends JavaPlugin {
             teleportCommand.reload();
         }
         islandService.reloadConfiguration();
+        clanService.reloadConfiguration();
+        clanMenu.reload();
         islandUpgradeService.reloadConfiguration();
         messages.reload(getConfig().getString("lang", "EN_en"));
         economyService.reload();

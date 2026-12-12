@@ -67,6 +67,42 @@ homes:
   default-limit: 1
   max-limit: 15
 
+# Clans (/clan). Levels 0..max-level define member capacity, points awarded per kill
+# and the points spent by /clan rankup. A clan is dissolved when its points reach
+# dissolve-points (negative). kill-blacklist-seconds stops repeated kills of the same
+# victim from farming points; invite-seconds controls pending clan invitations.
+clans:
+  max-level: 5
+  name-max-length: 12
+  tag-max-length: 4
+  dissolve-points: -25
+  kill-blacklist-seconds: 300
+  invite-seconds: 300
+  levels:
+    0:
+      required-points: 25
+      max-members: 4
+      points-per-kill: 1
+    1:
+      required-points: 50
+      max-members: 6
+      points-per-kill: 2
+    2:
+      required-points: 100
+      max-members: 8
+      points-per-kill: 3
+    3:
+      required-points: 175
+      max-members: 10
+      points-per-kill: 4
+    4:
+      required-points: 275
+      max-members: 12
+      points-per-kill: 5
+    5:
+      max-members: 15
+      points-per-kill: 6
+
 island-upgrades:
   radius:
     max-level: 5
