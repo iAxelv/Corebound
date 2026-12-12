@@ -124,9 +124,9 @@ public final class ClanMenuManager implements Listener {
                 "max", Integer.toString(clanService.maxMembers(clan)))));
         lore.add(clanService.isMaxLevel(clan)
                 ? messages.formatText("clan-info-points-max", Map.of(
-                        "points", Integer.toString(clan.points())))
+                        "points", clanService.formatPoints(clan.points())))
                 : messages.formatText("clan-info-points", Map.of(
-                        "points", Integer.toString(clan.points()),
+                        "points", clanService.formatPoints(clan.points()),
                         "required", Integer.toString(clanService.requiredPoints(clan)))));
         return lore;
     }

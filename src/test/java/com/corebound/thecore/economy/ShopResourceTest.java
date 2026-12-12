@@ -76,7 +76,7 @@ class ShopResourceTest {
             assertNotNull(item, id);
             assertTrue(slots.add(item.getInt("slot")), "Duplicate slot for " + id);
         }
-        assertEquals(120, items.getKeys(false).size());
+        assertEquals(150, items.getKeys(false).size());
         assertEquals(75, items.getInt("oak_leaves.slot"));
         assertEquals("4.00", items.getString("oak_leaves.price"));
         assertEquals(118, items.getInt("orange_glazed_terracotta.slot"));

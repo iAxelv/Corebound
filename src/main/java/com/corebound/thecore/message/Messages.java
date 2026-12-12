@@ -27,13 +27,13 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 public final class Messages {
     private static final Set<String> SUPPORTED_LANGUAGES = Set.of("EN_en", "ES_es");
-    // Replacement keys whose values are player/island names. In chat messages they are
+    // Replacement keys whose values are player/island/clan names. In chat messages they are
     // rendered in pure white so they stand out from the surrounding (often gradient) body.
     // formatText is deliberately excluded: it builds GUI/item strings whose templates
     // already style values, and there "name"/"target" are overloaded (cell/essence
     // display names, anomaly hit counts).
     private static final Set<String> NAME_KEYS = Set.of(
-            "player", "name", "island", "island_name", "actor", "target", "sender",
+            "player", "name", "clan", "island", "island_name", "actor", "target", "sender",
             "owner", "member", "user", "inviter", "receiver", "killer", "victim");
     private static final String NAME_HIGHLIGHT_OPEN = "<#FFFFFF>";
     private static final String NAME_HIGHLIGHT_CLOSE = "</#FFFFFF>";

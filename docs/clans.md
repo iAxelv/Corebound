@@ -19,7 +19,7 @@ El comando requiere el permiso Bukkit `thecore.clan` (por defecto `true`) y solo
 | `/clan accept <clan>` | Líder | Acepta la solicitud de alianza pendiente de ese clan; la alianza queda formada en ambos clanes. |
 | `/clan broke <clan>` | Líder | Rompe la alianza con ese clan; puede ejecutarlo el líder de cualquiera de los dos clanes. |
 | `/clan pvp` | Administrador | Alterna el PvP entre miembros del mismo clan. Por defecto desactivado: sin activarlo no podéis dañaros entre vosotros. |
-| `/clan pvpalliance <clan>` | Administrador | Alterna el PvP con un clan aliado en tu lado. Por defecto desactivado y solo permite daño si ambos clanes lo activan. |
+| `/clan pvpalliance <clan>` | Administrador | Alterna el PvP con un clan aliado para ambos clanes a la vez. Por defecto desactivado. |
 | `/clan members` | Miembro | Abre la lista paginada de miembros con su rango y fecha de unión. |
 | `/clan rename <nombre>` | Administrador | Cambia el nombre del clan si es válido, distinto del actual y único. |
 | `/clan leave` | Miembro (salvo el Líder) | Abandona el clan. El Líder debe usar `/clan transfer` o `/clan delete`. |
@@ -45,6 +45,7 @@ La jerarquía es Líder > Administrador > Moderador > Miembro: nadie puede expul
 
 - Todos los clanes empiezan en nivel 0 con 0 puntos.
 - Matar a un jugador que no pertenece a tu clan (de otro clan o sin clan) suma al clan del asesino los `points-per-kill` de su nivel. Las bajas dentro del mismo clan nunca puntúan.
+- Cuando un clan gana puntos por una baja, cada clan aliado recibe la mitad de esos puntos (0,5 por punto: 1 → 0,5, 2 → 1). El clan aliado de la víctima queda excluido del reparto. Por eso los puntos pueden ser fraccionarios (medios puntos).
 - El mismo clan no vuelve a puntuar por matar a la misma víctima durante `clans.kill-blacklist-seconds` (300 segundos por defecto); la lista temporal vive en memoria.
 - Cada muerte de un miembro resta 1 punto a su clan.
 - Al alcanzar `clans.dissolve-points` (−25 por defecto) el clan se disuelve: se borra el registro, se retiran sus alianzas y se avisa a los miembros en línea.
@@ -65,7 +66,7 @@ Los valores viven en la sección `clans` de `config.yml` (`max-level`, `name-max
 
 - Una alianza es mutua: se forma cuando el Líder del clan receptor ejecuta `/clan accept <solicitante>` y se guarda en ambos clanes por su id de clan, así que un `rename` no la rompe.
 - Cualquier clan aliado puede romperla con `/clan broke <clan>` (solo su Líder); al romperse también desaparecen los permisos de PvP de alianza entre ambos.
-- El PvP entre aliados requiere consentimiento de los dos: `/clan pvpalliance <clan>` solo activa tu lado, y el daño entre miembros aliados solo se permite si ambos clanes lo tienen activado.
+- El PvP entre aliados se activa o desactiva con `/clan pvpalliance <clan>` para ambos clanes a la vez: el cambio se guarda en los dos y el daño entre miembros aliados se permite mientras esté activado.
 - Sin alianza, el daño entre jugadores de clanes distintos no está restringido por el sistema de clanes; dentro del mismo clan solo se permite si `/clan pvp` está activado.
 
 ## Chat de clan

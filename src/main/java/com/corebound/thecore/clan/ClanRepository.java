@@ -218,7 +218,7 @@ public final class ClanRepository {
                         clanSection.getString("tag", ""),
                         UUID.fromString(clanSection.getString("leader", "")),
                         clanSection.getLong("created-at", 0L),
-                        clanSection.getInt("points", 0),
+                        clanSection.getDouble("points", 0),
                         clanSection.getInt("level", 0),
                         clanSection.getBoolean("pvp", false),
                         members,

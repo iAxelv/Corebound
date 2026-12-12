@@ -58,6 +58,7 @@ import com.corebound.thecore.island.IslandUpgradeService;
 import com.corebound.thecore.listener.ClanListener;
 import com.corebound.thecore.listener.IslandListener;
 import com.corebound.thecore.listener.IslandUpgradeListener;
+import com.corebound.thecore.listener.KillEssenceListener;
 import com.corebound.thecore.message.Messages;
 import com.corebound.thecore.placeholder.CoreboundPlaceholderExpansion;
 import com.corebound.thecore.player.PlayerPreferencesRepository;
@@ -444,6 +445,7 @@ public final class TheCorePlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(hoeService, this);
         getServer().getPluginManager().registerEvents(vegetalHarvestService, this);
         getServer().getPluginManager().registerEvents(new NetheriteToolUpgradeListener(messages), this);
+        getServer().getPluginManager().registerEvents(new KillEssenceListener(this, essenceService, messages), this);
         getServer().getPluginManager().registerEvents(axeMasteryService, this);
         getServer().getPluginManager().registerEvents(shovelMasteryService, this);
         getServer().getPluginManager().registerEvents(swordService, this);

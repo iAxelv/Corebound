@@ -1,6 +1,7 @@
 package com.corebound.thecore.clan;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -111,7 +112,7 @@ public final class ClanService {
 
     public List<ClanData> topByPoints(int limit) {
         List<ClanData> sorted = new ArrayList<>(repository.all());
-        sorted.sort(Comparator.comparingInt(ClanData::points).reversed()
+        sorted.sort(Comparator.comparingDouble(ClanData::points).reversed()
                 .thenComparing(ClanData::name, String.CASE_INSENSITIVE_ORDER));
         return sorted.size() <= limit ? sorted : new ArrayList<>(sorted.subList(0, Math.max(0, limit)));
     }
@@ -130,6 +131,11 @@ public final class ClanService {
 
     public int requiredPoints(ClanData clan) {
         return levels.requiredPoints(clan.level());
+    }
+
+    /** Renders points without a decimal part for whole numbers and with one decimal for halves. */
+    public String formatPoints(double value) {
+        return BigDecimal.valueOf(value).stripTrailingZeros().toPlainString();
     }
 
     public int pointsPerKill(ClanData clan) {
@@ -623,10 +629,24 @@ public final class ClanService {
             return false;
         }
         boolean enabled = !clan.alliancePvp().contains(target.id());
+        ClanData previous = clan;
+        boolean firstApplied = false;
         try {
             repository.replace(clan.withAlliancePvp(target.id(), enabled));
-        } catch (IOException exception) {
-            saveFailure(actor, exception);
+            firstApplied = true;
+            repository.replace(target.withAlliancePvp(clan.id(), enabled));
+        } catch (IOException | IllegalArgumentException exception) {
+            if (firstApplied) {
+                try {
+                    repository.replace(previous);
+                } catch (IOException restoreException) {
+                    exception.addSuppressed(restoreException);
+                }
+            }
+            plugin.getLogger().log(Level.SEVERE,
+                    "Could not toggle alliance PvP between '" + clan.name() + "' and '" + target.name() + "'.",
+                    exception);
+            messages.send(actor, "data-save-failed");
             return false;
         }
         messages.send(actor, enabled ? "clan-pvpalliance-enabled" : "clan-pvpalliance-disabled",
@@ -648,9 +668,9 @@ public final class ClanService {
         int required = requiredPoints(clan);
         if (clan.points() < required) {
             messages.send(actor, "clan-rankup-insufficient", Map.of(
-                    "points", Integer.toString(clan.points()),
+                    "points", formatPoints(clan.points()),
                     "required", Integer.toString(required),
-                    "missing", Integer.toString(required - clan.points())));
+                    "missing", formatPoints(required - clan.points())));
             return false;
         }
         int newLevel = clan.level() + 1;
@@ -684,7 +704,7 @@ public final class ClanService {
             return;
         }
         blacklist.put(victim.getUniqueId(), now + levels.killBlacklistSeconds() * 1000L);
-        int gained = pointsPerKill(killerClan);
+        double gained = pointsPerKill(killerClan);
         ClanData updatedKiller = killerClan.withPoints(killerClan.points() + gained);
         try {
             repository.replace(updatedKiller);
@@ -694,9 +714,38 @@ public final class ClanService {
             return;
         }
         broadcast(updatedKiller, null, "clan-points-gained", Map.of(
-                "points", Integer.toString(gained),
+                "points", formatPoints(gained),
                 "victim", victim.getName(),
-                "total", Integer.toString(updatedKiller.points())));
+                "total", formatPoints(updatedKiller.points())));
+
+        // Allied clans receive half of the points earned by the killer's clan. Allies of
+        // allies are not rewarded, and an allied victim clan is skipped so it does not both
+        // gain the share and lose a point for the death.
+        UUID victimClanId = victimClanOpt.map(ClanData::id).orElse(null);
+        double share = gained * 0.5;
+        for (UUID allyId : killerClan.alliances()) {
+            if (allyId.equals(killerClan.id()) || allyId.equals(victimClanId)) {
+                continue;
+            }
+            Optional<ClanData> allyOpt = repository.byId(allyId);
+            if (allyOpt.isEmpty()) {
+                continue;
+            }
+            ClanData ally = allyOpt.get();
+            ClanData updatedAlly = ally.withPoints(ally.points() + share);
+            try {
+                repository.replace(updatedAlly);
+            } catch (IOException exception) {
+                plugin.getLogger().log(Level.SEVERE,
+                        "Could not award alliance clan points to '" + ally.name() + "'.", exception);
+                continue;
+            }
+            broadcast(updatedAlly, null, "clan-alliance-points-gained", Map.of(
+                    "points", formatPoints(share),
+                    "victim", victim.getName(),
+                    "clan", killerClan.name(),
+                    "total", formatPoints(updatedAlly.points())));
+        }
     }
 
     /** Removes one point when a clan member dies and dissolves the clan at the threshold. */
@@ -717,7 +766,7 @@ public final class ClanService {
         broadcast(updated, null, "clan-points-lost", Map.of(
                 "points", "1",
                 "victim", victim.getName(),
-                "total", Integer.toString(updated.points())));
+                "total", formatPoints(updated.points())));
         dissolveIfNeeded(updated);
     }
 
@@ -743,7 +792,8 @@ public final class ClanService {
 
     /**
      * True when the two players may damage each other under clan rules: clanmates need
-     * {@code /clan pvp} enabled and allied clans need both sides to enable alliance PvP.
+     * {@code /clan pvp} enabled and allied clans need alliance PvP enabled on either side
+     * (the toggle is synced to both clans, but either side is accepted for legacy data).
      */
     public boolean canDamage(Player attacker, Player victim) {
         if (attacker.getUniqueId().equals(victim.getUniqueId())) {
@@ -761,7 +811,7 @@ public final class ClanService {
         }
         if (areAllied(first, second)) {
             return first.alliancePvp().contains(second.id())
-                    && second.alliancePvp().contains(first.id());
+                    || second.alliancePvp().contains(first.id());
         }
         return true;
     }

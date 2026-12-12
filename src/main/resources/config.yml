@@ -2,6 +2,15 @@
 # Change this value, then run /core reload to apply it without restarting.
 lang: EN_en
 
+# Hostile essence awarded for player kills. Each victim is blacklisted per killer
+# for blacklist-seconds so the same player cannot be farmed repeatedly.
+essence:
+  kill-reward:
+    enabled: true
+    chance: 0.20
+    amount: 1
+    blacklist-seconds: 300
+
 # Probabilistic vanilla exhaustion added only after a successful action.
 # /core reload applies changes without restarting. Exhaustion consumes saturation first,
 # then food; the player's food level is never changed directly by Corebound.

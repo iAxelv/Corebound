@@ -148,7 +148,7 @@ Los nombres de permisos internos se representan en `IslandPermission` como `INVI
 | `/clan accept <clan>` | Clan solicitante | Líder; solicitud pendiente | Acepta la alianza con ese clan. |
 | `/clan broke <clan>` | Clan aliado | Líder | Rompe la alianza con ese clan. |
 | `/clan pvp` | Ninguno | Administrador+ | Alterna el PvP entre miembros del mismo clan. |
-| `/clan pvpalliance <clan>` | Clan aliado | Administrador+; alianza activa | Alterna el PvP con ese clan aliado (el daño exige que ambos clanes lo activen). |
+| `/clan pvpalliance <clan>` | Clan aliado | Administrador+; alianza activa | Activa o desactiva el PvP con ese clan aliado para ambos clanes a la vez. |
 | `/clan members` | Ninguno | Miembro | Abre la lista de miembros del clan. |
 | `/clan rename <nombre>` | Nuevo nombre | Administrador+ | Cambia el nombre si es válido y único. |
 | `/clan leave` | Ninguno | Miembro que no es el Líder | Abandona el clan. |
@@ -157,7 +157,7 @@ Los nombres de permisos internos se representan en `IslandPermission` como `INVI
 | `/clan transfer <jugador>` | Miembro | Líder | Transfiere el liderazgo al miembro indicado. |
 | `/clan tag <tag>` | 1–4 caracteres visibles | Administrador+ | Fija el tag del clan; admite códigos `&` y formato MiniMessage. |
 
-Los rangos internos son Líder > Administrador > Moderador > Miembro. Cada asesinato de un miembro contra un jugador que no sea de su clan suma los puntos por asesinato del nivel; cada muerte de un miembro resta 1 punto, y al llegar a -25 puntos el clan se disuelve. Una misma víctima no suma puntos dos veces seguidas: queda en blacklist del clan durante 5 minutos. Los clanes se guardan en `plugins/Corebound/data/clans.yml`. Véase [Clanes](clans.md) para el detalle.
+Los rangos internos son Líder > Administrador > Moderador > Miembro. Cada asesinato de un miembro contra un jugador que no sea de su clan suma los puntos por asesinato del nivel; además, cada clan aliado recibe la mitad de esos puntos (0,5 por punto) salvo el clan aliado de la víctima, así que los puntos pueden ser fraccionarios. Cada muerte de un miembro resta 1 punto, y al llegar a -25 puntos el clan se disuelve. Una misma víctima no suma puntos dos veces seguidas: queda en blacklist del clan durante 5 minutos. Los clanes se guardan en `plugins/Corebound/data/clans.yml`. Véase [Clanes](clans.md) para el detalle.
 
 | Nivel | Puntos requeridos | Capacidad | Puntos por asesinato |
 |---|---|---|---|

@@ -63,6 +63,17 @@ class ClanDataTest {
     }
 
     @Test
+    void withPointsStoresFractionalHalves() {
+        UUID leader = UUID.randomUUID();
+        ClanData clan = clan(leader, Map.of(), Map.of());
+
+        ClanData halved = clan.withPoints(0.5);
+
+        assertEquals(0.5, halved.points());
+        assertEquals(120.0, clan.points());
+    }
+
+    @Test
     void withRankRejectsLeaderNonMembersAndLeaderRank() {
         UUID leader = UUID.randomUUID();
         UUID member = UUID.randomUUID();

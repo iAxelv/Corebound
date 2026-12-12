@@ -8,7 +8,7 @@ Los recursos de plantilla están en `src/main/resources/`. En el primer inicio, 
 
 | Archivo (bajo `plugins/Corebound/`) | Uso | Recarga |
 |---|---|---|
-| `config.yml` | Idioma, mundo, spacing/radio, upgrades y protección | Sí; `world.name` requiere reinicio y el spacing no debe cambiarse con islas existentes. |
+| `config.yml` | Idioma, mundo, spacing/radio, upgrades, esencia por bajas y protección | Sí; `world.name` requiere reinicio y el spacing no debe cambiarse con islas existentes. |
 | `lang/EN_en.yml`, `lang/ES_es.yml` | Textos, claves localizadas y traducciones de configuración | Sí, según `lang`. |
 | `is/is_settings.yml` | Diseño de ajustes de isla | Sí, desde los menús/sonidos que lo consumen. |
 | `is/is_members.yml` | Diseño de lista de miembros | Sí. |
@@ -58,12 +58,18 @@ En `config.yml`:
 | `world.mob-spawn-padding` | `48` | Bloques extra más allá del radio protegido donde se bloquean spawns y se eliminan hostiles ya cargados; cubre la plataforma decorativa del schematic. |
 | `homes.default-limit` | `1` | Homes base por jugador sin permisos de capacidad. |
 | `homes.max-limit` | `15` | Máximo escaneado para `thecore.homes.limit.<n>`; debe ser mayor o igual al rango más alto. Ver [Rangos y beneficios](ranks-benefits.md). |
+| `essence.kill-reward.enabled` | `true` | Activa la esencia hostil por bajas entre jugadores. |
+| `essence.kill-reward.chance` | `0.20` | Probabilidad (0–1) de recibir esencia hostil por una baja elegible. |
+| `essence.kill-reward.amount` | `1` | Esencia hostil entregada cuando la tirada sale bien. |
+| `essence.kill-reward.blacklist-seconds` | `300` | Tiempo por asesino/víctima durante el cual repetir la misma baja no vuelve a intentar la recompensa. |
 | `island-upgrades.radius.*` | niveles/costos en YAML | Tope, aumento y costos de radio (`mineral-base-cost`, `vegetal-base-cost`, `hostile-base-cost`, `arboreal-base-cost`, `cost-multiplier`). |
 | `island-upgrades.members.*` | niveles/costos en YAML | Capacidad de miembros y costos base por esencia. |
 | `island-upgrades.hoppers.*` | niveles/costos en YAML | Capacidad de hoppers y costos base por esencia. |
 | `protection.*` | booleanos | Comportamientos adicionales de protección/interacción. |
 
 Los costes de `/is upgrades` rotan por nivel de compra: el nivel 1 requiere mineral + vegetal; el 2, mineral + arbórea; el 3, mineral + hostil; el 4 añade vegetal y arbórea al mineral; desde el nivel 5 se requieren las cuatro esencias. Cada tipo usa su `*-base-cost` correspondiente y el multiplicador existente. En configuraciones antiguas sin `hostile-base-cost` o `arboreal-base-cost`, se usa el coste vegetal como valor compatible.
+
+La recompensa de esencia hostil por bajas (`essence.kill-reward`) se aplica solo cuando un jugador mata a otro; la lista negra es por asesino y víctima, se registra antes de la tirada y evita volver a intentarlo durante `blacklist-seconds`. Los valores se leen en cada muerte, así que `/core reload` aplica cambios sin reiniciar.
 
 La validación de spacing exige que la separación supere dos veces el radio máximo permitido: `island-radius + radius.max-level * radius.increase-per-level`. También comprueba que la distancia y radio sean positivos, el radio finito, `max-level >= 0` e incremento `>= 1`.
 

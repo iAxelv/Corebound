@@ -17,7 +17,7 @@ public record ClanData(
         String tag,
         UUID leader,
         long createdAt,
-        int points,
+        double points,
         int level,
         boolean pvp,
         Map<UUID, Long> members,
@@ -70,7 +70,7 @@ public record ClanData(
                 alliances, alliancePvp);
     }
 
-    public ClanData withPoints(int points) {
+    public ClanData withPoints(double points) {
         return copy(name, tag, leader, createdAt, points, level, pvp, members, memberRanks,
                 alliances, alliancePvp);
     }
@@ -159,7 +159,7 @@ public record ClanData(
             String tag,
             UUID leader,
             long createdAt,
-            int points,
+            double points,
             int level,
             boolean pvp,
             Map<UUID, Long> members,

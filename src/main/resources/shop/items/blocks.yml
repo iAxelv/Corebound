@@ -723,3 +723,183 @@ items:
     price: "12.00"
     stack-size: 64
     sales: 0
+  brown_terracotta:
+    material: BROWN_TERRACOTTA
+    slot: 120
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  orange_terracotta:
+    material: ORANGE_TERRACOTTA
+    slot: 121
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  red_terracotta:
+    material: RED_TERRACOTTA
+    slot: 122
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  yellow_terracotta:
+    material: YELLOW_TERRACOTTA
+    slot: 123
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  white_terracotta:
+    material: WHITE_TERRACOTTA
+    slot: 124
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  light_gray_terracotta:
+    material: LIGHT_GRAY_TERRACOTTA
+    slot: 125
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  gray_terracotta:
+    material: GRAY_TERRACOTTA
+    slot: 126
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  black_terracotta:
+    material: BLACK_TERRACOTTA
+    slot: 127
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  cyan_terracotta:
+    material: CYAN_TERRACOTTA
+    slot: 128
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  blue_terracotta:
+    material: BLUE_TERRACOTTA
+    slot: 129
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  light_blue_terracotta:
+    material: LIGHT_BLUE_TERRACOTTA
+    slot: 130
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  green_terracotta:
+    material: GREEN_TERRACOTTA
+    slot: 131
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  lime_terracotta:
+    material: LIME_TERRACOTTA
+    slot: 132
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  pink_terracotta:
+    material: PINK_TERRACOTTA
+    slot: 133
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  magenta_terracotta:
+    material: MAGENTA_TERRACOTTA
+    slot: 134
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  purple_terracotta:
+    material: PURPLE_TERRACOTTA
+    slot: 135
+    price: "6.00"
+    stack-size: 64
+    sales: 0
+  black_glazed_terracotta:
+    material: BLACK_GLAZED_TERRACOTTA
+    slot: 136
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  blue_glazed_terracotta:
+    material: BLUE_GLAZED_TERRACOTTA
+    slot: 137
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  brown_glazed_terracotta:
+    material: BROWN_GLAZED_TERRACOTTA
+    slot: 138
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  cyan_glazed_terracotta:
+    material: CYAN_GLAZED_TERRACOTTA
+    slot: 139
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  gray_glazed_terracotta:
+    material: GRAY_GLAZED_TERRACOTTA
+    slot: 140
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  green_glazed_terracotta:
+    material: GREEN_GLAZED_TERRACOTTA
+    slot: 141
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  light_gray_glazed_terracotta:
+    material: LIGHT_GRAY_GLAZED_TERRACOTTA
+    slot: 142
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  lime_glazed_terracotta:
+    material: LIME_GLAZED_TERRACOTTA
+    slot: 143
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  magenta_glazed_terracotta:
+    material: MAGENTA_GLAZED_TERRACOTTA
+    slot: 144
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  pink_glazed_terracotta:
+    material: PINK_GLAZED_TERRACOTTA
+    slot: 145
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  purple_glazed_terracotta:
+    material: PURPLE_GLAZED_TERRACOTTA
+    slot: 146
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  red_glazed_terracotta:
+    material: RED_GLAZED_TERRACOTTA
+    slot: 147
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  yellow_glazed_terracotta:
+    material: YELLOW_GLAZED_TERRACOTTA
+    slot: 148
+    price: "9.00"
+    stack-size: 64
+    sales: 0
+  orange_concrete:
+    material: ORANGE_CONCRETE
+    slot: 149
+    price: "7.00"
+    stack-size: 64
+    sales: 0

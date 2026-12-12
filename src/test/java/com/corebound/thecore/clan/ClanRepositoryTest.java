@@ -26,7 +26,7 @@ class ClanRepositoryTest {
         UUID moderator = UUID.randomUUID();
         UUID ally = UUID.randomUUID();
         ClanData clan = new ClanData(
-                clanId, "Aurora", "AUR", leader, now, 320, 3, true,
+                clanId, "Aurora", "AUR", leader, now, 320.5, 3, true,
                 Map.of(moderator, now + 1L), Map.of(moderator, ClanRank.MODERATOR),
                 Set.of(ally), Set.of(ally));
 
@@ -46,7 +46,7 @@ class ClanRepositoryTest {
         assertEquals("AUR", loaded.tag());
         assertEquals(leader, loaded.leader());
         assertEquals(now, loaded.createdAt());
-        assertEquals(320, loaded.points());
+        assertEquals(320.5, loaded.points());
         assertEquals(3, loaded.level());
         assertTrue(loaded.pvp());
         assertEquals(ClanRank.MODERATOR, loaded.rank(moderator));
@@ -82,7 +82,7 @@ class ClanRepositoryTest {
         assertEquals(1, repository.all().size());
         ClanData reloaded = new ClanRepository(file.toFile()).byId(clanId).orElseThrow();
         assertEquals("Borealis", reloaded.name());
-        assertEquals(900, reloaded.points());
+        assertEquals(900.0, reloaded.points());
         assertEquals(4, reloaded.level());
         assertTrue(reloaded.pvp());
         assertEquals(ClanRank.ADMINISTRATOR, reloaded.rank(member));

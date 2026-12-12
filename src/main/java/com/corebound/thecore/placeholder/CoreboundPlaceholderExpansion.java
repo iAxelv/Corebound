@@ -87,7 +87,7 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
             case "clan_name" -> clan.map(ClanData::name)
                     .orElseGet(() -> messages.text("clan-placeholder-none"));
             case "clan_tag" -> clan.map(this::clanTag).orElse("");
-            case "clan_points" -> clan.map(data -> Integer.toString(data.points())).orElse("0");
+            case "clan_points" -> clan.map(data -> clans.formatPoints(data.points())).orElse("0");
             case "clan_level" -> clan.map(data -> Integer.toString(data.level())).orElse("0");
             case "island_name" -> island.map(IslandData::name).orElse("");
             case "core_energy" -> island
@@ -148,7 +148,7 @@ public final class CoreboundPlaceholderExpansion extends PlaceholderExpansion {
                     : clanTag(clan) + " " + clan.name();
             case "name" -> clan.name();
             case "tag" -> clanTag(clan);
-            case "points" -> Integer.toString(clan.points());
+            case "points" -> clans.formatPoints(clan.points());
             case "members" -> Integer.toString(clan.memberCount());
             case "leader" -> clans.playerName(clan.leader());
             default -> "";
