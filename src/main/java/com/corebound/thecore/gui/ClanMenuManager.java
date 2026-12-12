@@ -88,37 +88,47 @@ public final class ClanMenuManager implements Listener {
         MenuHolder holder = new MenuHolder(MenuType.INFO, clan.id(), 0);
         holder.inventory = Bukkit.createInventory(holder, 27,
                 messages.parseComponent(messages.formatText("clan-info-title", Map.of("clan", clan.name()))));
-        holder.inventory.setItem(4, item(Material.NAME_TAG,
-                messages.formatText("clan-info-item-name", Map.of(
-                        "tag", clan.tag().isEmpty() ? "" : clan.tag() + " ",
-                        "clan", clan.name())),
-                List.of(
-                        messages.formatText("clan-info-leader", Map.of(
-                                "leader", clanService.playerName(clan.leader()))),
-                        messages.formatText("clan-info-pvp", Map.of(
-                                "status", messages.text(clan.pvp() ? "clan-info-enabled" : "clan-info-disabled"))))));
-        holder.inventory.setItem(10, item(Material.EXPERIENCE_BOTTLE,
-                messages.formatText("clan-info-level-name", Map.of()),
-                List.of(messages.formatText("clan-info-level", Map.of(
-                        "level", Integer.toString(clan.level()),
-                        "max", Integer.toString(clanService.levels().maxLevel()))))));
-        holder.inventory.setItem(12, item(Material.PLAYER_HEAD,
-                messages.formatText("clan-info-members-name", Map.of()),
-                List.of(messages.formatText("clan-info-members", Map.of(
-                        "members", Integer.toString(clan.memberCount()),
-                        "max", Integer.toString(clanService.maxMembers(clan)))))));
-        holder.inventory.setItem(14, item(Material.NETHER_STAR,
-                messages.formatText("clan-info-points-name", Map.of()),
-                List.of(clanService.isMaxLevel(clan)
-                        ? messages.formatText("clan-info-points-max", Map.of(
-                                "points", Integer.toString(clan.points())))
-                        : messages.formatText("clan-info-points", Map.of(
-                                "points", Integer.toString(clan.points()),
-                                "required", Integer.toString(clanService.requiredPoints(clan)))))));
-        holder.inventory.setItem(16, item(Material.ENDER_EYE,
+        fillInfoBorder(holder.inventory);
+        holder.inventory.setItem(11, item(Material.BOOK,
+                messages.formatText("clan-info-item-name", Map.of()),
+                infoLore(clan)));
+        holder.inventory.setItem(15, item(Material.ENDER_EYE,
                 messages.formatText("clan-info-alliances-name", Map.of()),
                 allianceLore(clan)));
         player.openInventory(holder.inventory);
+    }
+
+    private void fillInfoBorder(Inventory inventory) {
+        ItemStack pane = new ItemStack(Material.BLACK_STAINED_GLASS_PANE);
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            if (slot >= 10 && slot <= 16) {
+                continue;
+            }
+            inventory.setItem(slot, pane.clone());
+        }
+    }
+
+    private List<String> infoLore(ClanData clan) {
+        List<String> lore = new ArrayList<>();
+        lore.add(messages.formatText("clan-info-name-line", Map.of("clan", clan.name())));
+        lore.add(messages.formatText("clan-info-tag-line", Map.of("tag", clan.tag())));
+        lore.add(messages.formatText("clan-info-leader", Map.of(
+                "leader", clanService.playerName(clan.leader()))));
+        lore.add(messages.formatText("clan-info-pvp", Map.of(
+                "status", messages.text(clan.pvp() ? "clan-info-enabled" : "clan-info-disabled"))));
+        lore.add(messages.formatText("clan-info-level", Map.of(
+                "level", Integer.toString(clan.level()),
+                "max", Integer.toString(clanService.levels().maxLevel()))));
+        lore.add(messages.formatText("clan-info-members", Map.of(
+                "members", Integer.toString(clan.memberCount()),
+                "max", Integer.toString(clanService.maxMembers(clan)))));
+        lore.add(clanService.isMaxLevel(clan)
+                ? messages.formatText("clan-info-points-max", Map.of(
+                        "points", Integer.toString(clan.points())))
+                : messages.formatText("clan-info-points", Map.of(
+                        "points", Integer.toString(clan.points()),
+                        "required", Integer.toString(clanService.requiredPoints(clan)))));
+        return lore;
     }
 
     private List<String> allianceLore(ClanData clan) {
@@ -169,20 +179,14 @@ public final class ClanMenuManager implements Listener {
             head.setItemMeta(meta);
             holder.inventory.setItem(index, head);
         }
-        if (safePage > 0) {
-            holder.inventory.setItem(45, item(Material.ARROW,
-                    messages.formatText("clan-members-previous", Map.of()), List.of()));
-        } else {
-            holder.inventory.setItem(45, item(Material.GRAY_STAINED_GLASS_PANE,
-                    messages.formatText("clan-members-previous-disabled", Map.of()), List.of()));
-        }
-        if (safePage < lastPage) {
-            holder.inventory.setItem(53, item(Material.ARROW,
-                    messages.formatText("clan-members-next", Map.of()), List.of()));
-        } else {
-            holder.inventory.setItem(53, item(Material.GRAY_STAINED_GLASS_PANE,
-                    messages.formatText("clan-members-next-disabled", Map.of()), List.of()));
-        }
+        holder.inventory.setItem(45, item(Material.ARROW,
+                messages.formatText(safePage > 0 ? "clan-members-previous" : "clan-members-previous-disabled",
+                        Map.of()),
+                List.of()));
+        holder.inventory.setItem(53, item(Material.ARROW,
+                messages.formatText(safePage < lastPage ? "clan-members-next" : "clan-members-next-disabled",
+                        Map.of()),
+                List.of()));
         player.openInventory(holder.inventory);
     }
 
