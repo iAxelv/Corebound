@@ -1,4 +1,4 @@
-title: "<dark_green>Corebound Shop"
+title: "<#FF3D00><bold>Corebound Shop</bold>"
 size: 45
 panels:
   outer-frame:
@@ -9,41 +9,41 @@ panels:
 close:
   slot: 40
   material: ARROW
-  display-name: "<red>Close"
+  display-name: "<#FF5555>Close"
   lore: []
 sections:
   blocks:
     slot: 20
     material: BRICKS
-    display-name: "<gold>Blocks"
+    display-name: "<#FFC352>Blocks"
     lore:
-      - "<gray>Building blocks and materials."
-      - "<yellow>Click to browse."
+      - "<#F2F2F2>Building blocks and materials."
+      - "<#FCE83F>Click to browse."
   food:
     slot: 21
     material: COOKED_BEEF
-    display-name: "<red>Food"
+    display-name: "<#FF5555>Food"
     lore:
-      - "<gray>Food to keep you going."
-      - "<yellow>Click to browse."
+      - "<#F2F2F2>Food to keep you going."
+      - "<#FCE83F>Click to browse."
   agriculture:
     slot: 22
     material: WHEAT
-    display-name: "<green>Agriculture"
+    display-name: "<#FF9100>Agriculture"
     lore:
-      - "<gray>Seeds and farming supplies."
-      - "<yellow>Click to browse."
+      - "<#F2F2F2>Seeds and farming supplies."
+      - "<#FCE83F>Click to browse."
   mobs:
     slot: 23
     material: ROTTEN_FLESH
-    display-name: "<dark_red>Mobs"
+    display-name: "<#FF5555>Mobs"
     lore:
-      - "<gray>Mob drops and rare materials."
-      - "<yellow>Click to browse."
+      - "<#F2F2F2>Mob drops and rare materials."
+      - "<#FCE83F>Click to browse."
   miscellaneous:
     slot: 24
     material: ENDER_PEARL
-    display-name: "<aqua>Miscellaneous"
+    display-name: "<#FF9100>Miscellaneous"
     lore:
-      - "<gray>Useful odds and ends."
-      - "<yellow>Click to browse."
+      - "<#F2F2F2>Useful odds and ends."
+      - "<#FCE83F>Click to browse."

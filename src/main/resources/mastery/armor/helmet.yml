@@ -1,74 +1,74 @@
 menu:
-  title: "<dark_gray>Armor Mastery"
+  title: "<#FF3D00><bold>Armor Mastery</bold>"
   rows: 6
   panel: BLUE_STAINED_GLASS_PANE
   back-slot: 49
   back-material: ARROW
-  back-name: "<red>Close"
-  active-header: "<dark_gray><strikethrough>--------------------"
-  active-line: "<gray>%name%: <green>%level%<gray>/<green>%max%"
+  back-name: "<#FF5555>Close"
+  active-header: "<#555555><strikethrough>--------------------"
+  active-line: "<#FFC352>%name%<#CACACA>: <#FFC352>%level%<#CACACA>/<#FFC352>%max%"
   status:
-    available: "<yellow>Click to upgrade."
-    max-level: "<green>Maximum level reached."
-    cost: "<gray>Cost: <aqua>%mineral% Mineral Essence <gray>+ <dark_red>%hostile% Hostile Essence"
+    available: "<#FCE83F>Click to upgrade."
+    max-level: "<#FF9100>Maximum level reached."
+    cost: "<#CACACA>Cost: <#FFC352>%mineral%<#FF9100> Mineral Essence <#CACACA>+ <#FFC352>%hostile%<#FF5555> Hostile Essence"
 items:
   protection:
     material: DIAMOND_CHESTPLATE
     slot: 21
-    display-name: "<aqua>Protection <gray>[Lv. %level%/%max%]"
-    lore: ["<gray>Reduces incoming damage.", "<gray>Applies the vanilla Protection enchantment.", "", "%cost%", "%status%"]
+    display-name: "<#FF9100>Protection <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
+    lore: ["<#F2F2F2>Reduces incoming damage.", "<#F2F2F2>Applies the vanilla Protection enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 150.0
     base-hostile-cost: 75.0
     cost-multiplier: 1.7
     max-level: 10
-    active-description: ["<gray>Reduces incoming damage."]
+    active-description: ["<#F2F2F2>Reduces incoming damage."]
   respiration:
     material: TURTLE_HELMET
     slot: 30
-    display-name: "<blue>Respiration <gray>[Lv. %level%/%max%]"
-    lore: ["<gray>Extends underwater breathing time.", "<gray>Applies the vanilla Respiration enchantment.", "", "%cost%", "%status%"]
+    display-name: "<#FF3D00>Respiration <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
+    lore: ["<#F2F2F2>Extends underwater breathing time.", "<#F2F2F2>Applies the vanilla Respiration enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 125.0
     base-hostile-cost: 50.0
     cost-multiplier: 1.65
     max-level: 10
-    active-description: ["<gray>Extends underwater breathing time."]
+    active-description: ["<#F2F2F2>Extends underwater breathing time."]
   aqua-affinity:
     material: HEART_OF_THE_SEA
     slot: 32
-    display-name: "<aqua>Aqua Affinity <gray>[Lv. %level%/%max%]"
-    lore: ["<gray>Improves underwater mining speed.", "<gray>Applies the vanilla Aqua Affinity enchantment.", "", "%cost%", "%status%"]
+    display-name: "<#FF9100>Aqua Affinity <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
+    lore: ["<#F2F2F2>Improves underwater mining speed.", "<#F2F2F2>Applies the vanilla Aqua Affinity enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 125.0
     base-hostile-cost: 25.0
     cost-multiplier: 1.65
     max-level: 10
-    active-description: ["<gray>Improves underwater mining speed."]
+    active-description: ["<#F2F2F2>Improves underwater mining speed."]
   thorns:
     material: CACTUS
     slot: 22
-    display-name: "<green>Thorns <gray>[Lv. %level%/%max%]"
-    lore: ["<gray>Has a chance to damage attackers.", "<gray>Applies the vanilla Thorns enchantment.", "", "%cost%", "%status%"]
+    display-name: "<#FF9100>Thorns <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
+    lore: ["<#F2F2F2>Has a chance to damage attackers.", "<#F2F2F2>Applies the vanilla Thorns enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 100.0
     base-hostile-cost: 100.0
     cost-multiplier: 1.7
     max-level: 10
-    active-description: ["<gray>Has a chance to damage attackers."]
+    active-description: ["<#F2F2F2>Has a chance to damage attackers."]
   unbreaking:
     material: ANVIL
     slot: 23
-    display-name: "<gold>Unbreaking <gray>[Lv. %level%/%max%]"
-    lore: ["<gray>Reduces the chance of durability loss.", "<gray>Applies the vanilla Unbreaking enchantment.", "", "%cost%", "%status%"]
+    display-name: "<#FFC352>Unbreaking <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
+    lore: ["<#F2F2F2>Reduces the chance of durability loss.", "<#F2F2F2>Applies the vanilla Unbreaking enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 125.0
     base-hostile-cost: 50.0
     cost-multiplier: 1.65
     max-level: 10
-    active-description: ["<gray>Reduces the chance of durability loss."]
+    active-description: ["<#F2F2F2>Reduces the chance of durability loss."]
   mending:
     material: EXPERIENCE_BOTTLE
     slot: 31
-    display-name: "<light_purple>Mending <gray>[Lv. %level%/%max%]"
-    lore: ["<gray>Repairs this armor using collected XP.", "<gray>Applies the vanilla Mending enchantment.", "", "%cost%", "%status%"]
+    display-name: "<#FF3D00>Mending <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
+    lore: ["<#F2F2F2>Repairs this armor using collected XP.", "<#F2F2F2>Applies the vanilla Mending enchantment.", "", "%cost%", "%status%"]
     base-mineral-cost: 200.0
     base-hostile-cost: 125.0
     cost-multiplier: 1.8
     max-level: 1
-    active-description: ["<gray>Repairs this armor using collected XP."]
+    active-description: ["<#F2F2F2>Repairs this armor using collected XP."]

@@ -1,170 +1,170 @@
-title: "<dark_purple>Core Management"
+title: "<#FF3D00><bold>Core Management</bold>"
 rows: 6
 items:
   upgrades:
     material: ENCHANTED_BOOK
     slot: 10
-    display-name: "<light_purple>Upgrades"
+    display-name: "<#FF3D00>Upgrades"
     lore:
-      - "<gray>Upgrade different aspects of the Core."
+      - "<#F2F2F2>Upgrade different aspects of the Core."
       - ""
-      - "<yellow>Click to upgrade the Core."
+      - "<#FCE83F>Click to upgrade the Core."
   statistics:
     material: CRYING_OBSIDIAN
     slot: 4
-    display-name: "<light_purple>Core Status"
+    display-name: "<#FF3D00>Core Status"
     lore:
-      - "<gray>Level: <yellow>%level%<gray>/<yellow>%max_level%"
-      - "<gray>Fractures: <light_purple>%prestige% <dark_gray>(<green>+%prestige_bonus%% production<dark_gray>)"
-      - "<gray>Core Fragments: <aqua>%fragments%"
-      - "<gray>Energy: <gold>%energy%<gray>/<gold>%max_energy%⚡"
-      - "<gray>Base production: <green>+%base_energy%⚡/hit"
-      - "<gray>Bonus capacity: <aqua>+%capacity_bonus%%"
-      - "<gray>Maximum combo multiplier: <aqua>x%max_combo%"
-      - "<gray>Pylons allowed: <yellow>%pylons%"
+      - "<#CACACA>Level: <#FFC352>%level%<#CACACA>/<#FFC352>%max_level%"
+      - "<#CACACA>Fractures: <#FFC352>%prestige%<#FF3D00> <#555555>(<#FF9100>+<#FFC352>%prestige_bonus%<#FF9100>% production<#CACACA>)"
+      - "<#CACACA>Core Fragments: <#FFC352>%fragments%"
+      - "<#CACACA>Energy: <#FFC352>%energy%<#CACACA>/<#FFC352>%max_energy%⚡"
+      - "<#CACACA>Base production: <#FF9100>+<#FFC352>%base_energy%<#FF9100>⚡/hit"
+      - "<#CACACA>Bonus capacity: <#FF9100>+<#FFC352>%capacity_bonus%<#FF9100>%"
+      - "<#CACACA>Maximum combo multiplier: <#FF9100>x<#FFC352>%max_combo%"
+      - "<#CACACA>Pylons allowed: <#FFC352>%pylons%"
   fracture:
     material: NETHER_STAR
     slot: 51
-    display-name: "<light_purple><bold>DIMENSIONAL FRACTURE"
+    display-name: "<#FF3D00><bold>DIMENSIONAL FRACTURE</bold>"
     lore:
-      - "<gray>Resets your Core to Level 1."
-      - "<green>Permanent bonus: +50% global production."
-      - "<gray>Prestiges: <light_purple>%prestige%"
-      - "<gray>Core Fragments: <aqua>%fragments%"
-      - "<red>Pylons and their Cells will be destroyed."
+      - "<#F2F2F2>Resets your Core to Level 1."
+      - "<#FF9100>Permanent bonus: +50% global production."
+      - "<#CACACA>Prestiges: <#FFC352>%prestige%"
+      - "<#CACACA>Core Fragments: <#FFC352>%fragments%"
+      - "<#FF5555>Pylons and their Cells will be destroyed."
       - ""
-      - "<yellow>Click to fracture the Core."
+      - "<#FCE83F>Click to fracture the Core."
     locked-material: BARRIER
-    locked-name: "<red>Fracture Locked"
+    locked-name: "<#FF5555>Fracture Locked"
     locked-lore:
-      - "<red>Requires Core level <yellow>%max_level%<red>."
-      - "<gray>Current level: <yellow>%level%"
+      - "<#FF5555>Requires Core level <#FFC352>%max_level%<#FF5555>."
+      - "<#CACACA>Current level: <#FFC352>%level%"
   astral-tree:
     material: NETHERITE_UPGRADE_SMITHING_TEMPLATE
     slot: 12
-    display-name: "<dark_purple>Fracture Tree"
+    display-name: "<#FF3D00>Fracture Tree"
     lore:
-      - "<gray>Unlock astral skills with Core Fragments."
+      - "<#F2F2F2>Unlock astral skills with Core Fragments."
       - ""
-      - "<yellow>Click to explore the tree."
+      - "<#FCE83F>Click to explore the tree."
   pylon:
     material: SEA_LANTERN
     slot: 15
-    display-name: "<aqua>Forge Pylon I"
+    display-name: "<#FF9100>Forge Pylon I"
     lore:
-      - "<gray>Cost: <gold>%cost%⚡"
-      - "<gray>Pylons placed: <yellow>%placed_pylons%<gray>/<yellow>%pylons%"
+      - "<#CACACA>Cost: <#FFC352>%cost%⚡"
+      - "<#CACACA>Pylons placed: <#FFC352>%placed_pylons%<#CACACA>/<#FFC352>%pylons%"
       - ""
-      - "<yellow>Click to forge."
+      - "<#FCE83F>Click to forge."
     locked-material: BARRIER
-    locked-name: "<red>Pylon Locked"
+    locked-name: "<#FF5555>Pylon Locked"
     locked-lore:
-      - "<red>Requires Core level <yellow>3<red>."
+      - "<#FF5555>Requires Core level <#FFC352>3<#FF5555>."
   cell-forge:
     material: ENCHANTING_TABLE
     slot: 11
-    display-name: "<dark_purple>Elemental Forge"
+    display-name: "<#FF3D00>Elemental Forge"
     lore:
-      - "<gray>Forge elemental Cells and Runes."
+      - "<#F2F2F2>Forge elemental Cells and Runes."
       - ""
-      - "<yellow>Click to open the forge."
+      - "<#FCE83F>Click to open the forge."
     locked-material: BARRIER
-    locked-name: "<red>Forge Locked"
+    locked-name: "<#FF5555>Forge Locked"
     locked-lore:
-      - "<red>Requires Core level <yellow>5<red>."
+      - "<#FF5555>Requires Core level <#FFC352>5<#FF5555>."
   condenser:
     material: BLAST_FURNACE
     slot: 14
-    display-name: "<aqua>Matter Condenser"
+    display-name: "<#FF9100>Matter Condenser"
     lore:
-      - "<gray>Turns cobblestone generators into ores."
-      - "<gray>Only one can be placed per island at a time."
-      - "<gray>You can buy as many replacements as you like."
-      - "<gray>Cost: <gold>%cost%⚡"
-      - "<gray>Placement range: <yellow>%min_distance%-%max_distance% blocks"
+      - "<#F2F2F2>Turns cobblestone generators into ores."
+      - "<#F2F2F2>Only one can be placed per island at a time."
+      - "<#F2F2F2>You can buy as many replacements as you like."
+      - "<#CACACA>Cost: <#FFC352>%cost%⚡"
+      - "<#CACACA>Placement range: <#FFC352>%min_distance%-%max_distance% blocks"
       - ""
-      - "<yellow>Click to buy a Condenser."
+      - "<#FCE83F>Click to buy a Condenser."
     locked-material: BARRIER
-    locked-name: "<red>Condenser Already Placed"
+    locked-name: "<#FF5555>Condenser Already Placed"
     locked-lore:
-      - "<gray>Only one is allowed per island."
+      - "<#F2F2F2>Only one is allowed per island."
     level-locked-material: BARRIER
-    level-locked-name: "<red>Condenser Locked"
+    level-locked-name: "<#FF5555>Condenser Locked"
     level-locked-lore:
-      - "<red>Requires Core level <yellow>%required_level%<red>."
+      - "<#FF5555>Requires Core level <#FFC352>%required_level%<#FF5555>."
   crop-generator:
     material: COMPOSTER
     slot: 16
-    display-name: "<green>Crop Catalyst"
+    display-name: "<#FF9100>Crop Catalyst"
     lore:
-      - "<gray>Accelerates crops, cacti, sugar cane, bamboo, and kelp."
-      - "<gray>Also helps trees grow from their saplings."
-      - "<gray>Each shot consumes energy if it grows something."
-      - "<gray>Cooldown decreases with each level."
-      - "<gray>Only one can be placed per island."
-      - "<gray>You can buy as many replacements as you like."
-      - "<gray>Cost: <gold>%cost%⚡"
-      - "<gray>Placement range: <yellow>%min_distance%-%max_distance% blocks"
+      - "<#F2F2F2>Accelerates crops, cacti, sugar cane, bamboo, and kelp."
+      - "<#F2F2F2>Also helps trees grow from their saplings."
+      - "<#F2F2F2>Each shot consumes energy if it grows something."
+      - "<#F2F2F2>Cooldown decreases with each level."
+      - "<#F2F2F2>Only one can be placed per island."
+      - "<#F2F2F2>You can buy as many replacements as you like."
+      - "<#CACACA>Cost: <#FFC352>%cost%⚡"
+      - "<#CACACA>Placement range: <#FFC352>%min_distance%-%max_distance% blocks"
       - ""
-      - "<yellow>Click to buy."
+      - "<#FCE83F>Click to buy."
     locked-material: BARRIER
-    locked-name: "<red>Catalyst Locked"
+    locked-name: "<#FF5555>Catalyst Locked"
     locked-lore:
-      - "<red>Requires Core level <yellow>%required_level%<red>."
+      - "<#FF5555>Requires Core level <#FFC352>%required_level%<#FF5555>."
   sacrifice:
     material: SCULK_CATALYST
     slot: 21
-    display-name: "<dark_purple>Sacrifice"
+    display-name: "<#FF3D00>Sacrifice"
     lore:
-      - "<gray>Exchange minerals, crops, hostile drops, and wood for Essence."
+      - "<#F2F2F2>Exchange minerals, crops, hostile drops, and wood for Essence."
       - ""
-      - "<gray>Balance: <aqua>%mineral_balance% %mineral_name%"
-      - "<gray>Balance: <green>%vegetal_balance% %vegetal_name%"
-      - "<gray>Balance: <dark_red>%hostile_balance% %hostile_name%"
-      - "<gray>Balance: <gold>%arboreal_balance% %arboreal_name%"
+      - "<#CACACA>Balance: <#FFC352>%mineral_balance%<#FF9100> <#FFC352>%mineral_name%"
+      - "<#CACACA>Balance: <#FFC352>%vegetal_balance%<#FF9100> <#FFC352>%vegetal_name%"
+      - "<#CACACA>Balance: <#FFC352>%hostile_balance%<#FF5555> <#FFC352>%hostile_name%"
+      - "<#CACACA>Balance: <#FFC352>%arboreal_balance% %arboreal_name%"
       - ""
-    preview-header: "<yellow>Materials in your inventory:"
-    preview-item: "<gray>%name% x%amount% <dark_gray>→ <white>%value% %essence_name%"
-    empty-preview: "<dark_gray>You have no materials to sacrifice."
+    preview-header: "<#FFC352>Materials in your inventory:"
+    preview-item: "<#FFC352>%name%<#CACACA> x<#FFC352>%amount%<#CACACA> <#555555>→ <#FFC352>%value%<#F2F2F2> <#FFC352>%essence_name%"
+    empty-preview: "<#CACACA>You have no materials to sacrifice."
     click-lore:
       - ""
-      - "<yellow>Click to sacrifice the materials."
+      - "<#FCE83F>Click to sacrifice the materials."
   battery:
     material: COPPER_BLOCK
     slot: 23
-    display-name: "<aqua>Resonance Battery"
+    display-name: "<#FF9100>Resonance Battery"
     lore:
-      - "<gray>Stores energy when the Core is full."
-      - "<gray>Each Battery stores 50% of the Core's capacity."
-      - "<gray>Offline energy: <yellow>75% <gray>for up to <yellow>%offline_hours%h<gray>."
-      - "<gray>Batteries placed: <yellow>%placed%<gray>/<yellow>%capacity%"
-      - "<gray>Cost: <gold>%cost%⚡"
+      - "<#F2F2F2>Stores energy when the Core is full."
+      - "<#F2F2F2>Each Battery stores 50% of the Core's capacity."
+      - "<#CACACA>Offline energy: <#FFC352>75% <#CACACA>for up to <#FFC352>%offline_hours%h<#CACACA>."
+      - "<#CACACA>Batteries placed: <#FFC352>%placed%<#CACACA>/<#FFC352>%capacity%"
+      - "<#CACACA>Cost: <#FFC352>%cost%⚡"
       - ""
-      - "<yellow>Click to buy a Battery."
+      - "<#FCE83F>Click to buy a Battery."
     locked-material: BARRIER
-    locked-name: "<red>Battery Locked"
+    locked-name: "<#FF5555>Battery Locked"
     locked-lore:
-      - "<red>Requires Core level <yellow>%required_level%<red>."
+      - "<#FF5555>Requires Core level <#FFC352>%required_level%<#FF5555>."
   upgrade:
     material: NETHER_STAR
     slot: 47
-    display-name: "<green>Upgrade Core <gray>(Lv. %next_level%)"
+    display-name: "<#FF9100>Upgrade Core <#CACACA>(Lv. <#FFC352>%next_level%<#CACACA>)"
     lore-enough:
-      - "<gray>Cost: <gold>%cost%⚡"
-      - "<gray>New base: <green>+%next_base%⚡/hit"
+      - "<#CACACA>Cost: <#FFC352>%cost%⚡"
+      - "<#CACACA>New base: <#FF9100>+<#FFC352>%next_base%<#FF9100>⚡/hit"
       - " "
-      - "<yellow>Click to upgrade!"
+      - "<#FCE83F>Click to upgrade!"
     lore-insufficient:
-      - "<gray>Cost: <gold>%cost%⚡"
-      - "<gray>New base: <green>+%next_base%⚡/hit"
+      - "<#CACACA>Cost: <#FFC352>%cost%⚡"
+      - "<#CACACA>New base: <#FF9100>+<#FFC352>%next_base%<#FF9100>⚡/hit"
       - " "
-      - "<red>Not enough energy."
-    display-name-max-level: "<green>Core Maxed <gray>(%max_level%)"
+      - "<#FF5555>Not enough energy."
+    display-name-max-level: "<#FF9100>Core Maxed <#CACACA>(<#FFC352>%max_level%<#CACACA>)"
     lore-max-level:
-      - "<gray>You have reached the Core's maximum level."
+      - "<#F2F2F2>You have reached the Core's maximum level."
   close:
     material: ARROW
     slot: 49
-    display-name: "<red>Close"
+    display-name: "<#FF5555>Close"
     lore:
-      - "<gray>Close the Core menu."
+      - "<#F2F2F2>Close the Core menu."

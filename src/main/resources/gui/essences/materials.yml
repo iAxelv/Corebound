@@ -1,31 +1,31 @@
 menu:
   rows: 6
-  title: "<dark_aqua>%essence% sacrifice values"
+  title: "<#FF3D00><bold><#FFC352>%essence% sacrifice values</bold>"
   panel: GRAY_STAINED_GLASS_PANE
   panel-name: " "
   item-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
   back:
     slot: 45
     material: ARROW
-    name: "<yellow>Back to essences"
+    name: "<#FFC352>Back to essences"
   previous:
     slot: 48
     material: SPECTRAL_ARROW
-    name: "<yellow>Previous page"
+    name: "<#FFC352>Previous page"
   page:
     slot: 49
     material: BOOK
-    name: "<gray>Page <yellow>%page%<gray>/<yellow>%pages%"
+    name: "<#CACACA>Page <#FFC352>%page%<#CACACA>/<#FFC352>%pages%"
   next:
     slot: 50
     material: SPECTRAL_ARROW
-    name: "<yellow>Next page"
+    name: "<#FFC352>Next page"
   close:
     slot: 53
     material: BARRIER
-    name: "<red>Close"
+    name: "<#FF5555>Close"
   item:
-    name: "<white>%name%"
+    name: "<#FFC352>%name%"
     lore:
-      - "<gray>Base price: <yellow>%base% essence"
-      - "<gray>Current price: <gold>%current% essence <dark_gray>(%fluctuation%)"
+      - "<#CACACA>Base price: <#FFC352>%base% essence"
+      - "<#CACACA>Current price: <#FFC352>%current% essence <#555555>(<#FFC352>%fluctuation%<#555555>)"

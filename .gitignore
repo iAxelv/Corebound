@@ -5,6 +5,7 @@ build/
 
 # Local Paper server files and worlds
 /run/
+/runServer*.log
 
 # IDE settings
 .idea/

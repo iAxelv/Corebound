@@ -11,6 +11,15 @@ Las declaraciones oficiales están en `src/main/resources/plugin.yml`; el despac
 
 El comando de consola puede ejecutar `/core reload` y `/core eco`, sujeto al permiso admin; `/is`, `/pay`, `/balance` y `/shop` requieren jugador. Un uso inválido produce el mensaje de uso. Los errores se registran en log y se comunican al emisor.
 
+## `/spawn` y `/setspawn`
+
+| Sintaxis | Requisito | Función |
+|---|---|---|
+| `/spawn` | `thecore.spawn` (por defecto todos) | Teletransporta al spawn global configurado, conservando el ángulo guardado. Avisa si el spawn no está configurado, si su mundo no está cargado o si el teletransporte falla. |
+| `/setspawn` | `thecore.admin` | Guarda en `config.yml` el mundo, coordenadas y ángulos actuales como spawn global. También actualiza el spawn vanilla del mundo para los respawns. |
+
+El spawn global vive en la sección `spawn:` de `config.yml` y sobrevive a `/core reload` y a los reinicios. Un `world` vacío significa que no está configurado. Es el destino de las primeras conexiones, de las expulsiones de isla (eliminación, cierre, kick o baneo) cuando el jugador no tiene isla propia, y del respawn de jugadores baneados.
+
 ## `/shop`, `/pay` y `/balance`
 
 | Sintaxis | Requisito | Función |
@@ -64,6 +73,7 @@ Los nombres de permisos internos se representan en `IslandPermission` como `INVI
 | Permiso | Predeterminado | Alcance |
 |---|---|---|
 | `thecore.island` | `true` | Acceso al comando `/is`. |
+| `thecore.spawn` | `true` | Acceso al comando `/spawn`. |
 | `thecore.admin` | `op` | Acceso administrativo y `/core reload`. |
 | `thecore.build` | `false` | Bypass de parte de la protección de construcción/interacción. |
 | `thecore.bypass` | `op` | Acceso de visita a islas cerradas cuando el modo bypass está activo. |

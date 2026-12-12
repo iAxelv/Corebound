@@ -1,12 +1,12 @@
 pylon:
   item:
     material: SEA_LANTERN
-    display-name: "<aqua>Resonance Pylon"
+    display-name: "<#FF9100>Resonance Pylon"
     lore:
-      - "<gray>Passive extraction structure."
-      - "<gray>Fires energy pulses at the Core."
+      - "<#F2F2F2>Passive extraction structure."
+      - "<#F2F2F2>Fires energy pulses at the Core."
       - ""
-      - "<yellow>Place it between %min% and %max% blocks from the Core."
+      - "<#FFC352>Place it between %min% and %max% blocks from the Core."
   display:
     base-material: SEA_LANTERN
     material: END_ROD

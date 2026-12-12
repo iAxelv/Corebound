@@ -1,7 +1,7 @@
-title: "<dark_gray>Island Settings"
+title: "<#FF3D00><bold>Island Settings</bold>"
 rows: 5
-enabled-text: "<green>Enabled"
-disabled-text: "<red>Disabled"
+enabled-text: "<#FF9100>Enabled"
+disabled-text: "<#FF5555>Disabled"
 sounds:
   settings-toggle:
     sound: "minecraft:block.note_block.pling"
@@ -23,108 +23,108 @@ items:
   pvp:
     material: DIAMOND_SWORD
     slot: 10
-    display-name: "<red>PvP"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF5555>PvP"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   alwaysDay:
     material: SUNFLOWER
     slot: 11
-    display-name: "<yellow>Always Day"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FFC352>Always Day"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   alwaysNight:
     material: COAL
     slot: 12
-    display-name: "<dark_gray>Always Night"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#CACACA>Always Night"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   alwaysMidnight:
     material: CLOCK
     slot: 13
-    display-name: "<blue>Always Midnight"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF3D00>Always Midnight"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   alwaysNoon:
     material: CLOCK
     slot: 14
-    display-name: "<gold>Always Noon"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FFC352>Always Noon"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   rainCycle:
     material: WATER_BUCKET
     slot: 15
-    display-name: "<aqua>Toggle Rain"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Toggle Rain"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   alwaysSunny:
     material: SUNFLOWER
     slot: 16
-    display-name: "<yellow>Always Sunny"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FFC352>Always Sunny"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   alwaysRainy:
     material: WATER_BUCKET
     slot: 19
-    display-name: "<aqua>Always Rainy"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Always Rainy"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   thunderCycle:
     material: LIGHTNING_ROD
     slot: 20
-    display-name: "<light_purple>Toggle Thunderstorm"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF3D00>Toggle Thunderstorm"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   alwaysThunderstorm:
     material: TRIDENT
     slot: 21
-    display-name: "<dark_purple>Always Thunderstorm"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF3D00>Always Thunderstorm"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   explosions:
     material: TNT
     slot: 22
-    display-name: "<red>Explosions"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF5555>Explosions"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   lavaFlow:
     material: LAVA_BUCKET
     slot: 23
-    display-name: "<gold>Lava Flow"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FFC352>Lava Flow"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   waterFlow:
     material: WATER_BUCKET
     slot: 24
-    display-name: "<aqua>Water Flow"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Water Flow"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   redstone:
     material: REDSTONE
     slot: 25
-    display-name: "<red>Redstone"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF5555>Redstone"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   passiveMobs:
     material: PIG_SPAWN_EGG
     slot: 29
-    display-name: "<green>Passive Mobs"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Passive Mobs"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   hostileMobs:
     material: ZOMBIE_SPAWN_EGG
     slot: 30
-    display-name: "<red>Hostile Mobs"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF5555>Hostile Mobs"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   spawners:
     material: SPAWNER
     slot: 31
-    display-name: "<light_purple>Spawners"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF3D00>Spawners"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   damage:
     material: IRON_CHESTPLATE
     slot: 32
-    display-name: "<red>Player Damage"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF5555>Player Damage"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]

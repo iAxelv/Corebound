@@ -3,6 +3,7 @@ package com.corebound.thecore.island;
 import com.corebound.thecore.TheCorePlugin;
 import com.corebound.thecore.incremental.IslandCreatedEvent;
 import com.corebound.thecore.message.Messages;
+import com.corebound.thecore.world.SpawnService;
 import com.sk89q.worldedit.EditSession;
 import com.sk89q.worldedit.WorldEdit;
 import com.sk89q.worldedit.WorldEditException;
@@ -56,6 +57,7 @@ public final class IslandService {
     private final IslandRepository repository;
     private final Messages messages;
     private final IslandSounds sounds;
+    private final SpawnService spawnService;
     private IslandPermissions permissions;
     private long gridDistance;
     private double islandRadius;
@@ -75,12 +77,14 @@ public final class IslandService {
             World world,
             IslandRepository repository,
             Messages messages,
-            IslandSounds sounds) {
+            IslandSounds sounds,
+            SpawnService spawnService) {
         this.plugin = plugin;
         this.world = world;
         this.repository = repository;
         this.messages = messages;
         this.sounds = sounds;
+        this.spawnService = spawnService;
         gridDistance = plugin.getConfig().getLong("world.distance-between-islands", 3000);
         islandRadius = plugin.getConfig().getDouble("world.island-radius", 35);
         this.permissions = IslandPermissions.load(
@@ -1072,6 +1076,9 @@ public final class IslandService {
                 .filter(homeIsland -> !homeIsland.owner().equals(island.owner()));
         boolean teleported = home.isPresent() && teleportHome(player, home.get());
         if (!teleported) {
+            teleported = spawnService.teleport(player);
+        }
+        if (!teleported) {
             World spawnWorld = Bukkit.getWorlds().stream()
                     .filter(candidate -> !candidate.getUID().equals(world.getUID()))
                     .findFirst()
@@ -1151,6 +1158,9 @@ public final class IslandService {
                 }
                 Optional<IslandData> home = repository.byOwner(visitor.getUniqueId());
                 boolean teleported = home.isPresent() && teleportHome(visitor, home.get());
+                if (!teleported) {
+                    teleported = spawnService.teleport(visitor);
+                }
                 if (!teleported) {
                     World spawnWorld = Bukkit.getWorlds().stream()
                             .filter(candidate -> !candidate.getUID().equals(world.getUID()))

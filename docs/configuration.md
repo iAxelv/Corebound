@@ -70,7 +70,7 @@ En `core/core.yml`, las claves son `sound.shepard.enabled` (por defecto `true`) 
 
 ## Idioma y formato
 
-`message/Messages.java` soporta `EN_en` y `ES_es`. El formato preferido es MiniMessage (`<green>`, `<gray>`, etc.); se aceptan códigos `&` heredados. Los reemplazos aparecen como `%name%`, `<name>` o marcadores específicos de menús/config, según el consumidor. Al introducir textos, se deben mantener equivalentes ambas traducciones y revisar `config-translations`.
+`message/Messages.java` soporta `EN_en` y `ES_es`. El formato preferido es MiniMessage con la paleta Flora (primario `<#FF3D00>`, secundario `<#FF9100>`, oro `<#FFC352>`, peligro `<#FF5555>`, blanco `<#F2F2F2>`, muted `<#CACACA>`, etiqueta `<#555555>`, CTA `<#FCE83F>`); no se usan colores con nombre (`<green>`, `<gray>`, `<yellow>`, etc.). Se aceptan códigos `&` heredados por compatibilidad. Los reemplazos aparecen como `%name%`, `<name>` o marcadores específicos de menús/config, según el consumidor. Al introducir textos, se deben mantener equivalentes ambas traducciones y revisar `config-translations`.
 
 ## Estado persistente: no es configuración
 

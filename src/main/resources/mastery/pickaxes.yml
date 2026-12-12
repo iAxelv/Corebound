@@ -1,25 +1,25 @@
 menu:
-  title: "<dark_gray>Pickaxe Mastery"
+  title: "<#FF3D00><bold>Pickaxe Mastery</bold>"
   rows: 6
   panel: PURPLE_STAINED_GLASS_PANE
   back-slot: 49
   back-material: ARROW
-  back-name: "<red>Close"
-  active-header: "<dark_gray><strikethrough>--------------------"
-  active-line: "<gray>%name%: <green>%level%<gray>/<green>%max%"
-  active-chance-line: "<gray>Double drop chance: <yellow>%chance%%"
+  back-name: "<#FF5555>Close"
+  active-header: "<#555555><strikethrough>--------------------"
+  active-line: "<#FFC352>%name%<#CACACA>: <#FFC352>%level%<#CACACA>/<#FFC352>%max%"
+  active-chance-line: "<#CACACA>Double drop chance: <#FFC352>%chance%%"
   status:
-    available: "<yellow>Click to upgrade."
-    max-level: "<green>Maximum level reached."
-    cost: "<gray>Cost: <aqua>%mineral% Mineral Essence <gray>+ <green>%vegetal% Vegetal Essence"
+    available: "<#FCE83F>Click to upgrade."
+    max-level: "<#FF9100>Maximum level reached."
+    cost: "<#CACACA>Cost: <#FFC352>%mineral%<#FF9100> Mineral Essence <#CACACA>+ <#FFC352>%vegetal%<#FF9100> Vegetal Essence"
 items:
   efficiency:
     material: IRON_PICKAXE
     slot: 21
-    display-name: "<aqua>Efficiency <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF9100>Efficiency <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Mine blocks faster."
-      - "<gray>Applies the Efficiency enchantment."
+      - "<#F2F2F2>Mine blocks faster."
+      - "<#F2F2F2>Applies the Efficiency enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -28,14 +28,14 @@ items:
     cost-multiplier: 1.65
     max-level: 10
     active-description:
-      - "<gray>Mine blocks faster."
+      - "<#F2F2F2>Mine blocks faster."
   fortune:
     material: EMERALD
     slot: 22
-    display-name: "<green>Fortune <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF9100>Fortune <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Increases drops from applicable blocks."
-      - "<gray>Applies the Fortune enchantment."
+      - "<#F2F2F2>Increases drops from applicable blocks."
+      - "<#F2F2F2>Applies the Fortune enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -44,14 +44,14 @@ items:
     cost-multiplier: 1.7
     max-level: 10
     active-description:
-      - "<gray>Increases drops from applicable blocks."
+      - "<#F2F2F2>Increases drops from applicable blocks."
   durability:
     material: ANVIL
     slot: 23
-    display-name: "<gold>Durability <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Durability <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Reduces the chance of losing durability."
-      - "<gray>Applies the Unbreaking enchantment."
+      - "<#F2F2F2>Reduces the chance of losing durability."
+      - "<#F2F2F2>Applies the Unbreaking enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -60,14 +60,14 @@ items:
     cost-multiplier: 1.65
     max-level: 10
     active-description:
-      - "<gray>Reduces the chance of losing durability."
+      - "<#F2F2F2>Reduces the chance of losing durability."
   repair:
     material: EXPERIENCE_BOTTLE
     slot: 30
-    display-name: "<light_purple>Mending <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF3D00>Mending <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Mends this pickaxe with collected XP."
-      - "<gray>Uses the Mending enchantment."
+      - "<#F2F2F2>Mends this pickaxe with collected XP."
+      - "<#F2F2F2>Uses the Mending enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -76,14 +76,14 @@ items:
     cost-multiplier: 1.75
     max-level: 1
     active-description:
-      - "<gray>Mends this pickaxe with collected XP."
+      - "<#F2F2F2>Mends this pickaxe with collected XP."
   telekinesis:
     material: HOPPER
     slot: 31
-    display-name: "<yellow>Telekinesis <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Telekinesis <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Broken block drops go straight"
-      - "<gray>into your inventory."
+      - "<#CACACA>Broken block drops go straight"
+      - "<#F2F2F2>into your inventory."
       - ""
       - "%cost%"
       - "%status%"
@@ -92,15 +92,15 @@ items:
     cost-multiplier: 1.8
     max-level: 1
     active-description:
-      - "<gray>Broken block drops go straight"
-      - "<gray>into your inventory."
+      - "<#CACACA>Broken block drops go straight"
+      - "<#F2F2F2>into your inventory."
   extra-drop:
     material: CHEST
     slot: 32
-    display-name: "<gold>Extra Drop <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Extra Drop <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Chance to duplicate block drops:"
-      - "<yellow>%chance%%"
+      - "<#CACACA>Chance to duplicate block drops:"
+      - "<#FFC352>%chance%%"
       - ""
       - "%cost%"
       - "%status%"
@@ -110,4 +110,4 @@ items:
     max-level: 3
     chances: [10.0, 20.0, 30.0]
     active-description:
-      - "<gray>Chance to duplicate block drops: <yellow>%chance%%"
+      - "<#CACACA>Chance to duplicate block drops: <#FFC352>%chance%%"

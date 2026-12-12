@@ -5,6 +5,7 @@ import com.corebound.thecore.island.IslandData;
 import com.corebound.thecore.island.IslandSettings;
 import com.corebound.thecore.island.IslandService;
 import com.corebound.thecore.message.Messages;
+import com.corebound.thecore.world.SpawnService;
 import io.papermc.paper.event.entity.EntityMoveEvent;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import java.util.Map;
@@ -64,6 +65,7 @@ public final class IslandListener implements Listener {
     private final TheCorePlugin plugin;
     private final IslandService islandService;
     private final Messages messages;
+    private final SpawnService spawnService;
     private final NamespacedKey mobIslandKey;
     private final Set<UUID> joinFallProtection = ConcurrentHashMap.newKeySet();
     private final Set<UUID> pendingVoidRescues = ConcurrentHashMap.newKeySet();
@@ -77,10 +79,12 @@ public final class IslandListener implements Listener {
     public IslandListener(
             TheCorePlugin plugin,
             IslandService islandService,
-            Messages messages) {
+            Messages messages,
+            SpawnService spawnService) {
         this.plugin = plugin;
         this.islandService = islandService;
         this.messages = messages;
+        this.spawnService = spawnService;
         mobIslandKey = new NamespacedKey(plugin, "mob_island_boundary");
         plugin.getServer().getGlobalRegionScheduler()
                 .runAtFixedRate(plugin, task -> applyStormEffects(), 20L, 20L);
@@ -164,6 +168,13 @@ public final class IslandListener implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+        if (!player.hasPlayedBefore() && spawnService.isConfigured()) {
+            player.getScheduler().run(plugin, task -> {
+                if (player.isOnline()) {
+                    spawnService.teleport(player);
+                }
+            }, null);
+        }
         player.getScheduler().run(plugin, task -> {
             if (player.isOnline()) {
                 islandService.refreshBorder(player);
@@ -242,11 +253,15 @@ public final class IslandListener implements Listener {
         islandService.islandAt(event.getRespawnLocation())
                 .filter(island -> islandService.isBannedFromIsland(event.getPlayer().getUniqueId(), island))
                 .ifPresent(island -> {
-                    org.bukkit.World spawnWorld = plugin.getServer().getWorlds().stream()
-                            .filter(world -> !world.getUID().equals(islandService.islandWorld().getUID()))
-                            .findFirst()
-                            .orElse(islandService.islandWorld());
-                    event.setRespawnLocation(spawnWorld.getSpawnLocation());
+                    Location spawn = spawnService.location();
+                    if (spawn == null) {
+                        org.bukkit.World spawnWorld = plugin.getServer().getWorlds().stream()
+                                .filter(world -> !world.getUID().equals(islandService.islandWorld().getUID()))
+                                .findFirst()
+                                .orElse(islandService.islandWorld());
+                        spawn = spawnWorld.getSpawnLocation();
+                    }
+                    event.setRespawnLocation(spawn);
                     messages.send(event.getPlayer(), "island-banned");
                 });
     }

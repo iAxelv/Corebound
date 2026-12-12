@@ -1,10 +1,10 @@
-title: "<dark_gray>Island Permissions"
-user-title: "<dark_gray>Permissions: %user%"
+title: "<#FF3D00><bold>Island Permissions</bold>"
+user-title: "<#FF3D00><bold>Permissions: <#FFC352>%user%</bold>"
 rows: 4
-enabled-text: "<green>Enabled"
-disabled-text: "<red>Disabled"
-rank-enabled-text: "<green>%rank%"
-rank-disabled-text: "<gray>%rank%"
+enabled-text: "<#FF9100>Enabled"
+disabled-text: "<#FF5555>Disabled"
+rank-enabled-text: "<#FFC352>%rank%"
+rank-disabled-text: "<#CACACA>%rank%"
 sounds:
   open:
     sound: "minecraft:block.note_block.pling"
@@ -36,150 +36,150 @@ items:
   invite:
     material: WRITABLE_BOOK
     slot: 10
-    display-name: "<aqua>Invite members"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FF9100>Invite members"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   delete:
     material: TNT
     slot: 11
-    display-name: "<red>Delete island"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FF5555>Delete island"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   rename:
     material: NAME_TAG
     slot: 12
-    display-name: "<yellow>Rename island"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FFC352>Rename island"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   kick-users:
     material: IRON_SWORD
     slot: 13
-    display-name: "<red>Kick and ban users"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FF5555>Kick and ban users"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   open-close:
     material: OAK_DOOR
     slot: 14
-    display-name: "<gold>Open or close island"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FFC352>Open or close island"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   promote:
     material: EXPERIENCE_BOTTLE
     slot: 15
-    display-name: "<light_purple>Promote or demote"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FF3D00>Promote or demote"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   set-spawn:
     material: ENDER_PEARL
     slot: 16
-    display-name: "<green>Set island spawn"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FF9100>Set island spawn"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   manage-perms:
     material: COMPARATOR
     slot: 20
-    display-name: "<gold>Manage permissions"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FFC352>Manage permissions"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   settings:
     material: REDSTONE
     slot: 21
-    display-name: "<aqua>Change island settings"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FF9100>Change island settings"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   manage-upgrades:
     material: EMERALD
     slot: 22
-    display-name: "<green>Manage island upgrades"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FF9100>Manage island upgrades"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   bank-deposit:
     material: EMERALD
     slot: 23
-    display-name: "<green>Deposit into bank"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FF9100>Deposit into bank"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   bank-withdraw:
     material: GOLD_INGOT
     slot: 24
-    display-name: "<gold>Withdraw from bank"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FFC352>Withdraw from bank"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
   fly:
     material: FEATHER
     slot: 25
-    display-name: "<aqua>Island flight"
-    lore: ["<gray>Allowed ranks:", "", "%available-ranks%", "", "<yellow>Left click: raise rank", "<yellow>Right click: lower rank"]
+    display-name: "<#FF9100>Island flight"
+    lore: ["<#CACACA>Allowed ranks:", "", "%available-ranks%", "", "<#FCE83F>Left click: raise rank", "<#FCE83F>Right click: lower rank"]
 user-items:
   invite:
     material: WRITABLE_BOOK
     slot: 11
-    display-name: "<aqua>Invite members"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Invite members"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   delete:
     material: TNT
     slot: 12
-    display-name: "<red>Delete island"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF5555>Delete island"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   rename:
     material: NAME_TAG
     slot: 13
-    display-name: "<yellow>Rename island"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FFC352>Rename island"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   kick-users:
     material: IRON_SWORD
     slot: 14
-    display-name: "<red>Kick and ban users"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF5555>Kick and ban users"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   open-close:
     material: OAK_DOOR
     slot: 15
-    display-name: "<gold>Open or close island"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FFC352>Open or close island"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   promote:
     material: EXPERIENCE_BOTTLE
     slot: 16
-    display-name: "<light_purple>Promote or demote"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF3D00>Promote or demote"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   set-spawn:
     material: ENDER_PEARL
     slot: 20
-    display-name: "<green>Set island spawn"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Set island spawn"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   manage-perms:
     material: COMPARATOR
     slot: 21
-    display-name: "<gold>Manage permissions"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FFC352>Manage permissions"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   settings:
     material: REDSTONE
     slot: 22
-    display-name: "<aqua>Change island settings"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Change island settings"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   manage-upgrades:
     material: EMERALD
     slot: 23
-    display-name: "<green>Manage island upgrades"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Manage island upgrades"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   bank-deposit:
     material: EMERALD
     slot: 24
-    display-name: "<green>Deposit into bank"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Deposit into bank"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   bank-withdraw:
     material: GOLD_INGOT
     slot: 25
-    display-name: "<gold>Withdraw from bank"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FFC352>Withdraw from bank"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   fly:
     material: FEATHER
     slot: 26
-    display-name: "<aqua>Island flight"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to toggle"]
+    display-name: "<#FF9100>Island flight"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to toggle"]
   all-permissions:
     material: NETHER_STAR
     slot: 31
-    display-name: "<light_purple>All permissions"
-    lore-enabled: ["<gray>Status: %status%", "<yellow>Click to grant all individual permissions"]
-    lore-disabled: ["<gray>Status: %status%", "<yellow>Click to remove all individual permissions"]
+    display-name: "<#FF3D00>All permissions"
+    lore-enabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to grant all individual permissions"]
+    lore-disabled: ["<#CACACA>Status: <#FFC352>%status%", "<#FCE83F>Click to remove all individual permissions"]

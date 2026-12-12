@@ -1,6 +1,7 @@
 package com.corebound.thecore;
 
 import com.corebound.thecore.command.CoreCommand;
+import com.corebound.thecore.command.SpawnCommand;
 import com.corebound.thecore.economy.CurrencyAccount;
 import com.corebound.thecore.economy.EconomyCommand;
 import com.corebound.thecore.economy.EconomyRepository;
@@ -50,6 +51,7 @@ import com.corebound.thecore.listener.IslandListener;
 import com.corebound.thecore.listener.IslandUpgradeListener;
 import com.corebound.thecore.message.Messages;
 import com.corebound.thecore.placeholder.CoreboundPlaceholderExpansion;
+import com.corebound.thecore.world.SpawnService;
 import com.corebound.thecore.world.VoidChunkGenerator;
 import java.io.File;
 import java.io.IOException;
@@ -85,6 +87,7 @@ public final class TheCorePlugin extends JavaPlugin {
     private MiningExhaustionListener miningExhaustionListener;
     private EconomyRewardService economyRewardService;
     private Messages messages;
+    private SpawnService spawnService;
     private IslandSounds sounds;
     private IslandMenuManager menus;
     private IslandTopMenu topMenu;
@@ -157,6 +160,7 @@ public final class TheCorePlugin extends JavaPlugin {
                 new File(getDataFolder(), "lang"),
                 this,
                 getConfig().getString("lang", "EN_en"));
+        spawnService = new SpawnService(this);
         try {
             economyService = new EconomyService(
                     this, new EconomyRepository(new File(getDataFolder(), "data/economies.yml")), messages);
@@ -184,7 +188,7 @@ public final class TheCorePlugin extends JavaPlugin {
         }
 
         sounds = new IslandSounds(this, messages);
-        islandService = new IslandService(this, islandWorld, islandRepository, messages, sounds);
+        islandService = new IslandService(this, islandWorld, islandRepository, messages, sounds, spawnService);
         islandBankService = new IslandBankService(
                 this,
                 new IslandBankRepository(new File(getDataFolder(), "data/banks.yml")),
@@ -322,6 +326,7 @@ public final class TheCorePlugin extends JavaPlugin {
                 new File(getDataFolder(), "gui/essences/materials.yml"));
         ShopMenu shopMenu = new ShopMenu(economyService, messages);
         EconomyCommand economyCommand = new EconomyCommand(economyService, messages, shopMenu);
+        SpawnCommand spawnCommand = new SpawnCommand(spawnService, messages);
         CoreCommand coreCommand = new CoreCommand(
                 this, islandService, islandRepository, messages, menus, topMenu, upgradeMenu,
                 islandBankMenu, essenceInfoMenu, economyService);
@@ -341,6 +346,11 @@ public final class TheCorePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        if (getCommand("spawn") == null || getCommand("setspawn") == null) {
+            getLogger().severe("The /spawn or /setspawn command is missing from plugin.yml.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         getCommand("is").setExecutor(coreCommand);
         getCommand("is").setTabCompleter(coreCommand);
         getCommand("core").setExecutor(coreCommand);
@@ -349,10 +359,14 @@ public final class TheCorePlugin extends JavaPlugin {
             getCommand(commandName).setExecutor(economyCommand);
             getCommand(commandName).setTabCompleter(economyCommand);
         }
+        getCommand("spawn").setExecutor(spawnCommand);
+        getCommand("spawn").setTabCompleter(spawnCommand);
+        getCommand("setspawn").setExecutor(spawnCommand);
+        getCommand("setspawn").setTabCompleter(spawnCommand);
         getServer().getPluginManager().registerEvents(shopMenu, this);
         getServer().getPluginManager().registerEvents(economyService, this);
         getServer().getPluginManager().registerEvents(
-                new IslandListener(this, islandService, messages), this);
+                new IslandListener(this, islandService, messages, spawnService), this);
         getServer().getPluginManager().registerEvents(
                 new CorePlaceListener(
                         this, coreService, pylonService, condenserService, cropGeneratorService, batteryService), this);
@@ -502,6 +516,7 @@ public final class TheCorePlugin extends JavaPlugin {
 
         reloadConfig();
         validateIslandSpacing();
+        spawnService.reload();
         islandService.reloadConfiguration();
         islandUpgradeService.reloadConfiguration();
         messages.reload(getConfig().getString("lang", "EN_en"));

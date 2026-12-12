@@ -1,24 +1,24 @@
 menu:
-  title: "<dark_gray>Shovel Mastery"
+  title: "<#FF3D00><bold>Shovel Mastery</bold>"
   rows: 6
   panel: BROWN_STAINED_GLASS_PANE
   back-slot: 49
   back-material: ARROW
-  back-name: "<red>Close"
-  active-header: "<dark_gray><strikethrough>--------------------"
-  active-line: "<gray>%name%: <green>%level%<gray>/<green>%max%"
+  back-name: "<#FF5555>Close"
+  active-header: "<#555555><strikethrough>--------------------"
+  active-line: "<#FFC352>%name%<#CACACA>: <#FFC352>%level%<#CACACA>/<#FFC352>%max%"
   status:
-    available: "<yellow>Click to upgrade."
-    max-level: "<green>Maximum level reached."
-    cost: "<gray>Cost: <aqua>%mineral% Mineral Essence <gray>+ <green>%vegetal% Vegetal Essence"
+    available: "<#FCE83F>Click to upgrade."
+    max-level: "<#FF9100>Maximum level reached."
+    cost: "<#CACACA>Cost: <#FFC352>%mineral%<#FF9100> Mineral Essence <#CACACA>+ <#FFC352>%vegetal%<#FF9100> Vegetal Essence"
 items:
   efficiency:
     material: IRON_SHOVEL
     slot: 21
-    display-name: "<aqua>Efficiency <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF9100>Efficiency <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Dig blocks faster."
-      - "<gray>Applies vanilla Efficiency."
+      - "<#CACACA>Dig blocks faster."
+      - "<#F2F2F2>Applies vanilla Efficiency."
       - ""
       - "%cost%"
       - "%status%"
@@ -27,14 +27,14 @@ items:
     cost-multiplier: 1.65
     max-level: 10
     active-description:
-      - "<gray>Applies vanilla Efficiency."
+      - "<#F2F2F2>Applies vanilla Efficiency."
   durability:
     material: ANVIL
     slot: 22
-    display-name: "<gold>Durability <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Durability <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Reduces durability loss."
-      - "<gray>Applies vanilla Unbreaking."
+      - "<#F2F2F2>Reduces durability loss."
+      - "<#F2F2F2>Applies vanilla Unbreaking."
       - ""
       - "%cost%"
       - "%status%"
@@ -43,14 +43,14 @@ items:
     cost-multiplier: 1.65
     max-level: 10
     active-description:
-      - "<gray>Applies vanilla Unbreaking."
+      - "<#F2F2F2>Applies vanilla Unbreaking."
   mending:
     material: EXPERIENCE_BOTTLE
     slot: 23
-    display-name: "<light_purple>Mending <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF3D00>Mending <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Repairs this shovel using collected XP."
-      - "<gray>Applies vanilla Mending."
+      - "<#F2F2F2>Repairs this shovel using collected XP."
+      - "<#F2F2F2>Applies vanilla Mending."
       - ""
       - "%cost%"
       - "%status%"
@@ -59,14 +59,14 @@ items:
     cost-multiplier: 1.75
     max-level: 1
     active-description:
-      - "<gray>Repairs this shovel using collected XP."
+      - "<#F2F2F2>Repairs this shovel using collected XP."
   silk-touch:
     material: GLASS
     slot: 30
-    display-name: "<yellow>Silk Touch <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Silk Touch <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Collect blocks themselves when possible."
-      - "<gray>Applies vanilla Silk Touch."
+      - "<#F2F2F2>Collect blocks themselves when possible."
+      - "<#F2F2F2>Applies vanilla Silk Touch."
       - ""
       - "%cost%"
       - "%status%"
@@ -75,4 +75,4 @@ items:
     cost-multiplier: 1.8
     max-level: 1
     active-description:
-      - "<gray>Applies vanilla Silk Touch."
+      - "<#F2F2F2>Applies vanilla Silk Touch."

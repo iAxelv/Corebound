@@ -1,18 +1,18 @@
 section:
   size: 54
-  title: "<dark_green>Shop: <section>"
+  title: "<#FF3D00><bold>Shop: <section></bold>"
   previous-slot: 45
   previous-material: ARROW
   page-indicator-slot: 48
   page-indicator-material: PAPER
   back-slot: 49
   back-material: ARROW
-  back-name: "<yellow>Back to sections"
+  back-name: "<#FFC352>Back to sections"
   next-slot: 53
   next-material: ARROW
 quantity:
   size: 54
-  title: "<dark_green>Choose quantity"
+  title: "<#FF3D00><bold>Choose quantity</bold>"
   panels:
     outer-frame:
       material: GRAY_STAINED_GLASS_PANE
@@ -21,7 +21,7 @@ quantity:
       slots: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 17, 18, 26, 27, 35, 36, 44, 45, 46, 47, 48, 50, 51, 52, 53]
   close-slot: 49
   close-material: ARROW
-  close-name: "<red>Close"
+  close-name: "<#FF5555>Close"
   close-lore: []
   item-slot: 22
   decrease-64-slot: 18
@@ -38,17 +38,17 @@ quantity:
   buy-material: LIME_WOOL
   cancel-slot: 30
   cancel-material: RED_WOOL
-  amount-name: "<yellow>Quantity: <white><amount>"
-  price-lore: "<gray>Total: <gold><price>"
-  buy-name: "<green>Buy"
-  buy-lore: "<gray>Total: <gold><price>"
-  cancel-name: "<red>Cancel"
-  stacks-name: "<aqua>Choose stacks"
-  decrease-name: "<red>-<amount>"
-  increase-name: "<green>+<amount>"
+  amount-name: "<#FFC352>Quantity: <#FFC352><amount>"
+  price-lore: "<#CACACA>Total: <#FFC352><price>"
+  buy-name: "<#FF9100>Buy"
+  buy-lore: "<#CACACA>Total: <#FFC352><price>"
+  cancel-name: "<#FF5555>Cancel"
+  stacks-name: "<#FF9100>Choose stacks"
+  decrease-name: "<#FF5555>-<#FFC352><amount>"
+  increase-name: "<#FF9100>+<#FFC352><amount>"
 stacks:
   size: 18
-  title: "<dark_green>Choose stacks"
+  title: "<#FF3D00><bold>Choose stacks</bold>"
   panels:
     empty-row:
       material: GRAY_STAINED_GLASS_PANE
@@ -56,7 +56,7 @@ stacks:
       lore: []
       slots: [9, 10, 11, 12, 14, 15, 16, 17]
   slots: [0, 1, 2, 3, 4, 5, 6, 7, 8]
-  stack-name: "<yellow><stacks> stack(s) - <amount> items"
+  stack-name: "<#FFC352><stacks> stack(s) - <amount> items"
   cancel-slot: 13
   cancel-material: ARROW
-  cancel-name: "<yellow>Back"
+  cancel-name: "<#FFC352>Back"

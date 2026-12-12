@@ -1,27 +1,27 @@
 menu:
-  title: "<dark_gray>Hoes Mastery"
+  title: "<#FF3D00><bold>Hoes Mastery</bold>"
   rows: 6
   panel: LIME_STAINED_GLASS_PANE
   back-slot: 49
   back-material: ARROW
-  back-name: "<red>Close"
-  active-header: "<dark_gray><strikethrough>--------------------"
-  active-line: "<gray>%name%: <green>%level%<gray>/<green>%max%"
-  active-chance-line: "<gray>Extra crop drop chance: <yellow>%chance%%"
-  active-area-line: "<gray>Harvest area: <yellow>%area%x%area%"
+  back-name: "<#FF5555>Close"
+  active-header: "<#555555><strikethrough>--------------------"
+  active-line: "<#FFC352>%name%<#CACACA>: <#FFC352>%level%<#CACACA>/<#FFC352>%max%"
+  active-chance-line: "<#CACACA>Extra crop drop chance: <#FFC352>%chance%%"
+  active-area-line: "<#CACACA>Harvest area: <#FFC352>%area%x%area%"
   status:
-    available: "<yellow>Click to upgrade."
-    max-level: "<green>Maximum level reached."
-    cost: "<gray>Cost: <aqua>%mineral% Mineral Essence <gray>+ <green>%vegetal% Vegetal Essence"
+    available: "<#FCE83F>Click to upgrade."
+    max-level: "<#FF9100>Maximum level reached."
+    cost: "<#CACACA>Cost: <#FFC352>%mineral%<#FF9100> Mineral Essence <#CACACA>+ <#FFC352>%vegetal%<#FF9100> Vegetal Essence"
 items:
   efficiency:
     material: GOLDEN_HOE
     slot: 21
-    display-name: "<aqua>Efficiency <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF9100>Efficiency <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Chance to duplicate crop drops."
-      - "<gray>Current chance: <yellow>%chance%%"
-      - "<dark_gray>This is custom mastery, not vanilla Efficiency."
+      - "<#F2F2F2>Chance to duplicate crop drops."
+      - "<#CACACA>Current chance: <#FFC352>%chance%%"
+      - "<#CACACA>This is custom mastery, not vanilla Efficiency."
       - ""
       - "%cost%"
       - "%status%"
@@ -30,14 +30,14 @@ items:
     cost-multiplier: 1.65
     max-level: 10
     active-description:
-      - "<gray>Extra crop drop chance: <yellow>%chance%%"
+      - "<#CACACA>Extra crop drop chance: <#FFC352>%chance%%"
   repair:
     material: EXPERIENCE_BOTTLE
     slot: 22
-    display-name: "<light_purple>Repair <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF3D00>Repair <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Mends this hoe with collected XP."
-      - "<gray>Uses the Mending enchantment."
+      - "<#F2F2F2>Mends this hoe with collected XP."
+      - "<#F2F2F2>Uses the Mending enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -46,14 +46,14 @@ items:
     cost-multiplier: 1.75
     max-level: 1
     active-description:
-      - "<gray>Mends this hoe with collected XP."
+      - "<#F2F2F2>Mends this hoe with collected XP."
   durability:
     material: ANVIL
     slot: 23
-    display-name: "<gold>Durability <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Durability <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Reduces the chance of losing durability."
-      - "<gray>Uses the Unbreaking enchantment."
+      - "<#F2F2F2>Reduces the chance of losing durability."
+      - "<#F2F2F2>Uses the Unbreaking enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -62,14 +62,14 @@ items:
     cost-multiplier: 1.65
     max-level: 10
     active-description:
-      - "<gray>Reduces the chance of losing durability."
+      - "<#F2F2F2>Reduces the chance of losing durability."
   telekinesis:
     material: HOPPER
     slot: 30
-    display-name: "<yellow>Telekinesis <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Telekinesis <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Harvest drops go straight"
-      - "<gray>into your inventory."
+      - "<#CACACA>Harvest drops go straight"
+      - "<#F2F2F2>into your inventory."
       - ""
       - "%cost%"
       - "%status%"
@@ -78,16 +78,16 @@ items:
     cost-multiplier: 1.8
     max-level: 1
     active-description:
-      - "<gray>Harvest drops go straight"
-      - "<gray>into your inventory."
+      - "<#CACACA>Harvest drops go straight"
+      - "<#F2F2F2>into your inventory."
   area:
     material: CRAFTING_TABLE
     slot: 32
-    display-name: "<green>Area <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF9100>Area <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Harvest mature crops in an area."
-      - "<gray>Current area: <yellow>%area%x%area%"
-      - "<gray>Level 0: 1x1; level 4: 5x5."
+      - "<#F2F2F2>Harvest mature crops in an area."
+      - "<#CACACA>Current area: <#FFC352>%area%x%area%"
+      - "<#F2F2F2>Level 0: 1x1; level 4: 5x5."
       - ""
       - "%cost%"
       - "%status%"
@@ -96,14 +96,14 @@ items:
     cost-multiplier: 2.0
     max-level: 4
     active-description:
-      - "<gray>Harvest area: <yellow>%area%x%area%"
+      - "<#CACACA>Harvest area: <#FFC352>%area%x%area%"
   extra-drop:
     material: EMERALD
     slot: 31
-    display-name: "<green>Extra Drop <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF9100>Extra Drop <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Chance to duplicate crop drops."
-      - "<gray>Current chance: <yellow>%chance%%"
+      - "<#F2F2F2>Chance to duplicate crop drops."
+      - "<#CACACA>Current chance: <#FFC352>%chance%%"
       - ""
       - "%cost%"
       - "%status%"
@@ -113,4 +113,4 @@ items:
     max-level: 10
     chances: [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0]
     active-description:
-      - "<gray>Chance to duplicate crop drops: <yellow>%chance%%"
+      - "<#CACACA>Chance to duplicate crop drops: <#FFC352>%chance%%"

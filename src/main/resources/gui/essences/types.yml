@@ -1,38 +1,38 @@
 menu:
   rows: 6
-  title: "<dark_aqua>Essence sacrifice values"
+  title: "<#FF3D00><bold>Essence sacrifice values</bold>"
   panel: GRAY_STAINED_GLASS_PANE
   panel-name: " "
   close-slot: 49
   close:
     material: ARROW
-    name: "<red>Close"
+    name: "<#FF5555>Close"
   types:
     ores:
       slot: 20
       material: DIAMOND_ORE
-      name: "<aqua>Mineral Essence"
+      name: "<#FF9100>Mineral Essence"
       lore:
-        - "<gray>Materials: <yellow>%count%"
-        - "<yellow>Click to view accepted materials."
+        - "<#CACACA>Materials: <#FFC352>%count%"
+        - "<#FCE83F>Click to view accepted materials."
     vegetals:
       slot: 22
       material: WHEAT
-      name: "<green>Vegetal Essence"
+      name: "<#FF9100>Vegetal Essence"
       lore:
-        - "<gray>Materials: <yellow>%count%"
-        - "<yellow>Click to view accepted materials."
+        - "<#CACACA>Materials: <#FFC352>%count%"
+        - "<#FCE83F>Click to view accepted materials."
     hostiles:
       slot: 24
       material: BONE
-      name: "<dark_red>Hostile Essence"
+      name: "<#FF5555>Hostile Essence"
       lore:
-        - "<gray>Materials: <yellow>%count%"
-        - "<yellow>Click to view accepted materials."
+        - "<#CACACA>Materials: <#FFC352>%count%"
+        - "<#FCE83F>Click to view accepted materials."
     arboreal:
       slot: 31
       material: OAK_LOG
-      name: "<gold>Arboreal Essence"
+      name: "<#FFC352>Arboreal Essence"
       lore:
-        - "<gray>Materials: <yellow>%count%"
-        - "<yellow>Click to view accepted materials."
+        - "<#CACACA>Materials: <#FFC352>%count%"
+        - "<#FCE83F>Click to view accepted materials."

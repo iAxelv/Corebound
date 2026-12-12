@@ -31,24 +31,24 @@ condenser:
     energy-cost-per-level: 0.5
   runes:
     empty-slot:
-      display-name: "<aqua>Rune Slot"
+      display-name: "<#FF9100>Rune Slot"
       lore:
-        - "<gray>Shift-click a Rune in your inventory"
-        - "<gray>to install it."
+        - "<#CACACA>Shift-click a Rune in your inventory"
+        - "<#CACACA>to install it."
         - ""
-        - "<gray>Click an installed Rune"
-        - "<gray>to return it to your inventory."
+        - "<#CACACA>Click an installed Rune"
+        - "<#F2F2F2>to return it to your inventory."
     menu:
-      locked-name: "<red>Upgrade Locked"
+      locked-name: "<#FF5555>Upgrade Locked"
       locked-lore:
-        - "<red>Requires Condenser level <yellow>%required_level%<red>."
-        - "<gray>Slots after upgrade: <yellow>%slots_current% <gray>→ <yellow>%slots_next%"
-      unlocked-name: "<green>Slot Unlocked"
+        - "<#FF5555>Requires Condenser level <#FFC352>%required_level%<#FF5555>."
+        - "<#CACACA>Slots after upgrade: <#FFC352>%slots_current% <#CACACA>→ <#FFC352>%slots_next%"
+      unlocked-name: "<#FF9100>Slot Unlocked"
       unlocked-lore:
-        - "<gray>Slots unlocked: <yellow>%slots_current%"
-      max-name: "<green>Rune Slots Maxed"
+        - "<#CACACA>Slots unlocked: <#FFC352>%slots_current%"
+      max-name: "<#FF9100>Rune Slots Maxed"
       max-lore:
-        - "<gray>The Condenser already has all three slots."
+        - "<#F2F2F2>The Condenser already has all three slots."
     slot-required-level:
       '2': 3
       '3': 6

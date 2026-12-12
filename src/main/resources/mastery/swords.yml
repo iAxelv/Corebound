@@ -1,24 +1,24 @@
 menu:
-  title: "<dark_gray>Sword Mastery"
+  title: "<#FF3D00><bold>Sword Mastery</bold>"
   rows: 6
   panel: RED_STAINED_GLASS_PANE
   back-slot: 49
   back-material: ARROW
-  back-name: "<red>Close"
-  active-header: "<dark_gray><strikethrough>--------------------"
-  active-line: "<gray>%name%: <green>%level%<gray>/<green>%max%"
+  back-name: "<#FF5555>Close"
+  active-header: "<#555555><strikethrough>--------------------"
+  active-line: "<#FFC352>%name%<#CACACA>: <#FFC352>%level%<#CACACA>/<#FFC352>%max%"
   status:
-    available: "<yellow>Click to upgrade."
-    max-level: "<green>Maximum level reached."
-    cost: "<gray>Cost: <aqua>%mineral% Mineral Essence <gray>+ <dark_red>%hostile% Hostile Essence"
+    available: "<#FCE83F>Click to upgrade."
+    max-level: "<#FF9100>Maximum level reached."
+    cost: "<#CACACA>Cost: <#FFC352>%mineral%<#FF9100> Mineral Essence <#CACACA>+ <#FFC352>%hostile%<#FF5555> Hostile Essence"
 items:
   sharpness:
     material: IRON_SWORD
     slot: 20
-    display-name: "<red>Sharpness <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF5555>Sharpness <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Increases damage against enemies."
-      - "<gray>Applies the vanilla Sharpness enchantment."
+      - "<#F2F2F2>Increases damage against enemies."
+      - "<#F2F2F2>Applies the vanilla Sharpness enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -27,14 +27,14 @@ items:
     cost-multiplier: 1.65
     max-level: 10
     active-description:
-      - "<gray>Increases damage against enemies."
+      - "<#F2F2F2>Increases damage against enemies."
   fire-aspect:
     material: FLINT_AND_STEEL
     slot: 21
-    display-name: "<gold>Fire Aspect <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Fire Aspect <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Sets enemies on fire when hit."
-      - "<gray>Applies the vanilla Fire Aspect enchantment."
+      - "<#F2F2F2>Sets enemies on fire when hit."
+      - "<#F2F2F2>Applies the vanilla Fire Aspect enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -43,14 +43,14 @@ items:
     cost-multiplier: 1.7
     max-level: 2
     active-description:
-      - "<gray>Sets enemies on fire when hit."
+      - "<#F2F2F2>Sets enemies on fire when hit."
   looting:
     material: ROTTEN_FLESH
     slot: 22
-    display-name: "<green>Looting <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF9100>Looting <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Increases drops from slain enemies."
-      - "<gray>Applies the vanilla Looting enchantment."
+      - "<#F2F2F2>Increases drops from slain enemies."
+      - "<#F2F2F2>Applies the vanilla Looting enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -59,15 +59,15 @@ items:
     cost-multiplier: 1.7
     max-level: 10
     active-description:
-      - "<gray>Increases drops from slain enemies."
+      - "<#F2F2F2>Increases drops from slain enemies."
   knockback:
     material: PISTON
     slot: 23
-    display-name: "<yellow>Knockback <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Knockback <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Pushes enemies back when hit."
-      - "<gray>Applies the vanilla Knockback enchantment."
-      - "<gray>Kept at level 2 to avoid excessive push."
+      - "<#F2F2F2>Pushes enemies back when hit."
+      - "<#F2F2F2>Applies the vanilla Knockback enchantment."
+      - "<#F2F2F2>Kept at level 2 to avoid excessive push."
       - ""
       - "%cost%"
       - "%status%"
@@ -76,14 +76,14 @@ items:
     cost-multiplier: 1.75
     max-level: 2
     active-description:
-      - "<gray>Pushes enemies back when hit."
+      - "<#F2F2F2>Pushes enemies back when hit."
   mending:
     material: EXPERIENCE_BOTTLE
     slot: 24
-    display-name: "<light_purple>Mending <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF3D00>Mending <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Repairs this sword using collected XP."
-      - "<gray>Applies the vanilla Mending enchantment."
+      - "<#F2F2F2>Repairs this sword using collected XP."
+      - "<#F2F2F2>Applies the vanilla Mending enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -92,14 +92,14 @@ items:
     cost-multiplier: 1.8
     max-level: 1
     active-description:
-      - "<gray>Repairs this sword using collected XP."
+      - "<#F2F2F2>Repairs this sword using collected XP."
   sweeping:
     material: IRON_INGOT
     slot: 29
-    display-name: "<aqua>Sweeping Edge <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF9100>Sweeping Edge <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Increases sweeping attack damage."
-      - "<gray>Applies the vanilla Sweeping Edge enchantment."
+      - "<#F2F2F2>Increases sweeping attack damage."
+      - "<#F2F2F2>Applies the vanilla Sweeping Edge enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -108,14 +108,14 @@ items:
     cost-multiplier: 1.75
     max-level: 10
     active-description:
-      - "<gray>Increases sweeping attack damage."
+      - "<#F2F2F2>Increases sweeping attack damage."
   durability:
     material: ANVIL
     slot: 30
-    display-name: "<gold>Durability <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Durability <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Reduces the chance of losing durability."
-      - "<gray>Applies the vanilla Unbreaking enchantment."
+      - "<#F2F2F2>Reduces the chance of losing durability."
+      - "<#F2F2F2>Applies the vanilla Unbreaking enchantment."
       - ""
       - "%cost%"
       - "%status%"
@@ -124,14 +124,14 @@ items:
     cost-multiplier: 1.65
     max-level: 10
     active-description:
-      - "<gray>Reduces the chance of losing durability."
+      - "<#F2F2F2>Reduces the chance of losing durability."
   telekinesis:
     material: HOPPER
     slot: 32
-    display-name: "<yellow>Telekinesis <gray>[Lv. %level%/%max%]"
+    display-name: "<#FFC352>Telekinesis <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Mob drops go directly into"
-      - "<gray>your inventory."
+      - "<#CACACA>Mob drops go directly into"
+      - "<#CACACA>your inventory."
       - ""
       - "%cost%"
       - "%status%"
@@ -140,14 +140,14 @@ items:
     cost-multiplier: 1.8
     max-level: 1
     active-description:
-      - "<gray>Mob drops go directly into your inventory."
+      - "<#F2F2F2>Mob drops go directly into your inventory."
   extra-drop:
     material: EMERALD
     slot: 31
-    display-name: "<green>Extra Drop <gray>[Lv. %level%/%max%]"
+    display-name: "<#FF9100>Extra Drop <#CACACA>[Lv. <#FFC352>%level%/%max%<#CACACA>]"
     lore:
-      - "<gray>Chance to duplicate drops from slain enemies."
-      - "<gray>Current chance: <yellow>%chance%%"
+      - "<#F2F2F2>Chance to duplicate drops from slain enemies."
+      - "<#CACACA>Current chance: <#FFC352>%chance%%"
       - ""
       - "%cost%"
       - "%status%"
@@ -157,4 +157,4 @@ items:
     max-level: 10
     chances: [5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0]
     active-description:
-      - "<gray>Chance to duplicate mob drops: <yellow>%chance%%"
+      - "<#CACACA>Chance to duplicate mob drops: <#FFC352>%chance%%"

@@ -28,6 +28,14 @@ commands:
     description: Sell all configured shop items from your inventory
     usage: /sell
     permission: thecore.economy.sell
+  spawn:
+    description: Teleport to the global spawn
+    usage: /spawn
+    permission: thecore.spawn
+  setspawn:
+    description: Set the global spawn at your current position
+    usage: /setspawn
+    permission: thecore.admin
 permissions:
   thecore.*:
     description: Allows staff to bypass island protection and closed-island access
@@ -37,6 +45,7 @@ permissions:
       thecore.build: true
       thecore.bypass: true
       thecore.island: true
+      thecore.spawn: true
       thecore.economy.balance.others: true
       thecore.economy.sell: true
   thecore.admin:
@@ -44,6 +53,9 @@ permissions:
     default: op
   thecore.island:
     description: Allows use of island commands
+    default: true
+  thecore.spawn:
+    description: Allows use of the /spawn command
     default: true
   thecore.economy.balance.others:
     description: Allows viewing another player's balance
