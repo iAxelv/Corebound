@@ -36,6 +36,27 @@ spawn:
   yaw: 0.0
   pitch: 0.0
 
+# Warmup shared by /spawn, /tpa and future teleports. A warmup of 0 teleports instantly.
+# Moving to a different block (or disconnecting) cancels a pending teleport; turning the
+# head does not. /core reload applies changes without restarting.
+teleport:
+  warmup-seconds: 3
+  cancel-on-move: true
+
+# Teleport requests (/tpa). Requests expire automatically and are never persisted.
+tpa:
+  request-seconds: 60
+
+# Player homes (/sethome, /home, /delhome, /homes). Every player starts with
+# homes.default-limit homes. Extra capacity is sold or granted with permissions:
+# give thecore.homes.limit.2, thecore.homes.limit.3, ... up to homes.max-limit and
+# the highest granted value wins (limit.1 is not scanned; use default-limit for it).
+# Example store command: lp user <player> permission set thecore.homes.limit.3 true
+# See docs/ranks-benefits.md. Current highest rank (Zeus) = 15 homes.
+homes:
+  default-limit: 1
+  max-limit: 15
+
 island-upgrades:
   radius:
     max-level: 5

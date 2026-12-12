@@ -13,6 +13,7 @@ Documentación funcional y técnica del plugin **Corebound**, un modo incrementa
 | [Estructuras y sistemas](structures.md) | Resonance Core, pylons, runas/celdas, Matter Condenser, cultivos, baterías y árbol astral. |
 | [Configuración](configuration.md) | Recursos predeterminados, archivos de datos, claves y restricciones. |
 | [Comandos](commands.md) | Sintaxis y permisos de `/is` y `/core`. |
+| [Rangos y beneficios](ranks-benefits.md) | Orden de rangos, permisos reales, capacidad de homes y qué se puede vender (y qué no). |
 | [Desarrollo](development.md) | Requisitos, compilación, pruebas, servidor local y pautas de cambio. |
 | [Modelos](models/README.md) | Índice de documentación de assets/modelos. |
 | [Glosario](glossary.md) | Vocabulario inglés/español del juego y del código. |

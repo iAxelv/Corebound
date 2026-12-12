@@ -30,7 +30,7 @@ crop-generator:
       '3': 6
   menus:
     main:
-      title: "<#FF3D00><bold>Crop Catalyst</bold>"
+      title: "<black>Crop Catalyst"
       slots:
         info: 4
         state: 20
@@ -76,7 +76,7 @@ crop-generator:
         material: ARROW
         name: "<#FF5555>Close"
     runes:
-      title: "<#FF3D00><bold>Catalyst Runes</bold>"
+      title: "<black>Catalyst Runes"
       progression-slot: 22
       back-slot: 26
       slot-layout:

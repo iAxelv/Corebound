@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
@@ -99,7 +100,8 @@ public final class ShopMenu implements Listener {
         YamlConfiguration layout = economy.layoutConfig();
         YamlConfiguration sections = economy.sectionConfig();
         String sectionName = sections.getString("sections." + section + ".display-name", section);
-        String title = layout.getString("section.title", "Shop: <section>").replace("<section>", sectionName);
+        String plainSectionName = PlainTextComponentSerializer.plainText().serialize(Messages.parse(sectionName));
+        String title = layout.getString("section.title", "Shop: <section>").replace("<section>", plainSectionName);
         int size = layout.getInt("section.size", 54);
         if (size < 18 || size > 54 || size % 9 != 0) size = 54;
         int contentSlots = size - 9;

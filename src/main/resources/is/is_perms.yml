@@ -1,5 +1,5 @@
-title: "<#FF3D00><bold>Island Permissions</bold>"
-user-title: "<#FF3D00><bold>Permissions: <#FFC352>%user%</bold>"
+title: "<black>Island Permissions"
+user-title: "<black>Permissions: %user%"
 rows: 4
 enabled-text: "<#FF9100>Enabled"
 disabled-text: "<#FF5555>Disabled"

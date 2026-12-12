@@ -1,5 +1,5 @@
 menu:
-  title: "<#FF3D00><bold>Pickaxe Mastery</bold>"
+  title: "<black>Pickaxe Mastery"
   rows: 6
   panel: PURPLE_STAINED_GLASS_PANE
   back-slot: 49

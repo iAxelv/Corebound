@@ -1,7 +1,9 @@
 package com.corebound.thecore;
 
 import com.corebound.thecore.command.CoreCommand;
+import com.corebound.thecore.command.HomeCommand;
 import com.corebound.thecore.command.SpawnCommand;
+import com.corebound.thecore.command.TeleportCommand;
 import com.corebound.thecore.economy.CurrencyAccount;
 import com.corebound.thecore.economy.EconomyCommand;
 import com.corebound.thecore.economy.EconomyRepository;
@@ -14,6 +16,8 @@ import com.corebound.thecore.gui.IslandTopMenu;
 import com.corebound.thecore.gui.IslandUpgradeMenu;
 import com.corebound.thecore.gui.IslandBankMenu;
 import com.corebound.thecore.gui.EssenceInfoMenu;
+import com.corebound.thecore.home.HomeRepository;
+import com.corebound.thecore.home.HomeService;
 import com.corebound.thecore.incremental.CorePlaceListener;
 import com.corebound.thecore.incremental.CoreRepository;
 import com.corebound.thecore.incremental.CoreService;
@@ -51,7 +55,9 @@ import com.corebound.thecore.listener.IslandListener;
 import com.corebound.thecore.listener.IslandUpgradeListener;
 import com.corebound.thecore.message.Messages;
 import com.corebound.thecore.placeholder.CoreboundPlaceholderExpansion;
+import com.corebound.thecore.player.PlayerPreferencesRepository;
 import com.corebound.thecore.world.SpawnService;
+import com.corebound.thecore.world.TeleportService;
 import com.corebound.thecore.world.VoidChunkGenerator;
 import java.io.File;
 import java.io.IOException;
@@ -88,6 +94,11 @@ public final class TheCorePlugin extends JavaPlugin {
     private EconomyRewardService economyRewardService;
     private Messages messages;
     private SpawnService spawnService;
+    private TeleportService teleportService;
+    private HomeRepository homeRepository;
+    private HomeService homeService;
+    private PlayerPreferencesRepository preferencesRepository;
+    private TeleportCommand teleportCommand;
     private IslandSounds sounds;
     private IslandMenuManager menus;
     private IslandTopMenu topMenu;
@@ -188,7 +199,12 @@ public final class TheCorePlugin extends JavaPlugin {
         }
 
         sounds = new IslandSounds(this, messages);
+        teleportService = new TeleportService(this, messages);
+        preferencesRepository = new PlayerPreferencesRepository(
+                new File(getDataFolder(), "data/preferences.yml"), this);
         islandService = new IslandService(this, islandWorld, islandRepository, messages, sounds, spawnService);
+        homeRepository = new HomeRepository(new File(getDataFolder(), "data/homes.yml"));
+        homeService = new HomeService(this, homeRepository);
         islandBankService = new IslandBankService(
                 this,
                 new IslandBankRepository(new File(getDataFolder(), "data/banks.yml")),
@@ -326,7 +342,12 @@ public final class TheCorePlugin extends JavaPlugin {
                 new File(getDataFolder(), "gui/essences/materials.yml"));
         ShopMenu shopMenu = new ShopMenu(economyService, messages);
         EconomyCommand economyCommand = new EconomyCommand(economyService, messages, shopMenu);
-        SpawnCommand spawnCommand = new SpawnCommand(spawnService, messages);
+        SpawnCommand spawnCommand = new SpawnCommand(spawnService, teleportService, messages);
+        HomeCommand homeCommand = new HomeCommand(
+                this, islandService, homeService, teleportService, messages);
+        TeleportCommand teleportCommand = new TeleportCommand(
+                this, messages, teleportService, preferencesRepository);
+        this.teleportCommand = teleportCommand;
         CoreCommand coreCommand = new CoreCommand(
                 this, islandService, islandRepository, messages, menus, topMenu, upgradeMenu,
                 islandBankMenu, essenceInfoMenu, economyService);
@@ -351,6 +372,18 @@ public final class TheCorePlugin extends JavaPlugin {
             getServer().getPluginManager().disablePlugin(this);
             return;
         }
+        if (getCommand("tpa") == null || getCommand("tpaccept") == null
+                || getCommand("tpdeny") == null || getCommand("tptoggle") == null) {
+            getLogger().severe("One or more teleport request commands are missing from plugin.yml.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
+        if (getCommand("sethome") == null || getCommand("home") == null
+                || getCommand("delhome") == null || getCommand("homes") == null) {
+            getLogger().severe("One or more home commands are missing from plugin.yml.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
         getCommand("is").setExecutor(coreCommand);
         getCommand("is").setTabCompleter(coreCommand);
         getCommand("core").setExecutor(coreCommand);
@@ -363,6 +396,16 @@ public final class TheCorePlugin extends JavaPlugin {
         getCommand("spawn").setTabCompleter(spawnCommand);
         getCommand("setspawn").setExecutor(spawnCommand);
         getCommand("setspawn").setTabCompleter(spawnCommand);
+        for (String commandName : java.util.List.of("tpa", "tpaccept", "tpdeny", "tptoggle")) {
+            getCommand(commandName).setExecutor(teleportCommand);
+            getCommand(commandName).setTabCompleter(teleportCommand);
+        }
+        for (String commandName : java.util.List.of("sethome", "home", "delhome", "homes")) {
+            getCommand(commandName).setExecutor(homeCommand);
+            getCommand(commandName).setTabCompleter(homeCommand);
+        }
+        getServer().getPluginManager().registerEvents(teleportService, this);
+        getServer().getPluginManager().registerEvents(teleportCommand, this);
         getServer().getPluginManager().registerEvents(shopMenu, this);
         getServer().getPluginManager().registerEvents(economyService, this);
         getServer().getPluginManager().registerEvents(
@@ -420,6 +463,23 @@ public final class TheCorePlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (teleportService != null) {
+            teleportService.cancelAll();
+        }
+        if (preferencesRepository != null) {
+            try {
+                preferencesRepository.flush();
+            } catch (IOException exception) {
+                getLogger().severe("Could not save player preferences: " + exception.getMessage());
+            }
+        }
+        if (homeService != null) {
+            try {
+                homeService.flush();
+            } catch (IOException exception) {
+                getLogger().severe("Could not save player homes: " + exception.getMessage());
+            }
+        }
         if (placeholderExpansion != null) {
             if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
                 placeholderExpansion.unregister();
@@ -517,6 +577,11 @@ public final class TheCorePlugin extends JavaPlugin {
         reloadConfig();
         validateIslandSpacing();
         spawnService.reload();
+        teleportService.reload();
+        homeService.reloadConfiguration();
+        if (teleportCommand != null) {
+            teleportCommand.reload();
+        }
         islandService.reloadConfiguration();
         islandUpgradeService.reloadConfiguration();
         messages.reload(getConfig().getString("lang", "EN_en"));

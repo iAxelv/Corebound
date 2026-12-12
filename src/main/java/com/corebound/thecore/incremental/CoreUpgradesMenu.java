@@ -201,7 +201,8 @@ public final class CoreUpgradesMenu implements Listener {
                         Map.entry("%status%", status))))
                 .map(messages::parseComponent)
                 .toList();
-        Material material = Material.matchMaterial(coreLevelLocked
+        boolean blocked = coreLevelLocked || (!maxed && core.energy() < cost);
+        Material material = Material.matchMaterial(blocked
                 ? item.getString("locked-material", "BARRIER")
                 : item.getString("material", ""));
         ItemStack stack = new ItemStack(material);

@@ -36,6 +36,38 @@ commands:
     description: Set the global spawn at your current position
     usage: /setspawn
     permission: thecore.admin
+  tpa:
+    description: Request to teleport to another player
+    usage: /tpa <player>
+    permission: thecore.tpa
+  tpaccept:
+    description: Accept a pending teleport request
+    usage: /tpaccept <player>
+    permission: thecore.tpa
+  tpdeny:
+    description: Deny a pending teleport request
+    usage: /tpdeny [player]
+    permission: thecore.tpa
+  tptoggle:
+    description: Toggle whether other players can send you teleport requests
+    usage: /tptoggle
+    permission: thecore.tpa
+  sethome:
+    description: Save a named home at your current island position
+    usage: /sethome <name>
+    permission: thecore.homes
+  home:
+    description: Teleport to one of your saved homes
+    usage: /home [name]
+    permission: thecore.homes
+  delhome:
+    description: Delete one of your saved homes
+    usage: /delhome [name]
+    permission: thecore.homes
+  homes:
+    description: List your saved homes
+    usage: /homes
+    permission: thecore.homes
 permissions:
   thecore.*:
     description: Allows staff to bypass island protection and closed-island access
@@ -46,6 +78,8 @@ permissions:
       thecore.bypass: true
       thecore.island: true
       thecore.spawn: true
+      thecore.tpa: true
+      thecore.homes: true
       thecore.economy.balance.others: true
       thecore.economy.sell: true
   thecore.admin:
@@ -57,6 +91,14 @@ permissions:
   thecore.spawn:
     description: Allows use of the /spawn command
     default: true
+  thecore.tpa:
+    description: Allows use of teleport requests (/tpa, /tpaccept, /tpdeny, /tptoggle)
+    default: true
+  thecore.homes:
+    description: Allows use of the home commands (/sethome, /home, /delhome, /homes)
+    default: true
+  # Dynamic rank capacity: thecore.homes.limit.<n> (2..homes.max-limit).
+  # The store grants the highest purchased rank; see docs/ranks-benefits.md.
   thecore.economy.balance.others:
     description: Allows viewing another player's balance
     default: op

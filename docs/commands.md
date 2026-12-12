@@ -15,10 +15,61 @@ El comando de consola puede ejecutar `/core reload` y `/core eco`, sujeto al per
 
 | Sintaxis | Requisito | Función |
 |---|---|---|
-| `/spawn` | `thecore.spawn` (por defecto todos) | Teletransporta al spawn global configurado, conservando el ángulo guardado. Avisa si el spawn no está configurado, si su mundo no está cargado o si el teletransporte falla. |
+| `/spawn` | `thecore.spawn` (por defecto todos) | Inicia un teletransporte al spawn global configurado, conservando el ángulo guardado. Aplica el warmup de `teleport.warmup-seconds` (0 = instantáneo) con cuenta atrás en la actionbar y se cancela al cambiar de bloque. Avisa si el spawn no está configurado o si su mundo no está cargado. |
 | `/setspawn` | `thecore.admin` | Guarda en `config.yml` el mundo, coordenadas y ángulos actuales como spawn global. También actualiza el spawn vanilla del mundo para los respawns. |
 
 El spawn global vive en la sección `spawn:` de `config.yml` y sobrevive a `/core reload` y a los reinicios. Un `world` vacío significa que no está configurado. Es el destino de las primeras conexiones, de las expulsiones de isla (eliminación, cierre, kick o baneo) cuando el jugador no tiene isla propia, y del respawn de jugadores baneados.
+
+## `/tpa`, `/tpaccept`, `/tpdeny` y `/tptoggle`
+
+| Sintaxis | Requisito | Función |
+|---|---|---|
+| `/tpa <jugador>` | `thecore.tpa` | Envía una solicitud de teletransporte a un jugador conectado. Respeta el toggle del destino y expira a los `tpa.request-seconds` (60 por defecto). Una solicitud pendiente por emisor y destino. |
+| `/tpaccept <jugador>` | `thecore.tpa` | Acepta la solicitud pendiente de ese emisor y teletransporta al emisor hasta tu posición actual con el warmup de `teleport.*`. |
+| `/tpdeny [jugador]` | `thecore.tpa` | Rechaza la solicitud del emisor indicado. Sin argumento rechaza la única solicitud pendiente; con varias exige el nombre. |
+| `/tptoggle` | `thecore.tpa` | Activa o desactiva la recepción de solicitudes. Se guarda en `plugins/Corebound/data/preferences.yml` y solo afecta a recibir solicitudes, no a enviarlas. |
+
+Las solicitudes viven en memoria: no se persisten y se descartan al reiniciar. La expiración avisa a emisor y receptor, igual que aceptar o rechazar. Si el emisor se desconecta, la solicitud y cualquier warmup pendiente se cancelan.
+
+Los teletransportes con espera comparten la sección `teleport:` de `config.yml`:
+
+```yaml
+teleport:
+  warmup-seconds: 3   # 0 = instantáneo
+  cancel-on-move: true
+tpa:
+  request-seconds: 60
+```
+
+Durante la espera se muestra una cuenta atrás en la actionbar cada segundo (`teleport-countdown`). Cambiar de bloque o desconectarse cancela el teletransporte; girar la cabeza no cuenta. Un jugador solo puede tener un teletransporte pendiente a la vez.
+
+## `/sethome`, `/home`, `/delhome` y `/homes`
+
+| Sintaxis | Requisito | Función |
+|---|---|---|
+| `/sethome <nombre>` | `thecore.homes`; estar en una isla existente del mundo de islas | Guarda un home en la posición actual. El nombre admite 1–16 caracteres `[A-Za-z0-9_-]` y no distingue mayúsculas. Si ya existe lo sobrescribe sin gastar capacidad; si es nuevo y se alcanzó el límite responde `sethome-limit-reached`. |
+| `/home [nombre]` | `thecore.homes` | Teletransporta al home indicado con el warmup de `teleport.*`. Sin nombre usa el único home; con varios muestra el uso y la lista. |
+| `/delhome [nombre]` | `thecore.homes` | Elimina el home indicado. Sin nombre borra el único home existente; con varios exige el nombre. |
+| `/homes` | `thecore.homes` | Lista los nombres de tus homes. |
+
+Los homes se persisten en `plugins/Corebound/data/homes.yml`; cada alta o baja escribe el archivo de forma inmediata. Solo se crean sobre una isla existente (`islandService.islandAt`), y el destino guarda mundo, coordenadas y ángulos. Si el mundo del home no está cargado, `/home` avisa con `home-world-missing` y no teletransporta.
+
+### Capacidad comprable
+
+Cada jugador empieza con `homes.default-limit` homes (1 por defecto). La capacidad extra se vende otorgando permisos `thecore.homes.limit.<n>`, con `n` de 2 a `homes.max-limit` (15 por defecto); si el jugador tiene varios, se usa el mayor. Esos permisos no se declaran en `plugin.yml`: los concede la tienda o LuckPerms al comprar. La tabla recomendada por rango está en [Rangos y beneficios](ranks-benefits.md).
+
+```yaml
+homes:
+  default-limit: 1
+  max-limit: 15
+```
+
+```text
+lp user Steve permission set thecore.homes.limit.3 true   # 3 homes
+lp user Steve permission unset thecore.homes.limit.3     # vuelve al límite por defecto
+```
+
+`thecore.homes` (por defecto `true`) habilita los cuatro comandos; `/core reload` reaplica `homes.*` sin reiniciar.
 
 ## `/shop`, `/pay` y `/balance`
 
@@ -41,7 +92,7 @@ Los importes aceptan `1000`, `1000.50`, `1.000,50` y `400,32`. La presentación 
 
 | Comando | Argumentos | Permiso interno o condición notable | Resultado |
 |---|---|---|---|
-| `/is create <nombre>` | Un nombre de 3–16 caracteres `[A-Za-z0-9_]` | `thecore.island`; no tener ya una isla | Crea y asigna isla/esquema. |
+| `/is create <nombre>` | Un nombre de 3–16 caracteres `[A-Za-z0-9_]` | `thecore.island`; no tener ya una isla | Crea y asigna isla/esquema. Sin nombre o con argumentos de más muestra `is-create-usage`. |
 | `/is home` | Ninguno | Dueño o miembro registrado | Teletransporta a la isla propia. |
 | `/is visit <nombre-isla\|dueño>` | Nombre de isla o propietario | Isla abierta, miembro/coop, o bypass; prohibido para baneados | Visita una isla existente. |
 | `/is invite <jugador>` | Jugador conectado | `invite` | Envía invitación. |
@@ -74,6 +125,8 @@ Los nombres de permisos internos se representan en `IslandPermission` como `INVI
 |---|---|---|
 | `thecore.island` | `true` | Acceso al comando `/is`. |
 | `thecore.spawn` | `true` | Acceso al comando `/spawn`. |
+| `thecore.tpa` | `true` | Acceso a `/tpa`, `/tpaccept`, `/tpdeny` y `/tptoggle`. |
+| `thecore.homes` | `true` | Acceso a `/sethome`, `/home`, `/delhome` y `/homes`. La capacidad extra se concede con `thecore.homes.limit.<n>`. |
 | `thecore.admin` | `op` | Acceso administrativo y `/core reload`. |
 | `thecore.build` | `false` | Bypass de parte de la protección de construcción/interacción. |
 | `thecore.bypass` | `op` | Acceso de visita a islas cerradas cuando el modo bypass está activo. |
@@ -84,7 +137,7 @@ Estos permisos no reemplazan `IslandPermission`: el permiso Bukkit habilita la e
 
 ## Autocompletado y ejemplos
 
-`CoreCommand` sugiere subcomandos de `/is`; jugadores en línea para `invite`, `kick`, `ban` y `unban`; invitadores pendientes para `accept`; y miembros para `transfer`, `promote`, `demote` y `perms`. Para `/core` sugiere `reload`/`eco` a quien tenga permiso; `EconomyCommand` completa `/pay` y `/balance <jugador>`.
+`CoreCommand` sugiere subcomandos de `/is`; jugadores en línea para `invite`, `kick`, `ban` y `unban`; invitadores pendientes para `accept`; y miembros para `transfer`, `promote`, `demote` y `perms`. Para `/core` sugiere `reload`/`eco` a quien tenga permiso; `EconomyCommand` completa `/pay` y `/balance <jugador>`. `TeleportCommand` completa jugadores en línea en `/tpa` (excluyendo al emisor) y emisores con solicitud pendiente en `/tpaccept` y `/tpdeny`; `/tptoggle` no sugiere argumentos. `HomeCommand` completa los nombres existentes en `/home`, `/delhome` y `/sethome` (este último para sobrescribir).
 
 ```text
 /is create MiIsla
@@ -93,6 +146,10 @@ Estos permisos no reemplazan `IslandPermission`: el permiso Bukkit habilita la e
 /is perms Steve
 /is transfer Steve
 /is setspawn
+/tpa Steve
+/tpaccept Steve
+/sethome base
+/home base
 /core reload
 ```
 

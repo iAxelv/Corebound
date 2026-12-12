@@ -59,6 +59,16 @@ Reglas globales del entorno de pruebas: `C:\Users\Xleid\.config\opencode\rules\l
 ### Nota sobre Lunar Client
 El usuario controla su propio Minecraft con Lunar Client. El agente puede mover la cámara (`tools.sharkmcp.look`), caminar (`tools.sharkmcp.move`), seleccionar hotbar (`hotbar`), abrir inventarios (`get_inventory`, `move_item`, `click_slot`) y capturar pantalla (`screenshot`), pero debe limitarse a observar y probar; evitar atacar, romper bloques o modificar el mundo salvo petición explícita.
 
+## Rangos, permisos y beneficios
+- **Fuente de verdad:** `docs/ranks-benefits.md`. Leerlo antes de tocar rangos, tienda, permisos, TAB o `homes.max-limit`.
+- Orden de rangos: `Héroe < Elite < Legend < Titán < Dios < Zeus` (Zeus = suscripción mensual).
+- Único beneficio de capacidad implementado y vendible hoy: **homes** (`thecore.homes.limit.<n>`). Base 1; Héroe 2, Elite 3, Legend 5, Titán 7, Dios 10, Zeus 15; `homes.max-limit: 15`.
+- Permisos base (default `true`): `thecore.homes`, `thecore.spawn`, `thecore.tpa`, `thecore.island`, `thecore.economy.sell`. `/pay`, `/balance` y `/shop` no tienen permiso.
+- **Nunca** conceder a un rango `thecore.*`, `thecore.admin`, `thecore.build` ni `thecore.bypass`; el wildcard arrastra permisos de staff. `thecore.economy.balance.others` es opcional y por defecto no se vende.
+- No inventar permisos: si no existe una comprobación en código o una entrada en `plugin.yml`, no se concede. Los permisos nuevos deben implementarse, declararse/documentarse, añadirse a `docs/ranks-benefits.md` y probarse con una cuenta **no OP**.
+- Si se cambia un límite de capacidad, actualizar `config.yml` (src y `run/`), el fallback del código, `docs/ranks-benefits.md` y `docs/commands.md`.
+- El servidor de pruebas no tiene LuckPerms; los rangos se aplican con el plugin de permisos/tienda de producción.
+
 ## Layout / wiring
 - Packages: `command/` (command dispatch), `island/` (grid/data/service), `incremental/` (Core/pylons/condensers/crop generators/batteries/essence/pickaxes), `gui/`, `listener/`, `message/`, `config/`, `placeholder/`, `world/`.
 - `TheCorePlugin` is the composition root: loads/validates config, creates the void island world, constructs services/repositories, registers listeners/menus, initializes loaded entities, and flushes/saves data on disable.

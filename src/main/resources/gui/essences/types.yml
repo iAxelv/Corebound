@@ -1,6 +1,6 @@
 menu:
   rows: 6
-  title: "<#FF3D00><bold>Essence sacrifice values</bold>"
+  title: "<black>Essence sacrifice values"
   panel: GRAY_STAINED_GLASS_PANE
   panel-name: " "
   close-slot: 49

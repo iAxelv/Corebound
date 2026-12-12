@@ -1,5 +1,5 @@
 menu:
-  title: "<#FF3D00><bold>Sword Mastery</bold>"
+  title: "<black>Sword Mastery"
   rows: 6
   panel: RED_STAINED_GLASS_PANE
   back-slot: 49

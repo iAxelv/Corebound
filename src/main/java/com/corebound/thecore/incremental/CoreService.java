@@ -73,6 +73,7 @@ public final class CoreService {
     private boolean shepardSoundEnabled;
     private int shepardSoundSteps;
     private final Map<Long, Integer> shepardSteps = new ConcurrentHashMap<>();
+    private final Map<Long, Integer> upgradeReadyLevels = new ConcurrentHashMap<>();
     private final Set<UUID> itemDeliveries = ConcurrentHashMap.newKeySet();
     private final Set<UUID> rotatingDisplays = ConcurrentHashMap.newKeySet();
     private final Map<UUID, DisplayAnimation> displayAnimations = new ConcurrentHashMap<>();
@@ -1083,7 +1084,62 @@ public final class CoreService {
                 textDisplay.teleport(coreLocation.clone().add(0, textOffset + (comboScale - displayScale), 0));
                 updateHologram(textDisplay, core, now);
             }
+            notifyUpgradeReady(core);
         });
+    }
+
+    /**
+     * Warns online island members once per core level when the core can be upgraded.
+     * Runs inside the core region's scheduler task, so messages are handed to each player's scheduler.
+     */
+    private void notifyUpgradeReady(CoreRecord core) {
+        long islandIndex = core.islandIndex();
+        if (core.level() >= CoreRecord.MAX_LEVEL) {
+            upgradeReadyLevels.remove(islandIndex);
+            return;
+        }
+        double cost = core.upgradeCost();
+        if (!Double.isFinite(cost) || core.energy() < cost) {
+            upgradeReadyLevels.remove(islandIndex);
+            return;
+        }
+        Integer notifiedLevel = upgradeReadyLevels.get(islandIndex);
+        if (notifiedLevel != null && notifiedLevel == core.level()) {
+            return;
+        }
+        IslandData island = islandService.islandByIndex(islandIndex).orElse(null);
+        if (island == null) {
+            return;
+        }
+        List<Player> recipients = onlineIslandMembers(island);
+        if (recipients.isEmpty()) {
+            return;
+        }
+        upgradeReadyLevels.put(islandIndex, core.level());
+        Map<String, String> replacements = Map.of(
+                "level", Integer.toString(core.level() + 1),
+                "energy", formatEnergy(core.energy()),
+                "cost", formatEnergy(cost));
+        for (Player recipient : recipients) {
+            recipient.getScheduler().run(plugin,
+                    task -> messages.send(recipient, "core-upgrade-ready", replacements),
+                    null);
+        }
+    }
+
+    private List<Player> onlineIslandMembers(IslandData island) {
+        List<Player> online = new ArrayList<>();
+        for (UUID memberId : island.members().keySet()) {
+            Player member = plugin.getServer().getPlayer(memberId);
+            if (member != null && member.isOnline()) {
+                online.add(member);
+            }
+        }
+        Player owner = plugin.getServer().getPlayer(island.owner());
+        if (owner != null && owner.isOnline() && !online.contains(owner)) {
+            online.add(owner);
+        }
+        return online;
     }
 
     private void setDisplayScale(ItemDisplay display, float scale, int transitionTicks) {

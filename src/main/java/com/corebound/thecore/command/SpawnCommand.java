@@ -2,6 +2,7 @@ package com.corebound.thecore.command;
 
 import com.corebound.thecore.message.Messages;
 import com.corebound.thecore.world.SpawnService;
+import com.corebound.thecore.world.TeleportService;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -17,10 +18,12 @@ import org.bukkit.entity.Player;
 /** Handles {@code /spawn} and {@code /setspawn} through a single executor. */
 public final class SpawnCommand implements CommandExecutor, TabCompleter {
     private final SpawnService spawnService;
+    private final TeleportService teleportService;
     private final Messages messages;
 
-    public SpawnCommand(SpawnService spawnService, Messages messages) {
+    public SpawnCommand(SpawnService spawnService, TeleportService teleportService, Messages messages) {
         this.spawnService = spawnService;
+        this.teleportService = teleportService;
         this.messages = messages;
     }
 
@@ -50,15 +53,7 @@ public final class SpawnCommand implements CommandExecutor, TabCompleter {
             messages.send(player, "spawn-world-missing");
             return;
         }
-        if (!spawnService.teleport(player)) {
-            messages.send(player, "spawn-teleport-failed");
-            return;
-        }
-        messages.send(player, "spawn-teleported", Map.of(
-                "world", destination.getWorld().getName(),
-                "x", coordinate(destination.getX()),
-                "y", coordinate(destination.getY()),
-                "z", coordinate(destination.getZ())));
+        teleportService.teleport(player, destination, "spawn-teleported");
     }
 
     private void setSpawn(CommandSender sender) {

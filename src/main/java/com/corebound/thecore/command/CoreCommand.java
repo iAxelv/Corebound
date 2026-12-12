@@ -105,10 +105,10 @@ public final class CoreCommand implements CommandExecutor, TabCompleter {
         }
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "create" -> {
-                if (args.length == 2) {
-                    islandService.create(player, args[1]);
+                if (args.length != 2) {
+                    messages.send(player, "is-create-usage");
                 } else {
-                    messages.send(player, "usage");
+                    islandService.create(player, args[1]);
                 }
             }
             case "home" -> home(player, args);

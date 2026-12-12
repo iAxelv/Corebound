@@ -1,6 +1,6 @@
 section:
   size: 54
-  title: "<#FF3D00><bold>Shop: <section></bold>"
+  title: "<black><section>"
   previous-slot: 45
   previous-material: ARROW
   page-indicator-slot: 48
@@ -12,7 +12,7 @@ section:
   next-material: ARROW
 quantity:
   size: 54
-  title: "<#FF3D00><bold>Choose quantity</bold>"
+  title: "<black>Choose quantity"
   panels:
     outer-frame:
       material: GRAY_STAINED_GLASS_PANE
@@ -48,7 +48,7 @@ quantity:
   increase-name: "<#FF9100>+<#FFC352><amount>"
 stacks:
   size: 18
-  title: "<#FF3D00><bold>Choose stacks</bold>"
+  title: "<black>Choose stacks"
   panels:
     empty-row:
       material: GRAY_STAINED_GLASS_PANE

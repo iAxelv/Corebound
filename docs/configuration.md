@@ -56,6 +56,8 @@ En `config.yml`:
 | `world.island-radius` | `35` | Radio inicial de la isla. |
 | `world.default-schematic` | `default.schem` | Archivo que usa creación de isla por defecto. |
 | `world.mob-spawn-padding` | `48` | Bloques extra más allá del radio protegido donde se bloquean spawns y se eliminan hostiles ya cargados; cubre la plataforma decorativa del schematic. |
+| `homes.default-limit` | `1` | Homes base por jugador sin permisos de capacidad. |
+| `homes.max-limit` | `15` | Máximo escaneado para `thecore.homes.limit.<n>`; debe ser mayor o igual al rango más alto. Ver [Rangos y beneficios](ranks-benefits.md). |
 | `island-upgrades.radius.*` | niveles/costos en YAML | Tope, aumento y costos de radio (`mineral-base-cost`, `vegetal-base-cost`, `hostile-base-cost`, `arboreal-base-cost`, `cost-multiplier`). |
 | `island-upgrades.members.*` | niveles/costos en YAML | Capacidad de miembros y costos base por esencia. |
 | `island-upgrades.hoppers.*` | niveles/costos en YAML | Capacidad de hoppers y costos base por esencia. |
