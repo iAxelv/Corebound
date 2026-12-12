@@ -68,6 +68,10 @@ public final class Messages {
             Map.entry('o', "<italic>"),
             Map.entry('r', "<reset>"));
     private static final String LEGACY_COLOR_CODES = "0123456789abcdef";
+    // Private-use-area characters used as temporary placeholder markers in formatTemplate.
+    // Each marker must stay a single character so gradient tags (which split text per
+    // character) cannot break it apart before the real component is substituted.
+    private static final char MARKER_START = '\uE000';
     private static final MiniMessage MINI_MESSAGE = MiniMessage.builder()
             .strict(false)
             .build();
@@ -290,11 +294,35 @@ public final class Messages {
     }
 
     public Component format(String key, Map<String, Component> replacements) {
-        Component formatted = component(key);
+        return formatTemplate(value(key), replacements);
+    }
+
+    /**
+     * Substitutes %placeholder% values in a raw MiniMessage template. Parsing the template
+     * first splits its text into per-character components inside tags such as
+     * &lt;gradient&gt;, so a component-level literal match (the previous approach) could no longer
+     * find "%amount%" and the placeholder leaked into chat verbatim. Here each placeholder is
+     * first swapped for a unique single-character marker on the raw template, which survives
+     * that splitting, and the marker is then replaced with the real component.
+     */
+    static Component formatTemplate(String template, Map<String, Component> replacements) {
+        if (template == null || replacements.isEmpty()) {
+            return parse(template);
+        }
+        Map<Character, Component> marked = new HashMap<>();
+        String raw = template;
+        char marker = MARKER_START;
         for (Map.Entry<String, Component> replacement : replacements.entrySet()) {
+            char token = marker++;
+            Component value = highlightComponent(replacement.getKey(), replacement.getValue());
+            marked.put(token, value == null ? Component.empty() : value);
+            raw = raw.replace("%" + replacement.getKey() + "%", String.valueOf(token));
+        }
+        Component formatted = parse(raw);
+        for (Map.Entry<Character, Component> entry : marked.entrySet()) {
             formatted = formatted.replaceText(TextReplacementConfig.builder()
-                    .matchLiteral("%" + replacement.getKey() + "%")
-                    .replacement(highlightComponent(replacement.getKey(), replacement.getValue()))
+                    .matchLiteral(String.valueOf(entry.getKey()))
+                    .replacement(entry.getValue())
                     .build());
         }
         return formatted;

@@ -58,6 +58,19 @@ public final class CoreMenu implements Listener {
         }
     }
 
+    enum PurchaseState {
+        LEVEL_LOCKED,
+        UNPAID,
+        AVAILABLE
+    }
+
+    static PurchaseState purchaseState(boolean levelUnlocked, double energy, double cost) {
+        if (!levelUnlocked) {
+            return PurchaseState.LEVEL_LOCKED;
+        }
+        return energy >= cost ? PurchaseState.AVAILABLE : PurchaseState.UNPAID;
+    }
+
     public CoreMenu(JavaPlugin plugin, Messages messages, CoreService coreService, File configFile) {
         this.plugin = plugin;
         this.coreService = coreService;
@@ -331,14 +344,15 @@ public final class CoreMenu implements Listener {
     private ItemStack createPylonItem(CoreRecord core) {
         ConfigurationSection itemConfig = config.getConfigurationSection("items.pylon");
         boolean levelUnlocked = core.level() >= 3;
-        String material = levelUnlocked
+        double cost = pylonService == null ? 500.0 : pylonService.nextPurchaseCost(core.islandIndex());
+        PurchaseState state = purchaseState(levelUnlocked, core.energy(), cost);
+        String material = state == PurchaseState.AVAILABLE
                 ? itemConfig.getString("material", "SEA_LANTERN")
                 : itemConfig.getString("locked-material", "BARRIER");
         String displayName = levelUnlocked
                 ? itemConfig.getString("display-name")
                 : itemConfig.getString("locked-name");
         List<String> lore = itemConfig.getStringList(levelUnlocked ? "lore" : "locked-lore");
-        double cost = pylonService == null ? 500.0 : pylonService.nextPurchaseCost(core.islandIndex());
         Map<String, String> placeholders = Map.of(
                 "%level%", Integer.toString(core.level()),
                 "%cost%", formatEnergy(cost),
@@ -379,9 +393,13 @@ public final class CoreMenu implements Listener {
         int requiredLevel = condenserService == null ? 3 : condenserService.minimumCoreLevel();
         boolean levelLocked = core.level() < requiredLevel;
         boolean available = condenserService != null && !levelLocked;
-        String material = available
+        double cost = condenserService == null ? 500.0 : condenserService.purchaseCost();
+        PurchaseState state = purchaseState(available, core.energy(), cost);
+        String material = state == PurchaseState.AVAILABLE
                 ? itemConfig.getString("material", "BLAST_FURNACE")
-                : itemConfig.getString("level-locked-material", "BARRIER");
+                : state == PurchaseState.UNPAID
+                        ? itemConfig.getString("locked-material", "BARRIER")
+                        : itemConfig.getString("level-locked-material", "BARRIER");
         String displayName = available
                 ? itemConfig.getString("display-name")
                 : itemConfig.getString("level-locked-name");
@@ -390,7 +408,6 @@ public final class CoreMenu implements Listener {
         lore = lore.stream()
                 .map(line -> line.replace("%required_level%", Integer.toString(requiredLevel)))
                 .toList();
-        double cost = condenserService == null ? 500.0 : condenserService.purchaseCost();
         Map<String, String> placeholders = Map.of(
                 "%cost%", formatEnergy(cost),
                 "%min_distance%", formatEnergy(pylonService == null ? 3.0 : pylonService.minimumDistance()),
@@ -407,13 +424,16 @@ public final class CoreMenu implements Listener {
         ConfigurationSection itemConfig = config.getConfigurationSection("items.crop-generator");
         int requiredLevel = cropGeneratorService == null ? 5 : cropGeneratorService.minimumCoreLevel();
         boolean unlocked = cropGeneratorService != null && core.level() >= requiredLevel;
-        String material = itemConfig.getString(unlocked ? "material" : "locked-material",
-                unlocked ? "COMPOSTER" : "BARRIER");
+        double cost = cropGeneratorService == null ? 750.0 : cropGeneratorService.purchaseCost();
+        PurchaseState state = purchaseState(unlocked, core.energy(), cost);
+        String material = state == PurchaseState.AVAILABLE
+                ? itemConfig.getString("material", "COMPOSTER")
+                : itemConfig.getString("locked-material", "BARRIER");
         String displayName = itemConfig.getString(unlocked ? "display-name" : "locked-name");
         List<String> lore = itemConfig.getStringList(unlocked ? "lore" : "locked-lore");
         Map<String, String> placeholders = Map.of(
                 "%required_level%", Integer.toString(requiredLevel),
-                "%cost%", formatEnergy(cropGeneratorService == null ? 750.0 : cropGeneratorService.purchaseCost()),
+                "%cost%", formatEnergy(cost),
                 "%min_distance%", formatEnergy(pylonService == null ? 3.0 : pylonService.minimumDistance()),
                 "%max_distance%", formatEnergy(pylonService == null ? 12.0 : pylonService.maximumDistance()));
         ItemStack item = new ItemStack(Material.matchMaterial(material));
@@ -428,8 +448,11 @@ public final class CoreMenu implements Listener {
         ConfigurationSection itemConfig = config.getConfigurationSection("items.battery");
         int requiredLevel = batteryService == null ? 5 : batteryService.minimumCoreLevel();
         boolean unlocked = batteryService != null && core.level() >= requiredLevel;
-        String material = itemConfig.getString(unlocked ? "material" : "locked-material",
-                unlocked ? "COPPER_BLOCK" : "BARRIER");
+        double cost = batteryService == null ? 1000.0 : batteryService.purchaseCost();
+        PurchaseState state = purchaseState(unlocked, core.energy(), cost);
+        String material = state == PurchaseState.AVAILABLE
+                ? itemConfig.getString("material", "COPPER_BLOCK")
+                : itemConfig.getString("locked-material", "BARRIER");
         String displayName = itemConfig.getString(unlocked ? "display-name" : "locked-name");
         List<String> lore = itemConfig.getStringList(unlocked ? "lore" : "locked-lore");
         int placed = batteryService == null ? 0
@@ -438,7 +461,7 @@ public final class CoreMenu implements Listener {
                 : batteryService.maxBatteriesForLevel(core.level());
         Map<String, String> placeholders = Map.of(
                 "%required_level%", Integer.toString(requiredLevel),
-                "%cost%", formatEnergy(batteryService == null ? 1000 : batteryService.purchaseCost()),
+                "%cost%", formatEnergy(cost),
                 "%placed%", Integer.toString(placed),
                 "%capacity%", Integer.toString(capacity),
                 "%offline_hours%", Integer.toString(

@@ -104,6 +104,71 @@ class MessagesTest {
         }
     }
 
+    @Test
+    void replacesPlaceholdersInsideGradientBeforeParsing() {
+        String template = " <#FF9100>✔ <gradient:#FF3D00:#FF9100:#FFC352>"
+                + "¡Compraste %amount%x %item% por %price%!</gradient>";
+        Component itemName = Messages.parse("<#FFC352>Diamante");
+        Component formatted = Messages.formatTemplate(template, java.util.Map.of(
+                "amount", Component.text(3),
+                "item", itemName,
+                "price", Component.text("100.00")));
+        String plain = PlainTextComponentSerializer.plainText().serialize(formatted);
+
+        assertEquals(" ✔ ¡Compraste 3x Diamante por 100.00!", plain);
+        assertFalse(plain.contains("%amount%"));
+        assertFalse(plain.contains("%item%"));
+        assertFalse(plain.contains("%price%"));
+    }
+
+    @Test
+    void formatTemplateKeepsBodyInGradientAndHighlightsNameWithoutSpilling() {
+        String template = "<gradient:#FF3D00:#FFC352>Invited %name% to the island!</gradient>";
+        Component formatted = Messages.formatTemplate(template,
+                java.util.Map.of("name", Component.text("Steve")));
+
+        assertEquals("Invited Steve to the island!",
+                PlainTextComponentSerializer.plainText().serialize(formatted));
+
+        List<TextComponent> leaves = new ArrayList<>();
+        collectLeaves(formatted, leaves);
+        int nameIndex = -1;
+        for (int i = 0; i < leaves.size(); i++) {
+            if ("Steve".equals(leaves.get(i).content())) {
+                nameIndex = i;
+            }
+        }
+        assertTrue(nameIndex >= 0, "highlighted name leaf not found");
+        assertEquals(0xFFFFFF, leaves.get(nameIndex).color().value());
+        assertTrue(nameIndex + 1 < leaves.size(), "expected body text after the name");
+        for (int i = nameIndex + 1; i < leaves.size(); i++) {
+            assertFalse(leaves.get(i).color() != null && leaves.get(i).color().value() == 0xFFFFFF,
+                    "body text after the name must not be white: " + leaves.get(i).content());
+        }
+    }
+
+    @Test
+    void formatTemplateReplacesSellMessagePlaceholders() {
+        String template = " <#FF9100>✔ <gradient:#FF3D00:#FF9100:#FFC352>"
+                + "¡Vendiste %items% por %total% puntos!</gradient>";
+        Component items = Component.text("3x Diamante, 1x Piedra");
+        String plain = PlainTextComponentSerializer.plainText().serialize(
+                Messages.formatTemplate(template, java.util.Map.of(
+                        "items", items,
+                        "total", Component.text("250.00"))));
+
+        assertEquals(" ✔ ¡Vendiste 3x Diamante, 1x Piedra por 250.00 puntos!", plain);
+    }
+
+    @Test
+    void formatTemplateWithoutReplacementsKeepsTemplateUnchanged() {
+        Component formatted = Messages.formatTemplate("<gradient:#FFC352:#FF9100>Sold %amount%!</gradient>",
+                java.util.Map.of());
+
+        assertEquals("Sold %amount%!",
+                PlainTextComponentSerializer.plainText().serialize(formatted));
+    }
+
     private static void collectLeaves(Component component, List<TextComponent> leaves) {
         if (component instanceof TextComponent text && !text.content().isEmpty()) {
             leaves.add(text);
