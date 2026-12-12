@@ -55,6 +55,7 @@ En `config.yml`:
 | `world.distance-between-islands` | `3000` | Separación de la espiral; no cambiar si hay islas persistidas. |
 | `world.island-radius` | `35` | Radio inicial de la isla. |
 | `world.default-schematic` | `default.schem` | Archivo que usa creación de isla por defecto. |
+| `world.mob-spawn-padding` | `48` | Bloques extra más allá del radio protegido donde se bloquean spawns y se eliminan hostiles ya cargados; cubre la plataforma decorativa del schematic. |
 | `island-upgrades.radius.*` | niveles/costos en YAML | Tope, aumento y costos de radio (`mineral-base-cost`, `vegetal-base-cost`, `hostile-base-cost`, `arboreal-base-cost`, `cost-multiplier`). |
 | `island-upgrades.members.*` | niveles/costos en YAML | Capacidad de miembros y costos base por esencia. |
 | `island-upgrades.hoppers.*` | niveles/costos en YAML | Capacidad de hoppers y costos base por esencia. |

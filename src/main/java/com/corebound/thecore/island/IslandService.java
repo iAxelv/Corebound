@@ -61,6 +61,7 @@ public final class IslandService {
     private IslandPermissions permissions;
     private long gridDistance;
     private double islandRadius;
+    private double mobSpawnPadding;
     private final Set<UUID> pendingOwners = ConcurrentHashMap.newKeySet();
     private final Set<String> pendingNames = ConcurrentHashMap.newKeySet();
     private final Set<UUID> islandBypass = ConcurrentHashMap.newKeySet();
@@ -87,6 +88,7 @@ public final class IslandService {
         this.spawnService = spawnService;
         gridDistance = plugin.getConfig().getLong("world.distance-between-islands", 3000);
         islandRadius = plugin.getConfig().getDouble("world.island-radius", 35);
+        mobSpawnPadding = mobSpawnPadding(plugin.getConfig());
         this.permissions = IslandPermissions.load(
                 plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile(), messages);
     }
@@ -168,7 +170,13 @@ public final class IslandService {
                 plugin.getDataFolder().toPath().resolve("is/is_perms.yml").toFile(), messages);
         gridDistance = newGridDistance;
         islandRadius = newIslandRadius;
+        mobSpawnPadding = mobSpawnPadding(plugin.getConfig());
         permissions = newPermissions;
+    }
+
+    private static double mobSpawnPadding(org.bukkit.configuration.file.FileConfiguration config) {
+        double padding = config.getDouble("world.mob-spawn-padding", 48);
+        return Double.isFinite(padding) && padding >= 0 ? padding : 48;
     }
 
     public boolean create(Player player, String islandName) {
@@ -403,6 +411,19 @@ public final class IslandService {
      * spawn checks that must also reject mobs appearing just beyond an island border.
      */
     public Optional<IslandData> islandIntersectingChunk(Location location) {
+        return islandIntersectingChunk(location, 0.0);
+    }
+
+    /**
+     * Returns the island whose hostile-mob exclusion zone intersects the location's chunk.
+     * The zone extends {@code world.mob-spawn-padding} blocks past the protected island radius
+     * so mobs cannot spawn on decorative terrain that sits outside the world border.
+     */
+    public Optional<IslandData> islandIntersectingMobZone(Location location) {
+        return islandIntersectingChunk(location, mobSpawnPadding);
+    }
+
+    private Optional<IslandData> islandIntersectingChunk(Location location, double padding) {
         if (location.getWorld() == null || !location.getWorld().getUID().equals(world.getUID())
                 || gridDistance <= 0) {
             return Optional.empty();
@@ -417,7 +438,8 @@ public final class IslandService {
                 try {
                     Optional<IslandData> candidate = repository.byIndex(IslandGrid.indexAt(gridX, gridZ))
                             .filter(island -> IslandSpawnArea.intersectsChunk(
-                                    chunkX, chunkZ, island.centerX(), island.centerZ(), islandRadius(island)));
+                                    chunkX, chunkZ, island.centerX(), island.centerZ(),
+                                    islandRadius(island) + padding));
                     if (candidate.isPresent()) {
                         return candidate;
                     }
@@ -427,6 +449,19 @@ public final class IslandService {
             }
         }
         return Optional.empty();
+    }
+
+    /** Radius of the no-hostile-spawn zone, including decorative terrain outside the border. */
+    public double mobSpawnRadius(IslandData island) {
+        return islandRadius(island) + mobSpawnPadding;
+    }
+
+    public boolean isInMobZone(Location location, IslandData island) {
+        return location.getWorld() != null
+                && location.getWorld().getUID().equals(world.getUID())
+                && IslandSpawnArea.containsBlock(
+                        location.getBlockX(), location.getBlockZ(),
+                        island.centerX(), island.centerZ(), mobSpawnRadius(island));
     }
 
     public double islandRadius() {
@@ -479,14 +514,25 @@ public final class IslandService {
         }
     }
 
+    /** Removes already-loaded hostiles when hostile mobs are disabled on the island. */
+    public void cleanupHostileMobsIfDisabled(IslandData island) {
+        if (!island.settings().hostileMobs()) {
+            removeHostileMobs(island);
+        }
+    }
+
     private void removeHostileMobs(IslandData island) {
-        double radius = islandRadius(island);
+        double radius = mobSpawnRadius(island);
         int minChunkX = Math.floorDiv((int) Math.floor(island.centerX() - radius), 16);
         int maxChunkX = Math.floorDiv((int) Math.ceil(island.centerX() + radius), 16);
         int minChunkZ = Math.floorDiv((int) Math.floor(island.centerZ() - radius), 16);
         int maxChunkZ = Math.floorDiv((int) Math.ceil(island.centerZ() + radius), 16);
         for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
             for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                if (!world.isChunkLoaded(chunkX, chunkZ)) {
+                    // Unloaded chunks are handled by EntitiesLoadEvent when they load.
+                    continue;
+                }
                 int targetChunkX = chunkX;
                 int targetChunkZ = chunkZ;
                 Location location = new Location(world, chunkX * 16.0 + 8.0, world.getMinHeight(),
@@ -497,10 +543,7 @@ public final class IslandService {
                             return;
                         }
                         for (Entity entity : world.getChunkAt(targetChunkX, targetChunkZ).getEntities()) {
-                            if (entity instanceof Enemy
-                                    && islandAt(entity.getLocation())
-                                            .map(current -> current.index() == island.index())
-                                            .orElse(false)) {
+                            if (entity instanceof Enemy && isInMobZone(entity.getLocation(), island)) {
                                 entity.remove();
                             }
                         }

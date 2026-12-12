@@ -181,6 +181,8 @@ public final class IslandListener implements Listener {
                 refreshPlayerEnvironment(player);
                 islandService.refreshIslandFlight(player);
                 normalizeIslandSpawnBiome(player.getLocation().getChunk());
+                islandService.islandIntersectingMobZone(player.getLocation())
+                        .ifPresent(islandService::cleanupHostileMobsIfDisabled);
                 islandService.islandAt(player.getLocation())
                         .filter(island -> islandService.isBannedFromIsland(player.getUniqueId(), island))
                         .ifPresent(island -> islandService.ejectFromIsland(player, island, "island-banned"));
@@ -414,7 +416,7 @@ public final class IslandListener implements Listener {
         boolean hostile = event.getEntity() instanceof Enemy;
         IslandData island = islandService.islandAt(event.getLocation()).orElse(null);
         IslandData chunkIsland = island == null
-                ? islandService.islandIntersectingChunk(event.getLocation()).orElse(null)
+                ? islandService.islandIntersectingMobZone(event.getLocation()).orElse(null)
                 : null;
         IslandData settingsIsland = island != null ? island : chunkIsland;
         if (settingsIsland != null && IslandMobSpawnPolicy.shouldCancel(
@@ -505,7 +507,7 @@ public final class IslandListener implements Listener {
             boolean insideIsland = island != null && currentIsland != null
                     && currentIsland.index() == island.index();
             if (island == null && !hasAssignment) {
-                island = islandService.islandIntersectingChunk(entity.getLocation()).orElse(null);
+                island = islandService.islandIntersectingMobZone(entity.getLocation()).orElse(null);
             }
             if (entity instanceof Enemy && island != null
                     && IslandMobSpawnPolicy.shouldRemoveLoadedHostile(

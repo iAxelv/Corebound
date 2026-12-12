@@ -20,6 +20,10 @@ world:
   distance-between-islands: 3000
   island-radius: 35
   default-schematic: "default.schem"
+  # Hostile-mob exclusion zone beyond the protected island radius. The default schematic is
+  # larger than island-radius, so this padding keeps mobs off decorative terrain outside the
+  # world border. Spawns and already-loaded hostiles inside radius + padding are blocked.
+  mob-spawn-padding: 48
 
 # Global spawn used by /spawn, first joins, island ejections and banned respawns.
 # /setspawn (thecore.admin) writes these values automatically. An empty world means
