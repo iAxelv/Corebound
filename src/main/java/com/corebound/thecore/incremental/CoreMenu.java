@@ -282,7 +282,11 @@ public final class CoreMenu implements Listener {
                 Map.entry("%capacity_bonus%", Integer.toString(core.upgradeCapacity() * 12)),
                 Map.entry("%pylons%", Integer.toString(core.pylonCapacity())));
 
-        ItemStack item = new ItemStack(Material.matchMaterial(itemConfig.getString("material", "PAPER")));
+        boolean lockedMaterial = !canUpgrade && !atMaxLevel && itemConfig.contains("locked-material");
+        String materialName = lockedMaterial
+                ? itemConfig.getString("locked-material", "BARRIER")
+                : itemConfig.getString("material", "PAPER");
+        ItemStack item = new ItemStack(Material.matchMaterial(materialName));
         ItemMeta meta = item.getItemMeta();
         String displayName = atMaxLevel
                 ? itemConfig.getString("display-name-max-level", itemConfig.getString("display-name", ""))

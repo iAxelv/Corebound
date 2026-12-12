@@ -39,9 +39,19 @@ spawn:
 # Warmup shared by /spawn, /tpa and future teleports. A warmup of 0 teleports instantly.
 # Moving to a different block (or disconnecting) cancels a pending teleport; turning the
 # head does not. /core reload applies changes without restarting.
+# Sounds are heard only by the teleporting player; start plays when a warmup begins,
+# success when the teleport completes and cancel when a pending teleport is dropped.
+# Accepts both sound keys (block.note_block.pling) and Sound constants (BLOCK_NOTE_BLOCK_PLING).
 teleport:
   warmup-seconds: 3
   cancel-on-move: true
+  sounds:
+    enabled: true
+    start: BLOCK_NOTE_BLOCK_PLING
+    success: ENTITY_ENDERMAN_TELEPORT
+    cancel: BLOCK_NOTE_BLOCK_BASS
+    volume: 0.8
+    pitch: 1.0
 
 # Teleport requests (/tpa). Requests expire automatically and are never persisted.
 tpa:

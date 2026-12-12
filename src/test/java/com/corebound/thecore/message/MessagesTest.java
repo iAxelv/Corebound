@@ -10,7 +10,10 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.junit.jupiter.api.Test;
@@ -53,6 +56,59 @@ class MessagesTest {
         assertEquals(
                 "<reset><green>Hello <bold>world <reset><#12AB34><reset>!",
                 Messages.legacyToMiniMessage("&aHello &lworld &#12AB34&r!"));
+    }
+
+    @Test
+    void highlightsPlayerAndIslandNamesInPureWhite() {
+        assertEquals("<#FFFFFF>Steve</#FFFFFF>", Messages.highlightReplacement("player", "Steve"));
+        assertEquals("<#FFFFFF>MyIsland</#FFFFFF>", Messages.highlightReplacement("name", "MyIsland"));
+        assertEquals("<#FFFFFF>MyIsland</#FFFFFF>", Messages.highlightReplacement("island", "MyIsland"));
+
+        // Non-name keys, empty values, and already-tagged values stay untouched.
+        assertEquals("100", Messages.highlightReplacement("amount", "100"));
+        assertEquals("", Messages.highlightReplacement("player", ""));
+        assertEquals("  ", Messages.highlightReplacement("player", "  "));
+        assertEquals("<#FFC352>Steve", Messages.highlightReplacement("player", "<#FFC352>Steve"));
+        assertEquals("Steve", Messages.highlightReplacement(null, "Steve"));
+
+        Component amount = Messages.highlightComponent("amount", Component.text("100"));
+        assertEquals(null, amount.color());
+        Component player = Messages.highlightComponent("player", Component.text("Steve"));
+        assertEquals(0xFFFFFF, player.color().value());
+    }
+
+    @Test
+    void highlightedNameStaysWhiteInsideGradientWithoutSpillingToBody() {
+        String template = "<gradient:#FF3D00:#FF9100:#FFC352>¡You invited "
+                + Messages.highlightReplacement("name", "Steve") + " to your island!</gradient>";
+        Component parsed = Messages.parse(template);
+
+        assertEquals("¡You invited Steve to your island!",
+                PlainTextComponentSerializer.plainText().serialize(parsed));
+
+        List<TextComponent> leaves = new ArrayList<>();
+        collectLeaves(parsed, leaves);
+        int nameIndex = -1;
+        for (int i = 0; i < leaves.size(); i++) {
+            if ("Steve".equals(leaves.get(i).content())) {
+                nameIndex = i;
+            }
+        }
+        assertTrue(nameIndex >= 0, "highlighted name leaf not found");
+        assertEquals(0xFFFFFF, leaves.get(nameIndex).color().value());
+        // The text after the name must resume the gradient, not stay white.
+        assertTrue(nameIndex + 1 < leaves.size(), "expected body text after the name");
+        for (int i = nameIndex + 1; i < leaves.size(); i++) {
+            assertFalse(leaves.get(i).color() != null && leaves.get(i).color().value() == 0xFFFFFF,
+                    "body text after the name must not be white: " + leaves.get(i).content());
+        }
+    }
+
+    private static void collectLeaves(Component component, List<TextComponent> leaves) {
+        if (component instanceof TextComponent text && !text.content().isEmpty()) {
+            leaves.add(text);
+        }
+        component.children().forEach(child -> collectLeaves(child, leaves));
     }
 
     @Test

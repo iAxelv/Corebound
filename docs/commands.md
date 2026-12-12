@@ -37,11 +37,18 @@ Los teletransportes con espera comparten la sección `teleport:` de `config.yml`
 teleport:
   warmup-seconds: 3   # 0 = instantáneo
   cancel-on-move: true
+  sounds:              # solo las oye el jugador que se teletransporta
+    enabled: true
+    start: BLOCK_NOTE_BLOCK_PLING     # al iniciar la espera (warmup > 0)
+    success: ENTITY_ENDERMAN_TELEPORT # al completarse
+    cancel: BLOCK_NOTE_BLOCK_BASS     # al cancelarse
+    volume: 0.8
+    pitch: 1.0
 tpa:
   request-seconds: 60
 ```
 
-Durante la espera se muestra una cuenta atrás en la actionbar cada segundo (`teleport-countdown`). Cambiar de bloque o desconectarse cancela el teletransporte; girar la cabeza no cuenta. Un jugador solo puede tener un teletransporte pendiente a la vez.
+Durante la espera se muestra una cuenta atrás en la actionbar cada segundo (`teleport-countdown`). Cambiar de bloque o desconectarse cancela el teletransporte; girar la cabeza no cuenta. Un jugador solo puede tener un teletransporte pendiente a la vez. Un sonido inválido cae a su valor por defecto y se avisa una vez en consola. Con `warmup-seconds: 0` solo suena el de éxito.
 
 ## `/sethome`, `/home`, `/delhome` y `/homes`
 

@@ -28,6 +28,7 @@ import org.bukkit.event.player.PlayerTeleportEvent;
 public final class TeleportService implements Listener {
     private final TheCorePlugin plugin;
     private final Messages messages;
+    private final TeleportSounds sounds;
     private final Map<UUID, PendingTeleport> pending = new ConcurrentHashMap<>();
     private int warmupSeconds = 3;
     private boolean cancelOnMove = true;
@@ -35,6 +36,7 @@ public final class TeleportService implements Listener {
     public TeleportService(TheCorePlugin plugin, Messages messages) {
         this.plugin = plugin;
         this.messages = messages;
+        sounds = new TeleportSounds(plugin);
         reload();
     }
 
@@ -42,6 +44,7 @@ public final class TeleportService implements Listener {
     public void reload() {
         warmupSeconds = Math.max(0, plugin.getConfig().getInt("teleport.warmup-seconds", 3));
         cancelOnMove = plugin.getConfig().getBoolean("teleport.cancel-on-move", true);
+        sounds.reload();
     }
 
     public int warmupSeconds() {
@@ -106,6 +109,7 @@ public final class TeleportService implements Listener {
             return false;
         }
         state.task = task;
+        sounds.playStart(player);
         return true;
     }
 
@@ -122,6 +126,7 @@ public final class TeleportService implements Listener {
             return;
         }
         cancelTask(state);
+        sounds.playCancel(player);
         if (messageKey != null) {
             messages.send(player, messageKey);
         }
@@ -168,6 +173,7 @@ public final class TeleportService implements Listener {
             return false;
         }
         messages.send(player, successMessageKey, replacements);
+        sounds.playSuccess(player);
         return true;
     }
 

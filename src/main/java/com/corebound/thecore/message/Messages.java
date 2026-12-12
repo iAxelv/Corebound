@@ -19,6 +19,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextReplacementConfig;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -26,6 +27,17 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
 public final class Messages {
     private static final Set<String> SUPPORTED_LANGUAGES = Set.of("EN_en", "ES_es");
+    // Replacement keys whose values are player/island names. In chat messages they are
+    // rendered in pure white so they stand out from the surrounding (often gradient) body.
+    // formatText is deliberately excluded: it builds GUI/item strings whose templates
+    // already style values, and there "name"/"target" are overloaded (cell/essence
+    // display names, anomaly hit counts).
+    private static final Set<String> NAME_KEYS = Set.of(
+            "player", "name", "island", "island_name", "actor", "target", "sender",
+            "owner", "member", "user", "inviter", "receiver", "killer", "victim");
+    private static final String NAME_HIGHLIGHT_OPEN = "<#FFFFFF>";
+    private static final String NAME_HIGHLIGHT_CLOSE = "</#FFFFFF>";
+    private static final TextColor NAME_HIGHLIGHT_COLOR = TextColor.fromHexString("#FFFFFF");
     private static final Pattern LEGACY_TRANSLATION_ENTRY =
             Pattern.compile("^  (\"[^\"]*\"): (\"[^\"]*\")$");
     private static final Pattern LEGACY_BUKKIT_HEX = Pattern.compile(
@@ -203,8 +215,9 @@ public final class Messages {
             throw new IllegalArgumentException("Missing localized message: " + key);
         }
         for (Map.Entry<String, String> replacement : replacements.entrySet()) {
-            message = message.replace("<" + replacement.getKey() + ">", replacement.getValue());
-            message = message.replace("%" + replacement.getKey() + "%", replacement.getValue());
+            String value = highlightReplacement(replacement.getKey(), replacement.getValue());
+            message = message.replace("<" + replacement.getKey() + ">", value);
+            message = message.replace("%" + replacement.getKey() + "%", value);
         }
         recipient.sendMessage(parse(prefix + message));
     }
@@ -281,10 +294,31 @@ public final class Messages {
         for (Map.Entry<String, Component> replacement : replacements.entrySet()) {
             formatted = formatted.replaceText(TextReplacementConfig.builder()
                     .matchLiteral("%" + replacement.getKey() + "%")
-                    .replacement(replacement.getValue())
+                    .replacement(highlightComponent(replacement.getKey(), replacement.getValue()))
                     .build());
         }
         return formatted;
+    }
+
+    /**
+     * Wraps a player/island name value in pure white so it stands out from the message
+     * body. The closing tag keeps the rest of the sentence (including any surrounding
+     * gradient) in its original color. Empty values and values that already carry
+     * MiniMessage tags are returned unchanged.
+     */
+    static String highlightReplacement(String key, String value) {
+        if (key == null || !NAME_KEYS.contains(key) || value == null || value.isBlank()
+                || value.contains("<")) {
+            return value;
+        }
+        return NAME_HIGHLIGHT_OPEN + value + NAME_HIGHLIGHT_CLOSE;
+    }
+
+    static Component highlightComponent(String key, Component value) {
+        if (key == null || !NAME_KEYS.contains(key) || value == null) {
+            return value;
+        }
+        return value.colorIfAbsent(NAME_HIGHLIGHT_COLOR);
     }
 
     private String value(String key) {

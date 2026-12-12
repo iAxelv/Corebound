@@ -147,6 +147,7 @@ items:
       - "<#FF5555>Requires Core level <#FFC352>%required_level%<#FF5555>."
   upgrade:
     material: NETHER_STAR
+    locked-material: BARRIER
     slot: 47
     display-name: "<#FF9100>Upgrade Core <#CACACA>(Lv. <#FFC352>%next_level%<#CACACA>)"
     lore-enough:
